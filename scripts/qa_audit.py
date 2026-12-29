@@ -259,12 +259,49 @@ def audit_converter_script() -> list[str]:
     return errors
 
 
+def audit_build_artifacts() -> list[str]:
+    """Verify dist/_headers and dist/version.json when a production build exists."""
+    errors: list[str] = []
+    dist_dir = ROOT / "dist"
+    if not dist_dir.is_dir():
+        return []
+
+    headers_path = dist_dir / "_headers"
+    if not headers_path.is_file():
+        errors.append("Missing build artifact: dist/_headers")
+    else:
+        headers_text = headers_path.read_text(encoding="utf-8")
+        for required_rule in ("/version.json", "/data/*", "/assets/*"):
+            if required_rule not in headers_text:
+                errors.append(
+                    f"dist/_headers missing required cache rule for '{required_rule}'"
+                )
+
+    version_path = dist_dir / "version.json"
+    if not version_path.is_file():
+        errors.append("Missing build artifact: dist/version.json")
+    else:
+        try:
+            payload = json.loads(version_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            errors.append(f"dist/version.json is not valid JSON: {exc}")
+        else:
+            build_id = payload.get("buildId") if isinstance(payload, dict) else None
+            if not isinstance(build_id, str) or not build_id.strip():
+                errors.append(
+                    f"dist/version.json must contain a non-empty string 'buildId' (got {build_id!r})"
+                )
+
+    return errors
+
+
 def main() -> int:
     checks = [
         ("SCImago Q1-Q4 Dataset", audit_scimago_dataset),
         ("TCI Journals Dataset", audit_tci_dataset),
         ("Source Security Scan", audit_source_security),
         ("SCImago CSV Converter Dry-Run", audit_converter_script),
+        ("Build Artifacts (dist/_headers & dist/version.json)", audit_build_artifacts),
     ]
 
     all_errors: list[str] = []
@@ -282,7 +319,7 @@ def main() -> int:
         print(f"\nQA Audit FAILED with {len(all_errors)} issue(s).")
         return 1
 
-    print("\nQA Audit PASSED (all 4 suites verified with 0 issues).")
+    print(f"\nQA Audit PASSED (all {len(checks)} suites verified with 0 issues).")
     return 0
 
 

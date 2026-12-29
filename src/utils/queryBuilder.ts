@@ -5,6 +5,11 @@ import type {
   SortOption,
   YearRangeFilter,
 } from '../types/paper'
+import {
+  type KeywordTag,
+  type SearchOperator,
+  splitPositiveAndExclude,
+} from './keywords'
 
 export interface InternationalQueryParams {
   presetId: string | null
@@ -19,11 +24,23 @@ export interface InternationalQueryParams {
   currentYear?: number
 }
 
+export interface InternationalMultiQueryParams {
+  tags: KeywordTag[]
+  operator: SearchOperator
+  articleType: ArticleTypeFilter
+  yearRange: YearRangeFilter
+  sort: SortOption
+  journalScope: JournalScope
+  forensicIssns?: string[]
+  currentYear?: number
+}
+
 export interface BuiltOpenAlexQuery {
   searchQuery: string
   filters: string[]
   sortParam: string
   displaySummary: string
+  isExcludeOnly?: boolean
 }
 
 export function getFromPublicationDate(
@@ -49,6 +66,155 @@ export function mapSortOption(sort: SortOption, hasSearchQuery: boolean): string
   return hasSearchQuery ? 'relevance_score:desc' : 'cited_by_count:desc'
 }
 
+/**
+ * Formats a single keyword term for Boolean search:
+ * quotes multi-word or hyphenated terms safely while keeping single words bare.
+ */
+export function formatBooleanTerm(raw: string): string {
+  const cleaned = raw.replace(/"/g, '').trim()
+  if (!cleaned) {
+    return ''
+  }
+  if (/[\s-/]/.test(cleaned)) {
+    return `"${cleaned}"`
+  }
+  return cleaned
+}
+
+/**
+ * Converts multi-keyword tags + AND/OR operator + `-exclude` tags into an OpenAlex Boolean query.
+ * Guards against exclude-only queries (`isExcludeOnly: true`).
+ */
+export function buildMultiKeywordBoolean(
+  tags: KeywordTag[],
+  operator: SearchOperator,
+): {
+  query: string
+  positiveTerms: string[]
+  excludeTerms: string[]
+  isExcludeOnly: boolean
+} {
+  const { positive, exclude } = splitPositiveAndExclude(tags)
+
+  if (positive.length === 0) {
+    return {
+      query: '',
+      positiveTerms: [],
+      excludeTerms: exclude,
+      isExcludeOnly: exclude.length > 0,
+    }
+  }
+
+  const formattedPos = positive.map(formatBooleanTerm).filter(Boolean)
+  const formattedExc = exclude.map(formatBooleanTerm).filter(Boolean)
+
+  let positiveClause = formattedPos.join(` ${operator} `)
+  if (formattedPos.length > 1 && formattedExc.length > 0) {
+    positiveClause = `(${positiveClause})`
+  }
+
+  const excludeClause = formattedExc.map((term) => `NOT ${term}`).join(' ')
+  const query = excludeClause ? `${positiveClause} ${excludeClause}` : positiveClause
+
+  return {
+    query,
+    positiveTerms: positive,
+    excludeTerms: exclude,
+    isExcludeOnly: false,
+  }
+}
+
+/**
+ * Formats multi-keyword tags cleanly for external search engines (Google / ThaiJO / ThaiLIS / Google Scholar).
+ * Uses `OR` between terms in OR mode, spaces in AND mode, and `-"term"` / `-term` for exclude terms.
+ */
+export function buildExternalEngineQuery(
+  tags: KeywordTag[],
+  operator: SearchOperator,
+): string {
+  const { positive, exclude } = splitPositiveAndExclude(tags)
+  if (positive.length === 0) {
+    return ''
+  }
+
+  const formattedPos = positive.map(formatBooleanTerm).filter(Boolean)
+  const formattedExc = exclude
+    .map(formatBooleanTerm)
+    .filter(Boolean)
+    .map((term) => `-${term}`)
+
+  const posPart =
+    operator === 'OR' && formattedPos.length > 1
+      ? formattedPos.join(' OR ')
+      : formattedPos.join(' ')
+
+  return [posPart, ...formattedExc].filter(Boolean).join(' ').trim()
+}
+
+export function buildInternationalMultiQuery(
+  params: InternationalMultiQueryParams,
+): BuiltOpenAlexQuery {
+  const boolResult = buildMultiKeywordBoolean(params.tags, params.operator)
+
+  const filters: string[] = []
+  if (params.articleType === 'review') {
+    filters.push('type:review')
+  } else if (params.articleType === 'article') {
+    filters.push('type:article')
+  }
+
+  const fromDate = getFromPublicationDate(params.yearRange, params.currentYear)
+  if (fromDate) {
+    filters.push(`from_publication_date:${fromDate}`)
+  }
+
+  if (
+    params.journalScope === 'forensic-only' &&
+    params.forensicIssns &&
+    params.forensicIssns.length > 0
+  ) {
+    filters.push(`primary_location.source.issn:${params.forensicIssns.join('|')}`)
+  }
+
+  const sortParam = mapSortOption(params.sort, boolResult.query.length > 0)
+
+  const summarySegments: string[] = []
+  if (boolResult.query) {
+    summarySegments.push(boolResult.query)
+  }
+  if (filters.length > 0) {
+    summarySegments.push(`Filters: ${filters.join(', ')}`)
+  }
+
+  return {
+    searchQuery: boolResult.query,
+    filters,
+    sortParam,
+    displaySummary: summarySegments.join('\n'),
+    isExcludeOnly: boolResult.isExcludeOnly,
+  }
+}
+
+export function buildThaiMultiOpenAlexQuery(
+  tags: KeywordTag[],
+  operator: SearchOperator,
+  sort: SortOption = 'newest',
+): {
+  searchQuery: string
+  filters: string[]
+  sortParam: string
+  isExcludeOnly: boolean
+} {
+  const boolResult = buildMultiKeywordBoolean(tags, operator)
+  return {
+    searchQuery: boolResult.query,
+    filters: ['authorships.institutions.country_code:TH'],
+    sortParam: mapSortOption(sort, boolResult.query.length > 0),
+    isExcludeOnly: boolResult.isExcludeOnly,
+  }
+}
+
+// Legacy compatibility helpers preserved for unit test coverage
 export function buildInternationalQuery(
   params: InternationalQueryParams,
 ): BuiltOpenAlexQuery {
@@ -84,7 +250,6 @@ export function buildInternationalQuery(
     }
   }
 
-  // Simplify single-part wrapping when only preset is selected so students see the clean recipe
   let searchQuery = parts.join(' AND ')
   if (parts.length === 1 && params.presetId && !trimmedFreeText) {
     const preset = TOPIC_PRESETS.find((p) => p.id === params.presetId)
@@ -94,7 +259,6 @@ export function buildInternationalQuery(
   }
 
   const filters: string[] = []
-
   if (params.articleType === 'review') {
     filters.push('type:review')
   } else if (params.articleType === 'article') {

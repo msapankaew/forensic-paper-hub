@@ -14,6 +14,7 @@ import { MISSING_ABSTRACT_NOTE } from '../utils/abstract'
 import { formatAuthorsShort, formatCitation } from '../utils/citation'
 import { copyToClipboard } from '../utils/clipboard'
 import { sanitizeExternalUrl } from '../utils/url'
+import { HighlightText } from './HighlightText'
 
 const QUARTILE_STYLES: Record<Quartile, string> = {
   Q1: 'border-amber-500/40 bg-zinc-900 text-amber-300',
@@ -24,9 +25,10 @@ const QUARTILE_STYLES: Record<Quartile, string> = {
 
 interface PaperCardProps {
   paper: PaperItem
+  highlightTerms?: string[]
 }
 
-export function PaperCard({ paper }: PaperCardProps) {
+export function PaperCard({ paper, highlightTerms }: PaperCardProps) {
   const [abstractOpen, setAbstractOpen] = useState(false)
   const [citationOpen, setCitationOpen] = useState(false)
   const [citationFormat, setCitationFormat] = useState<CitationFormat>('apa')
@@ -119,10 +121,10 @@ export function PaperCard({ paper }: PaperCardProps) {
             rel="noopener noreferrer"
             className="transition hover:text-amber-800 hover:underline focus:outline-none focus:underline"
           >
-            {paper.title}
+            <HighlightText text={paper.title} terms={highlightTerms} />
           </a>
         ) : (
-          paper.title
+          <HighlightText text={paper.title} terms={highlightTerms} />
         )}
       </h3>
 
@@ -171,7 +173,9 @@ export function PaperCard({ paper }: PaperCardProps) {
         {abstractOpen && (
           <div className="mt-2 rounded-xl border border-zinc-200 bg-[#FAFAF8] p-4 text-[15px] sm:text-base leading-relaxed text-zinc-800 break-words">
             {paper.abstractText ? (
-              <p>{paper.abstractText}</p>
+              <p>
+                <HighlightText text={paper.abstractText} terms={highlightTerms} />
+              </p>
             ) : (
               <p className="italic text-zinc-600">{MISSING_ABSTRACT_NOTE}</p>
             )}

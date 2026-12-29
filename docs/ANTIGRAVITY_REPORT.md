@@ -1,90 +1,114 @@
-# Antigravity Verification & Instant-Update Hardening Report
+# Antigravity Verification & Release Report — Forensic Paper Hub (Forensic Lab, SUT)
 
-- **Timestamp (Asia/Bangkok)**: `2026-12-29 23:06:30 +07 (+0700)`
+- **Timestamp (Asia/Bangkok)**: `2026-12-29 23:19:46 +07 (+0700)`
 - **Branch**: `main`
-- **Base Commit**: `a314351` (synced cleanly via `git pull --rebase origin main`; `.github/workflows/sync-drive-report.yml` preserved)
-- **Release Scope**: Instant-Update Cache Control (Cloudflare Pages `_headers`, Build ID + `dist/version.json`, Cache-Busted JSON, Build-Scoped `sessionStorage` Pruning, Mobile Frozen-Tab Update Banner, `v2` Edge Cache Key), TCI Round 5 (2568–2572) Tier Fixes, Single Thai Font Optimization, and Live ThaiJO Link Audit
+- **Base Commit**: `4fc2a63` (release commit created immediately after this report)
+- **Production Build ID**: `20261229161743-4fc2a63`
+- **Workflow Preservation**: `.github/workflows/sync-drive-report.yml` preserved cleanly; no mutable `public/version.json` tracked in git.
 
 ---
 
 ## 1. Summary of Changes
 
-1. **Instant-Update Cache Control & Frozen-Tab Update Detection**
-   - **`public/_headers`** (copied to `dist/_headers`):
-     - `/`, `/index.html`, `/version.json`: `Cache-Control: no-cache, no-store, must-revalidate`
-     - `/data/*`: `Cache-Control: no-cache, must-revalidate`
-     - `/assets/*`: `Cache-Control: public, max-age=31536000, immutable`
-   - **Build ID Injection & `dist/version.json`** (`vite.config.ts`, `vitest.config.ts`, `src/vite-env.d.ts`, `src/utils/version.ts`):
-     - Generates a unique UTC timestamp + short git SHA `__APP_BUILD_ID__` on production builds (safe `'dev'` fallback in dev/Vitest) and emits `dist/version.json` via Vite `generateBundle` (no mutable `public/version.json` committed to git).
-   - **Cache-Busted JSON Loading** (`src/services/openalex.ts`):
-     - `loadJournalDatasets()` appends `?v=${encodeURIComponent(APP_BUILD_ID)}` with `{ cache: 'no-cache' }` for `/data/scimago_forensic.json` and `/data/tci_journals.json`.
-   - **Build-Scoped `sessionStorage` Cache & Automatic Pruning** (`src/services/cache.ts`, `src/App.tsx`):
-     - Namespaces keys with `fph_oa_cache_${APP_BUILD_ID}:` and calls `pruneStaleBuildCaches()` on app startup to automatically remove legacy (`fph_oa_cache_v1:`) and older-build cache entries.
-   - **Mobile Frozen-Tab Update Banner** (`src/hooks/useVersionCheck.ts`, `src/App.tsx`):
-     - On `visibilitychange` when `document.visibilityState === 'visible'` (throttled to at most once every 60s, skipped in `'dev'`), fetches `/version.json?t=${Date.now()}` (`cache: 'no-store'`).
-     - Displays a Forensic Yellow & Black update banner (`พบอัปเดตเวอร์ชันใหม่ของเว็บ` + `รีเฟรชเพื่อดูเวอร์ชันล่าสุด`) when a newer `buildId` is detected; silently ignores network/404 errors.
-   - **Cloudflare Edge Cache `v2` Key Tag** (`functions/api/openalex.ts`):
-     - Retained the 1-hour Edge Cache (`public, max-age=3600`) to protect the OpenAlex daily budget and added `CACHE_VERSION = 'v2'` (`_cv=v2`) to `buildSafeCacheKeyUrl()` (never sent upstream, never includes `api_key` or `mailto`).
+### Part A — Targeted Bug & Audit Fixes
+1. **Live HTML `<title>` Verification of Direct ThaiJO Portal Links** (`src/data/thaiForensicJournals.ts`):
+   - Verified the real HTML `<title>` (not just HTTP status) of all 6 direct ThaiJO portal URLs in `THAI_FORENSIC_JOURNALS`.
+   - Confirmed `https://ph04.tci-thaijo.org/index.php/SUJST` genuinely resolves to **`Suranaree Journal of Science and Technology`** (SUT's flagship journal), and all other 5 direct portals match their listed journals accurately (see audit table in Section 4).
+2. **Hardened Mobile Frozen-Tab Update Detection** (`src/hooks/useVersionCheck.ts`):
+   - Refactored listener wiring into testable `attachVersionCheckListeners()` triggering the throttled `/version.json` check (max once per 60 seconds, skipped when `APP_BUILD_ID === 'dev'`) on:
+     - `document` `visibilitychange` (when `visibilityState === 'visible'`),
+     - `window` `pageshow` (when `event.persisted === true` for bfcache/frozen mobile tabs), and
+     - `window` `focus`.
+3. **Explicit Build-Artifact Checks in QA Script** (`scripts/qa_audit.py`):
+   - Added `audit_build_artifacts()` confirming (whenever `dist/` exists) that `dist/_headers` includes `/version.json`, `/data/*`, and `/assets/*` cache directives, and `dist/version.json` parses as valid JSON containing a non-empty `buildId`.
 
-2. **TCI Round 5 (2568–2572) Accuracy Updates (`public/data/tci_journals.json`, `src/data/thaiForensicJournals.ts`)**
-   - `Bulletin of the Department of Medical Sciences` (`3057-1286` / `3057-1308`): `TCI กลุ่ม 1` -> **`TCI กลุ่ม 2`**
-   - `Journal of Thai Justice System` (`2985-2595` / `2985-2609`): `TCI กลุ่ม 1` -> **`TCI กลุ่ม 2`**
-   - `Journal of Science and Technology Mahasarakham University` (`1686-9664` / `2985-2617` / `2985-2625`): `TCI กลุ่ม 2` -> **`TCI กลุ่ม 1`**
+### Part B — Search-Engine-First Multi-Keyword Upgrade (EN & TH)
+1. **Zero-Auto-Fetch Hero Search Home State** (`src/components/InternationalTab.tsx`, `src/components/ThaiTab.tsx`):
+   - Both tabs open to a clean, centered **Hero Search Box** with **0 `/api/openalex` requests on initial mount**.
+   - Submitting a search, tapping an Example Combo, or selecting a Recent Search transitions cleanly into the results view with a pinned search bar, compact/mobile-collapsible filter controls, and default newest-first sort (`publication_date:desc` / `ใหม่ล่าสุด → เก่าสุด`).
+2. **Reusable Multi-Keyword Tag Search Bar** (`src/components/KeywordSearchBar.tsx`, `src/utils/keywords.ts`):
+   - Free typing with `Enter` or `,` (comma) to create removable keyword tags; clicking **ค้นหา** automatically includes any uncommitted input text.
+   - Starter chips and the collapsible **คลังคำค้นทั้งหมด (Keyword Bank)** **append (`+`)** / toggle tags without overwriting existing keywords.
+   - 2-mode operator toggle: **`ต้องมีครบทุกคำ (AND)`** (default) vs **`มีคำใดคำหนึ่ง (OR)`**.
+   - Exclude-term support (`-word`) creates visually distinct `ไม่รวม: word` chips compiled to OpenAlex `NOT` clauses, with an exclude-only validation guard preventing invalid queries.
+3. **Zero-API Offline Forensic Dictionary, Smart Pairs, Example Combos & Recent Searches** (`src/data/forensicDictionary.ts`):
+   - ~96 curated bilingual EN/TH forensic DNA / shedder / collection / PCR / transfer / wildlife terms (0 API calls, 0 tokens).
+   - Accessible `>= 2`-char auto-suggest dropdown (`min-h-[44px]` touch items), contextual `คำที่มักค้นคู่กัน` smart-pair chips (up to 4), 1-click Example Combos on the empty state, and `localStorage` Recent Searches (last 5 per tab with per-item delete & clear all).
+4. **Safe Highlighting, EN Recovery & TH Multi-Keyword Adapter** (`src/utils/highlight.ts`, `src/components/HighlightText.tsx`, `src/components/PaperCard.tsx`, `src/utils/queryBuilder.ts`):
+   - Safe React `<mark>` highlighting of matched positive terms in titles and abstracts using regex escaping (zero raw HTML injection).
+   - EN zero-results smart recovery buttons: **"ลองเปลี่ยนเป็นโหมด OR (มีคำใดคำหนึ่ง)"** and **"ขยายค้นเป็น All Papers"**.
+   - TH tab mixes Thai + English tags freely, formats `AND`/`OR`/`-exclude` queries for `ThaiJO`, `ThaiLIS`, `Google Scholar (ไทย)`, and `คัดลอกคำค้น`, displays a gentle tip when `> 3` tags are used in `AND` mode, triggers live OpenAlex TH (`country_code:TH`) + TCI badge results on search, and keeps the collapsible ThaiJO forensic journal directory accessible.
 
-3. **Faster Mobile First Paint (`index.html`, `src/index.css`)**
-   - Removed the redundant `Sarabun` Google Font download and CSS fallback, keeping only **`Noto Sans Thai`** + **`Inter`** + **`JetBrains Mono`**.
-
-4. **Live HTTP Verification of All 9 ThaiJO Directory Links (`src/data/thaiForensicJournals.ts`)**
-   - Verified all 9 URLs live via HTTP GET — **9 / 9 returned `HTTP 200`** with zero 404s or broken subdomains.
-
-### Modified & Created Files
-- `public/_headers` (created)
-- `vite.config.ts` (modified)
-- `vitest.config.ts` (modified)
-- `src/vite-env.d.ts` (created)
-- `src/utils/version.ts` (created)
-- `src/hooks/useVersionCheck.ts` (created)
-- `src/services/cache.ts` (modified)
-- `src/services/openalex.ts` (modified)
-- `src/App.tsx` (modified)
-- `functions/api/openalex.ts` (modified)
-- `public/data/tci_journals.json` (modified)
-- `src/data/thaiForensicJournals.ts` (modified)
-- `index.html` (modified)
-- `src/index.css` (modified)
-- `src/__tests__/cacheVersion.test.ts` (created)
-- `src/__tests__/proxy.test.ts` (modified)
-- `docs/ANTIGRAVITY_REPORT.md` (updated)
+### Bugs Caught & Fixed During QA Audit
+- **Lint & QA Check on Highlighter**: Extracted pure `splitHighlightSegments()` into `src/utils/highlight.ts` so `HighlightText.tsx` satisfies `react/only-export-components` with 0 warnings and clean source security scan.
+- **Mobile Playwright Overlap (`390x844`)**: On narrow viewports (`< 640px`), the `absolute`-positioned auto-suggest dropdown overlaid the stacked Search submit button while typing. Fixed in `src/components/KeywordSearchBar.tsx` by using inline flow on mobile and floating `sm:absolute` on `>= 640px`.
 
 ---
 
-## 2. Verification Gate Results
+## 2. Modified & Created Files
 
-| Gate | Command | Status | Exact Result |
-| :--- | :--- | :---: | :--- |
-| Linter | `npm run lint` | PASS | `0 warnings, 0 errors` (30 files, 116 rules) |
-| TypeScript | `npx tsc --noEmit` & `npx tsc -p tsconfig.app.json --noEmit` | PASS | `0 errors` (`src/` and `functions/`) |
-| Production Build & Artifacts | `npm run build` | PASS | Built in `984ms` (`dist/assets/index-*.js`: `89.34 kB` gzip); emitted `dist/version.json` & copied `dist/_headers` |
-| Unit Tests | `npm run test` | PASS | `35 / 35 tests passed` across 4 suites (`proxy`: 5, `core`: 18, `openalex`: 7, `cacheVersion`: 5) |
-| Data & Security QA | `python3 scripts/qa_audit.py` | PASS | `4 / 4 suites passed` (`0` issues; `0` client secrets) |
-| Live ISSN & `issn_l` Audit | `python3 scripts/verify_issns.py --strict` | PASS | `61 / 61 journals verified live` (SCImago `32/32`, TCI `29/29`, `diffs=0`, `unmatched=0`) |
-| Live ThaiJO Directory Link Check | Python HTTP GET check on all 9 URLs | PASS | `9 / 9 URLs returned HTTP 200` (zero broken links) |
-| Playwright E2E (`1440x900`) | Desktop viewport against `vite preview` | PASS | `body=16px`, `title=19px`, `0` errors, `0` overflow, frozen-tab update banner & newest-first verified |
-| Playwright E2E (`390x844`) | Mobile viewport against `vite preview` | PASS | `body=16px`, `title=18px`, `0` errors, `0` overflow, frozen-tab update banner & newest-first verified |
-| Playwright E2E (`360x800`) | Compact mobile viewport against `vite preview` | PASS | `body=16px`, `title=18px`, `0` errors, `0` overflow, frozen-tab update banner & newest-first verified |
+### Modified
+- `scripts/qa_audit.py`
+- `src/components/InternationalTab.tsx`
+- `src/components/PaperCard.tsx`
+- `src/components/ThaiTab.tsx`
+- `src/hooks/useVersionCheck.ts`
+- `src/utils/queryBuilder.ts`
+- `docs/ANTIGRAVITY_REPORT.md`
+
+### Created
+- `src/components/HighlightText.tsx`
+- `src/components/KeywordSearchBar.tsx`
+- `src/data/forensicDictionary.ts`
+- `src/utils/highlight.ts`
+- `src/utils/keywords.ts`
+- `src/__tests__/searchEngine.test.ts`
 
 ---
 
-## 3. Live ThaiJO Directory Link Audit Results (9 / 9 HTTP 200)
+## 3. Verification Results
 
-| # | Journal | URL | HTTP Status |
-| :-: | :--- | :--- | :-: |
-| 1 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ (รร.นรต.) | `https://so02.tci-thaijo.org/index.php/forensic` | `200` |
-| 2 | วารสารอาชญาวิทยาและนิติวิทยาศาสตร์ (ม.มหิดล) | `https://www.google.com/search?q=site:tci-thaijo.org+...` | `200` |
-| 3 | วารสารนิติเวชศาสตร์ (Thai Journal of Forensic Medicine) | `https://www.google.com/search?q=site:tci-thaijo.org+...` | `200` |
-| 4 | วารสารกรมวิทยาศาสตร์การแพทย์ (TCI กลุ่ม 2) | `https://he02.tci-thaijo.org/index.php/dmsc` | `200` |
-| 5 | วารสารเทคโนโลยีสุรนารี (SJST — มทส., TCI กลุ่ม 1) | `https://ph04.tci-thaijo.org/index.php/SUJST` | `200` |
-| 6 | วารสารพิษวิทยาไทย (TCI กลุ่ม 2) | `https://li01.tci-thaijo.org/index.php/ThaiJToxicol` | `200` |
-| 7 | วารสารกระบวนการยุติธรรม (TCI กลุ่ม 2) | `https://so04.tci-thaijo.org/index.php/JTJS` | `200` |
-| 8 | Archives of Allied Health Sciences (TCI กลุ่ม 1) | `https://he01.tci-thaijo.org/index.php/ams` | `200` |
-| 9 | วารสารพันธุศาสตร์ไทย (Thai Journal of Genetics) | `https://www.google.com/search?q=site:tci-thaijo.org+...` | `200` |
+| Gate | Command / Scope | Status | Details |
+| :--- | :--- | :--- | :--- |
+| **Lint** | `npm run lint` (`oxlint`) | **PASS** | `0 warnings, 0 errors` across 36 files (116 rules) |
+| **TypeScript (Root)** | `npx tsc --noEmit` | **PASS** | `0 errors` |
+| **TypeScript (App)** | `npx tsc -p tsconfig.app.json --noEmit` | **PASS** | `0 errors` |
+| **Production Build** | `npm run build` | **PASS** | Built in `1.05s`; emitted `dist/_headers`, `dist/version.json` (`20261229161743-4fc2a63`), bundle `95.89 kB` gzip |
+| **Unit Tests** | `npm run test` (Vitest) | **PASS** | **43 / 43 passed** (`core.test.ts`: 18, `searchEngine.test.ts`: 8, `openalex.test.ts`: 7, `proxy.test.ts`: 5, `cacheVersion.test.ts`: 5) |
+| **Data, Security & Build Audit** | `python3 scripts/qa_audit.py` | **PASS** | **5 / 5 suites passed** (SCImago Q1–Q4, TCI Journals, Source Security Scan — 0 `VITE_OPENALEX_API_KEY` / raw HTML injection / `eval(` / hardcoded emails, SCImago CSV dry-run, Build Artifacts `dist/_headers` & `dist/version.json`) |
+| **Live OpenAlex ISSN Audit** | `python3 scripts/verify_issns.py --strict` | **PASS** | **61 / 61 journals verified live** (`SCImago 32/32`, `TCI 29/29`, `diffs=0`, `unmatched=0`) |
+| **Playwright E2E (`1440x900`)** | `vite preview` + mocked `/api/openalex` | **PASS** | `body=16px`, `title=19px`, 0 auto-fetch on both tabs, multi-keyword + auto-suggest + `-exclude` + `<mark>` highlight, `0` console/page errors, `0` overflow |
+| **Playwright E2E (`390x844`)** | `vite preview` + mocked `/api/openalex` | **PASS** | `body=16px`, `title=18px`, 0 auto-fetch on both tabs, multi-keyword + auto-suggest + `-exclude` + `<mark>` highlight, `0` console/page errors, `0` overflow |
+| **Playwright E2E (`360x800`)** | `vite preview` + mocked `/api/openalex` | **PASS** | `body=16px`, `title=18px`, 0 auto-fetch on both tabs, multi-keyword + auto-suggest + `-exclude` + `<mark>` highlight, `0` console/page errors, `0` overflow |
+
+---
+
+## 4. Live HTML `<title>` Audit — ThaiJO Forensic Journal Directory (`src/data/thaiForensicJournals.ts`)
+
+### Direct ThaiJO Portal Links (6 / 6 Verified Live)
+
+| ID | Listed Journal Name | Portal URL | HTTP | Verified Live `<title>` | Match |
+| :--- | :--- | :--- | :---: | :--- | :---: |
+| `jcfs-rpca` | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ (รร.นรต.) | `https://so02.tci-thaijo.org/index.php/forensic` | `200` | `วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์` | PASS |
+| `dmsc-bulletin` | วารสารกรมวิทยาศาสตร์การแพทย์ | `https://he02.tci-thaijo.org/index.php/dmsc` | `200` | `วารสารกรมวิทยาศาสตร์การแพทย์` | PASS |
+| `sjst-sut` | วารสารเทคโนโลยีสุรนารี (SJST — มทส.) | `https://ph04.tci-thaijo.org/index.php/SUJST` | `200` | `Suranaree Journal of Science and Technology` | PASS (Authentic SUT Journal) |
+| `thai-j-toxicol` | วารสารพิษวิทยาไทย | `https://li01.tci-thaijo.org/index.php/ThaiJToxicol` | `200` | `Thai Journal of Toxicology` | PASS |
+| `jtjs` | วารสารกระบวนการยุติธรรม | `https://so04.tci-thaijo.org/index.php/JTJS` | `200` | `วารสารกระบวนการยุติธรรม` | PASS |
+| `arch-ahs` | Archives of Allied Health Sciences (เดิม: วารสารเทคนิคการแพทย์ฯ) | `https://he01.tci-thaijo.org/index.php/ams` | `200` | `Archives of Allied Health Sciences` | PASS |
+
+### Validated `site:tci-thaijo.org` Search Links (3 / 3 Verified Live)
+
+| ID | Listed Journal Name | Link Type | HTTP | Status |
+| :--- | :--- | :--- | :---: | :---: |
+| `jcfs-mahidol` | วารสารอาชญาวิทยาและนิติวิทยาศาสตร์ (ม.มหิดล) | `site:tci-thaijo.org` Google search | `200` | PASS |
+| `thai-j-forensic-med` | วารสารนิติเวชศาสตร์ | `site:tci-thaijo.org` Google search | `200` | PASS |
+| `thai-j-genetics` | วารสารพันธุศาสตร์ไทย (Thai Journal of Genetics) | `site:tci-thaijo.org` Google search | `200` | PASS |
+
+---
+
+## 5. Deployment & Security Notes
+- **Cloudflare Pages Build Settings**:
+  - Build command: `npm run build`
+  - Build output directory: `dist`
+  - Server-side Function secret (optional, never exposed to client): `OPENALEX_API_KEY` (and optional `OPENALEX_MAILTO`) configured in Cloudflare Pages Environment Variables for `functions/api/openalex.ts`.
+- **Security Confirmation**: Zero secrets, tokens, API keys, webhooks, or personal emails exist in repository source files or this report.
