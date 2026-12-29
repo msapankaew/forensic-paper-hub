@@ -1,0 +1,58 @@
+name: Sync Report to Google Drive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/ANTIGRAVITY_REPORT.md'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Send report to Google Apps Script
+        env:
+          DRIVE_WEBHOOK_URL: ${{ secrets.DRIVE_WEBHOOK_URL }}
+          DRIVE_WEBHOOK_SECRET: ${{ secrets.DRIVE_WEBHOOK_SECRET }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const filePath = "docs/ANTIGRAVITY_REPORT.md";
+            if (!fs.existsSync(filePath)) {
+              console.log("No report file yet, skipping.");
+              process.exit(0);
+            }
+            const content = fs.readFileSync(filePath, "utf8");
+            const payload = {
+              secret: process.env.DRIVE_WEBHOOK_SECRET,
+              commit: process.env.COMMIT_SHA.slice(0, 7),
+              timestamp: new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok" }),
+              content
+            };
+            (async () => {
+              const res = await fetch(process.env.DRIVE_WEBHOOK_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+                redirect: "follow"
+              });
+              const text = await res.text();
+              console.log("HTTP:", res.status, text);
+              let parsed;
+              try {
+                parsed = JSON.parse(text);
+              } catch {
+                throw new Error("Apps Script did not return JSON. Check Web App access = Anyone.");
+              }
+              if (!res.ok || !parsed.ok) {
+                throw new Error("Sync failed: " + text);
+              }
+            })().catch(err => {
+              console.error(err);
+              process.exit(1);
+            });
+          '
