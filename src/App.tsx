@@ -1,7 +1,9 @@
-import { BookMarked, Dna, Globe2 } from 'lucide-react'
+import { BookMarked, Dna, Globe2, RefreshCw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { InternationalTab } from './components/InternationalTab'
 import { ThaiTab } from './components/ThaiTab'
+import { useVersionCheck } from './hooks/useVersionCheck'
+import { pruneStaleBuildCaches } from './services/cache'
 import { loadJournalDatasets } from './services/openalex'
 import type { ScimagoDataset, TciDataset } from './types/paper'
 import { buildScimagoIndex, buildTciIndex } from './utils/issn'
@@ -12,8 +14,11 @@ export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('international')
   const [scimagoDataset, setScimagoDataset] = useState<ScimagoDataset | null>(null)
   const [tciDataset, setTciDataset] = useState<TciDataset | null>(null)
+  const updateAvailable = useVersionCheck()
 
   useEffect(() => {
+    pruneStaleBuildCaches()
+
     let mounted = true
     loadJournalDatasets()
       .then(({ scimago, tci }) => {
@@ -102,6 +107,29 @@ export function App() {
           </nav>
         </div>
       </header>
+
+      {/* Mobile Frozen-Tab Update Banner */}
+      {updateAvailable && (
+        <div
+          data-testid="update-available-banner"
+          role="status"
+          className="border-b border-amber-400 bg-amber-100 text-zinc-950"
+        >
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+            <p className="text-sm sm:text-[15px] font-semibold text-zinc-950">
+              พบอัปเดตเวอร์ชันใหม่ของเว็บ
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-sm sm:text-[15px] font-semibold text-amber-300 shadow-xs transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-1 cursor-pointer"
+            >
+              <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
+              รีเฟรชเพื่อดูเวอร์ชันล่าสุด
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">

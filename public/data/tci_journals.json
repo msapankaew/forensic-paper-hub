@@ -17,7 +17,7 @@
     {
       "title": "Bulletin of the Department of Medical Sciences (วารสารกรมวิทยาศาสตร์การแพทย์)",
       "issns": ["30571286", "30571308"],
-      "tier": "TCI กลุ่ม 1",
+      "tier": "TCI กลุ่ม 2",
       "issn_l": "30571286"
     },
     {
@@ -29,7 +29,7 @@
     {
       "title": "Journal of Thai Justice System (วารสารกระบวนการยุติธรรม)",
       "issns": ["29852595", "29852609"],
-      "tier": "TCI กลุ่ม 1",
+      "tier": "TCI กลุ่ม 2",
       "issn_l": "29852595"
     },
     {
@@ -143,7 +143,7 @@
     {
       "title": "Journal of Science and Technology Mahasarakham University (วารสารวิทยาศาสตร์และเทคโนโลยี มมส.)",
       "issns": ["16869664", "29852617", "29852625"],
-      "tier": "TCI กลุ่ม 2",
+      "tier": "TCI กลุ่ม 1",
       "issn_l": "16869664"
     },
     {

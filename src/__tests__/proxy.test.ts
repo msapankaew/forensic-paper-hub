@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   buildSafeCacheKeyUrl,
   buildUpstreamOpenAlexUrl,
+  CACHE_VERSION,
   type EdgeCacheLike,
   extractAllowlistedParams,
   handleOpenAlexProxy,
@@ -55,7 +56,9 @@ describe('Cloudflare Pages Function /api/openalex proxy', () => {
 
     const keyA = buildSafeCacheKeyUrl(extractAllowlistedParams(urlA))
     const keyB = buildSafeCacheKeyUrl(extractAllowlistedParams(urlB))
+    expect(CACHE_VERSION).toBe('v2')
     expect(keyA).toBe(keyB)
+    expect(keyA).toContain('_cv=v2')
     expect(keyA).not.toContain('api_key')
     expect(keyA).not.toContain('mailto')
 
@@ -64,6 +67,7 @@ describe('Cloudflare Pages Function /api/openalex proxy', () => {
       OPENALEX_MAILTO: 'lab@example.edu',
     })
     expect(upstream).toContain('https://api.openalex.org/works?')
+    expect(upstream).not.toContain('_cv=')
     expect(upstream).toContain('api_key=super-secret-oa-key')
     expect(upstream).toContain('mailto=lab%40example.edu')
   })

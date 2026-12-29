@@ -15,6 +15,7 @@ import {
   normalizeIssn,
 } from '../utils/issn'
 import { resolvePaperUrl } from '../utils/url'
+import { APP_BUILD_ID } from '../utils/version'
 import { DEFAULT_CACHE_TTL_MS, getCachedValue, setCachedValue } from './cache'
 
 export const OPENALEX_PROXY_ENDPOINT = '/api/openalex'
@@ -332,13 +333,16 @@ export async function searchOpenAlexWorks(
   }
 }
 
-export async function loadJournalDatasets(): Promise<{
+export async function loadJournalDatasets(
+  buildId: string = APP_BUILD_ID,
+): Promise<{
   scimago: ScimagoDataset
   tci: TciDataset
 }> {
+  const versionParam = encodeURIComponent(buildId)
   const [scimagoRes, tciRes] = await Promise.all([
-    fetch('/data/scimago_forensic.json'),
-    fetch('/data/tci_journals.json'),
+    fetch(`/data/scimago_forensic.json?v=${versionParam}`, { cache: 'no-cache' }),
+    fetch(`/data/tci_journals.json?v=${versionParam}`, { cache: 'no-cache' }),
   ])
 
   if (!scimagoRes.ok || !tciRes.ok) {

@@ -27,6 +27,7 @@ export interface PagesFunctionContext {
 
 const OPENALEX_UPSTREAM_WORKS_URL = 'https://api.openalex.org/works'
 const EDGE_CACHE_TTL_SECONDS = 3600 // 1 hour
+export const CACHE_VERSION = 'v2'
 const MAX_ISSN_FILTER_COUNT = 40
 const MAX_PER_PAGE = 50
 const MAX_PAGE = 100
@@ -108,12 +109,14 @@ export function extractAllowlistedParams(inputUrl: URL): URLSearchParams {
 }
 
 /**
- * Builds a normalized Edge Cache key URL containing ONLY allowlisted public query parameters.
+ * Builds a normalized Edge Cache key URL containing ONLY allowlisted public query parameters
+ * plus the explicit CACHE_VERSION tag for clean future invalidation.
  * Guarantees OPENALEX_API_KEY and OPENALEX_MAILTO are never part of the cache key.
  */
 export function buildSafeCacheKeyUrl(cleanParams: URLSearchParams): string {
-  const qs = cleanParams.toString()
-  return qs ? `${OPENALEX_UPSTREAM_WORKS_URL}?${qs}` : OPENALEX_UPSTREAM_WORKS_URL
+  const keyParams = new URLSearchParams(cleanParams)
+  keyParams.set('_cv', CACHE_VERSION)
+  return `${OPENALEX_UPSTREAM_WORKS_URL}?${keyParams.toString()}`
 }
 
 /**
