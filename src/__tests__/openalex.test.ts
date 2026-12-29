@@ -5,7 +5,12 @@ import {
   getCachedValue,
   setCachedValue,
 } from '../services/cache'
-import { OpenAlexError, searchOpenAlexWorks } from '../services/openalex'
+import {
+  buildOpenAlexUrl,
+  capIssnFilters,
+  OpenAlexError,
+  searchOpenAlexWorks,
+} from '../services/openalex'
 import type { OpenAlexResponse } from '../types/paper'
 
 const SAMPLE_RESPONSE: OpenAlexResponse = {
@@ -98,17 +103,41 @@ describe('OpenAlex service caching, HTTP 429, and AbortController cancellation',
     await expect(promise).rejects.toMatchObject({ name: 'AbortError' })
   })
 
-  it('throws OpenAlexError with isRateLimit=true on HTTP 429', async () => {
+  it('throws OpenAlexError with isRateLimit=true on HTTP 429 and detects daily_budget reason', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,
       status: 429,
-      json: async () => ({}),
+      json: async () => ({ reason: 'daily_budget' }),
     })
     vi.stubGlobal('fetch', fetchMock)
 
     await expect(searchOpenAlexWorks({ search: '"rate limit test"' })).rejects.toSatisfy(
       (err: unknown) =>
-        err instanceof OpenAlexError && err.status === 429 && err.isRateLimit === true,
+        err instanceof OpenAlexError &&
+        err.status === 429 &&
+        err.isRateLimit === true &&
+        err.message.includes('VITE_OPENALEX_API_KEY'),
     )
+  })
+
+  it('defensively caps primary_location.source.issn filter to 40 ISSNs and supports optional api_key', () => {
+    const manyIssns = Array.from({ length: 65 }, (_, i) => `1000-${String(1000 + i)}`)
+    const capped = capIssnFilters([
+      `primary_location.source.issn:${manyIssns.join('|')}`,
+      'type:article',
+    ])
+    const issnClause = capped[0].replace('primary_location.source.issn:', '')
+    expect(issnClause.split('|')).toHaveLength(40)
+    expect(capped[1]).toBe('type:article')
+
+    const url = buildOpenAlexUrl({
+      search: '"touch DNA"',
+      filters: [`primary_location.source.issn:${manyIssns.join('|')}`],
+      apiKey: 'demo-key-123',
+    })
+    const parsed = new URL(url)
+    expect(parsed.searchParams.get('api_key')).toBe('demo-key-123')
+    const filterVal = parsed.searchParams.get('filter') ?? ''
+    expect(filterVal.replace('primary_location.source.issn:', '').split('|')).toHaveLength(40)
   })
 })

@@ -193,6 +193,26 @@ describe('ISSN normalization, SCImago Q1-Q4 & TCI lookup, and filtering', () => 
     expect(coreIssns).toContain('1872-4973')
     expect(coreIssns).toContain('1221-8618')
     expect(coreIssns).not.toContain('0045-0618')
+
+    // Large dataset (>40 ISSNs, mixed core/non-core) must cap filter ISSNs at 40 while indexing all journals
+    const largeDataset: ScimagoDataset = {
+      source: 'Large Test SCImago',
+      updatedAt: '2026-12',
+      journals: Array.from({ length: 60 }, (_, idx) => ({
+        title: `Journal ${idx + 1}`,
+        issns: [String(10000000 + idx)],
+        quartile: (['Q1', 'Q2', 'Q3', 'Q4'] as const)[idx % 4],
+        categories: idx < 50 ? 'Forensic Medicine' : 'General Science',
+        isCoreForensic: idx < 50,
+      })),
+    }
+    const capped = collectForensicFilterIssns(
+      largeDataset,
+      new Set<Quartile>(['Q1', 'Q2', 'Q3', 'Q4']),
+    )
+    expect(capped).toHaveLength(40)
+    const fullIndex = buildScimagoIndex(largeDataset)
+    expect(fullIndex.size).toBe(60)
   })
 })
 

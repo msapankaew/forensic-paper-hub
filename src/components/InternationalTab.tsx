@@ -701,7 +701,7 @@ export function InternationalTab({
                   <strong className="font-semibold text-slate-900">
                     {filteredPapers.length}
                   </strong>{' '}
-                  รายการในหน้านี้)
+                  จาก {papers.length} รายการในหน้านี้)
                 </span>
               )}
             </div>
@@ -711,6 +711,44 @@ export function InternationalTab({
               </span>
             )}
           </div>
+
+          {/* Client-side Quartile filter hidden-items notice */}
+          {!loading && !error && papers.length > filteredPapers.length && (
+            <div
+              data-testid="quartile-hidden-notice"
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-sky-200/90 bg-sky-50/75 px-4 py-2.5 text-xs sm:text-sm text-sky-950"
+            >
+              <p className="min-w-0 break-words">
+                ซ่อน{' '}
+                <strong className="font-semibold">
+                  {papers.length - filteredPapers.length}
+                </strong>{' '}
+                จาก {papers.length} รายการในหน้านี้ตามตัวกรอง Quartile / วารสาร
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                {!effectiveIncludeUnranked &&
+                  journalScope !== 'forensic-only' &&
+                  papers.some((p) => !p.scimagoMatch) && (
+                    <button
+                      type="button"
+                      onClick={() => setIncludeUnranked(true)}
+                      className="inline-flex min-h-[36px] items-center rounded-lg border border-sky-300 bg-white px-3 py-1 text-xs font-semibold text-sky-900 transition hover:bg-sky-100 cursor-pointer"
+                    >
+                      รวม Unranked / Other
+                    </button>
+                  )}
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-[#0F2942] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#173a5c] cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  แสดงทุก Quartile
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Loading / Error / Empty / Cards */}
           {loading ? (

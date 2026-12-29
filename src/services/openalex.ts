@@ -8,7 +8,12 @@ import type {
   TciJournal,
 } from '../types/paper'
 import { reconstructAbstract } from '../utils/abstract'
-import { matchScimagoJournal, matchTciJournal, normalizeIssn } from '../utils/issn'
+import {
+  MAX_FORENSIC_FILTER_ISSNS,
+  matchScimagoJournal,
+  matchTciJournal,
+  normalizeIssn,
+} from '../utils/issn'
 import { resolvePaperUrl } from '../utils/url'
 import { DEFAULT_CACHE_TTL_MS, getCachedValue, setCachedValue } from './cache'
 
@@ -47,6 +52,32 @@ export interface SearchWorksResult {
   fromCache: boolean
 }
 
+/**
+ * Defensively caps primary_location.source.issn filter values to MAX_FORENSIC_FILTER_ISSNS (40)
+ * so large SCImago JSON upgrades never trigger HTTP 400 / 414 URI Too Long errors.
+ */
+export function capIssnFilters(
+  filters: string[] | undefined,
+  maxIssns: number = MAX_FORENSIC_FILTER_ISSNS,
+): string[] {
+  if (!filters || filters.length === 0) {
+    return []
+  }
+  return filters.map((clause) => {
+    const prefix = 'primary_location.source.issn:'
+    if (!clause.startsWith(prefix)) {
+      return clause
+    }
+    const rawList = clause
+      .slice(prefix.length)
+      .split('|')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    const uniqueCapped = Array.from(new Set(rawList)).slice(0, maxIssns)
+    return `${prefix}${uniqueCapped.join('|')}`
+  })
+}
+
 export function buildOpenAlexUrl(options: {
   search?: string
   filters?: string[]
@@ -54,14 +85,16 @@ export function buildOpenAlexUrl(options: {
   page?: number
   perPage?: number
   mailto?: string
+  apiKey?: string
 }): string {
   const params = new URLSearchParams()
   const trimmedSearch = options.search?.trim()
   if (trimmedSearch) {
     params.set('search', trimmedSearch)
   }
-  if (options.filters && options.filters.length > 0) {
-    params.set('filter', options.filters.join(','))
+  const safeFilters = capIssnFilters(options.filters)
+  if (safeFilters.length > 0) {
+    params.set('filter', safeFilters.join(','))
   }
   if (options.sort) {
     params.set('sort', options.sort)
@@ -72,6 +105,11 @@ export function buildOpenAlexUrl(options: {
   const mailto = (options.mailto ?? import.meta.env.VITE_OPENALEX_MAILTO ?? '').trim()
   if (mailto) {
     params.set('mailto', mailto)
+  }
+
+  const apiKey = (options.apiKey ?? import.meta.env.VITE_OPENALEX_API_KEY ?? '').trim()
+  if (apiKey) {
+    params.set('api_key', apiKey)
   }
 
   return `${OPENALEX_WORKS_ENDPOINT}?${params.toString()}`
@@ -188,8 +226,17 @@ export async function searchOpenAlexWorks(
 
   if (!response.ok) {
     if (response.status === 429) {
+      let isDailyBudget = false
+      try {
+        const body = (await response.json()) as { reason?: string }
+        isDailyBudget = body?.reason === 'daily_budget'
+      } catch {
+        // Ignore JSON parsing failure on error body
+      }
       throw new OpenAlexError(
-        'ขณะนี้มีการค้นหาเข้าสู่ฐานข้อมูล OpenAlex เป็นจำนวนมาก (HTTP 429) กรุณารอสักครู่แล้วกดลองใหม่อีกครั้ง',
+        isDailyBudget
+          ? 'โควต้าฟรีประจำวันของเครือข่ายนี้บน OpenAlex เต็มชั่วคราว (HTTP 429) กรุณาลองใหม่ภายหลัง หรือตั้งค่า OpenAlex API Key ฟรีในระบบ (VITE_OPENALEX_API_KEY)'
+          : 'ขณะนี้มีการค้นหาเข้าสู่ฐานข้อมูล OpenAlex เป็นจำนวนมาก (HTTP 429) กรุณารอสักครู่แล้วกดลองใหม่อีกครั้ง',
         429,
       )
     }

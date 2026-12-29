@@ -24,19 +24,23 @@ npm install
 npm run dev
 ```
 
-Optional OpenAlex polite pool configuration (`.env.local`):
+Optional OpenAlex configuration (`.env.local` — recommended for shared campus Wi-Fi):
 
 ```bash
 VITE_OPENALEX_MAILTO=your-institutional-email@example.edu
+VITE_OPENALEX_API_KEY=your-free-openalex-api-key
 ```
 
 ## Quality Assurance & Testing
 
 ```bash
+npm run lint
 npx tsc --noEmit
 npm run build
 npm run test
 python3 scripts/qa_audit.py
+python3 scripts/verify_issns.py --strict
+python3 scripts/live_openalex_smoke.py
 ```
 
 ## Updating SCImago Dataset from Official CSV
@@ -51,10 +55,14 @@ python3 scripts/convert_scimago_csv.py scimagojr.csv --output public/data/scimag
 python3 scripts/convert_scimago_csv.py scimagojr.csv --all --output public/data/scimago_forensic.json
 ```
 
+> Note: When `Forensic Journals Only` mode is active, the app caps the OpenAlex `primary_location.source.issn` filter to at most 40 core forensic ISSNs (`isCoreForensic: true`) to prevent HTTP 400 / 414 URI Too Long errors while still using the entire JSON dataset for SCImago Q1–Q4 badge matching.
+
 ## Cloudflare Pages Deployment
 
 - **Framework preset**: `Vite`
 - **Build command**: `npm run build`
 - **Build output directory**: `dist`
 - **Node.js version**: `22` (or `20+`)
-- **Optional environment variable**: `VITE_OPENALEX_MAILTO`
+- **Optional environment variables**:
+  - `VITE_OPENALEX_MAILTO`
+  - `VITE_OPENALEX_API_KEY` (free key from OpenAlex; avoids shared-IP daily quota exhaustion)

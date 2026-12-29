@@ -144,11 +144,19 @@ export function filterPapersByTciTier(
   return papers.filter((paper) => paper.tciMatch?.tier === tciFilter)
 }
 
+export const MAX_FORENSIC_FILTER_ISSNS = 40
+
+/**
+ * Collects hyphenated ISSNs from core forensic journals (isCoreForensic: true)
+ * matching selected quartiles, capped at maxIssns (default 40) to prevent
+ * HTTP 400 / 414 URI Too Long errors when scimago_forensic.json is expanded.
+ */
 export function collectForensicFilterIssns(
   dataset: ScimagoDataset | null,
   selectedQuartiles: Set<Quartile>,
+  maxIssns: number = MAX_FORENSIC_FILTER_ISSNS,
 ): string[] {
-  if (!dataset) {
+  if (!dataset || maxIssns <= 0) {
     return []
   }
   const seen = new Set<string>()
@@ -161,6 +169,9 @@ export function collectForensicFilterIssns(
       continue
     }
     for (const raw of journal.issns) {
+      if (hyphenated.length >= maxIssns) {
+        return hyphenated
+      }
       const formatted = formatIssnHyphenated(raw)
       if (formatted && !seen.has(formatted)) {
         seen.add(formatted)
