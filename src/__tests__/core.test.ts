@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TOPIC_PRESETS } from '../data/presets'
+import { THAI_FORENSIC_JOURNALS } from '../data/thaiForensicJournals'
 import type { PaperItem, Quartile, ScimagoDataset, TciDataset } from '../types/paper'
 import { MISSING_ABSTRACT_NOTE, reconstructAbstract } from '../utils/abstract'
 import {
@@ -302,14 +303,38 @@ describe('Boolean query builder', () => {
     expect(built.sortParam).toBe('cited_by_count:desc')
   })
 
-  it('builds OpenAlex TH query with country_code:TH filter', () => {
+  it('builds OpenAlex TH query with country_code:TH filter and newest-first default sort', () => {
     const th = buildThaiOpenAlexQuery('shedder')
     expect(th.filters).toEqual(['authorships.institutions.country_code:TH'])
     expect(th.searchQuery).toContain('(shedder) AND')
+    expect(th.sortParam).toBe('publication_date:desc')
+
+    const thCited = buildThaiOpenAlexQuery('shedder', 'cited')
+    expect(thCited.sortParam).toBe('cited_by_count:desc')
+
+    const intlNewest = buildInternationalQuery({
+      presetId: TOPIC_PRESETS[0].id,
+      freeText: '',
+      selectedSubstrates: [],
+      selectedMethods: [],
+      articleType: 'all',
+      yearRange: 'all',
+      sort: 'newest',
+      journalScope: 'all',
+    })
+    expect(intlNewest.sortParam).toBe('publication_date:desc')
   })
 })
 
-describe('URL sanitizer & Thai quick-launch URLs', () => {
+describe('URL sanitizer, Thai quick-launch URLs & ThaiJO Forensic Directory', () => {
+  it('validates all curated ThaiJO forensic directory URLs are safe https links', () => {
+    expect(THAI_FORENSIC_JOURNALS.length).toBeGreaterThanOrEqual(5)
+    for (const entry of THAI_FORENSIC_JOURNALS) {
+      const safe = sanitizeExternalUrl(entry.url)
+      expect(safe).not.toBeNull()
+      expect(safe?.startsWith('https://')).toBe(true)
+    }
+  })
   it('blocks javascript:, data:, vbscript:, file:, and malformed URLs', () => {
     expect(sanitizeExternalUrl('javascript:alert(1)')).toBeNull()
     expect(sanitizeExternalUrl('JAVASCRIPT:alert(document.cookie)')).toBeNull()

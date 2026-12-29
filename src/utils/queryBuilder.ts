@@ -132,7 +132,10 @@ export function buildInternationalQuery(
   }
 }
 
-export function buildThaiOpenAlexQuery(keyword: string): {
+export function buildThaiOpenAlexQuery(
+  keyword: string,
+  sort: SortOption = 'newest',
+): {
   searchQuery: string
   filters: string[]
   sortParam: string
@@ -144,6 +147,6 @@ export function buildThaiOpenAlexQuery(keyword: string): {
   return {
     searchQuery,
     filters: ['authorships.institutions.country_code:TH'],
-    sortParam: 'publication_date:desc',
+    sortParam: mapSortOption(sort, true),
   }
 }

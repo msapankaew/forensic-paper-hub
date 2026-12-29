@@ -38,28 +38,34 @@ export function App() {
   const tciIndex = useMemo(() => buildTciIndex(tciDataset), [tciDataset])
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      {/* Header */}
-      <header className="border-b border-slate-200 bg-[#0F2942] text-white">
+    <div className="flex min-h-screen flex-col bg-[#FAFAF8] text-zinc-900 text-base leading-relaxed">
+      {/* Forensic Charcoal Header with Subtle Amber Accent Strip */}
+      <header className="border-b-4 border-amber-500 bg-zinc-900 text-white">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-          <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-500/20 ring-1 ring-teal-400/30">
-              <Dna className="h-6 w-6 text-teal-300" aria-hidden="true" />
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 ring-1 ring-amber-400/40">
+              <Dna className="h-6 w-6 text-amber-400" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-white leading-tight break-words">
-                Forensic DNA &amp; Shedder Paper Hub
+              <p
+                data-testid="lab-eyebrow"
+                className="text-sm sm:text-[15px] font-semibold tracking-wide text-amber-400"
+              >
+                Forensic Lab, SUT
+              </p>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight break-words">
+                Forensic Paper Hub
               </h1>
-              <p className="mt-1 text-xs sm:text-sm text-slate-200/90 leading-relaxed">
-                ศูนย์ช่วยสืบค้นบทความวิชาการและวิทยานิพนธ์ด้านนิติพันธุศาสตร์ Touch DNA และ Shedder Status สำหรับนักศึกษา
+              <p className="mt-1 text-sm sm:text-base text-zinc-200 leading-relaxed">
+                ศูนย์ช่วยสืบค้นบทความวิจัยและวิทยานิพนธ์ด้านนิติพันธุศาสตร์ Touch DNA และ Shedder Status
               </p>
             </div>
           </div>
 
-          {/* Primary 2-Tab Navigation */}
+          {/* Primary 2-Tab Navigation (>= 46px height, high contrast) */}
           <nav
             aria-label="ประเภทฐานข้อมูล"
-            className="mt-5 flex flex-wrap gap-2"
+            className="mt-5 flex flex-wrap gap-2.5"
             role="tablist"
           >
             <button
@@ -68,10 +74,10 @@ export function App() {
               id="tab-international"
               aria-selected={activeTab === 'international'}
               onClick={() => setActiveTab('international')}
-              className={`inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold transition cursor-pointer ${
+              className={`inline-flex min-h-[46px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm sm:text-[15px] font-semibold transition cursor-pointer ${
                 activeTab === 'international'
-                  ? 'bg-white text-[#0F2942] shadow-sm'
-                  : 'bg-white/10 text-slate-100 hover:bg-white/15'
+                  ? 'bg-amber-400 text-zinc-950 shadow-sm'
+                  : 'border border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700'
               }`}
             >
               <Globe2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -84,10 +90,10 @@ export function App() {
               id="tab-thai"
               aria-selected={activeTab === 'thai'}
               onClick={() => setActiveTab('thai')}
-              className={`inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold transition cursor-pointer ${
+              className={`inline-flex min-h-[46px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm sm:text-[15px] font-semibold transition cursor-pointer ${
                 activeTab === 'thai'
-                  ? 'bg-white text-[#0F2942] shadow-sm'
-                  : 'bg-white/10 text-slate-100 hover:bg-white/15'
+                  ? 'bg-amber-400 text-zinc-950 shadow-sm'
+                  : 'border border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700'
               }`}
             >
               <BookMarked className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -111,12 +117,12 @@ export function App() {
       </main>
 
       {/* Academic Footer with Dataset Version Info */}
-      <footer className="mt-8 border-t border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 text-xs text-slate-500 space-y-1.5">
-          <p className="leading-relaxed">
-            Forensic DNA &amp; Shedder Paper Hub เป็นเครื่องมือช่วยสืบค้นข้อมูลวิชาการแบบเป็นกลางผ่านฐานข้อมูลเปิดสาธารณะ (OpenAlex, ThaiJO, ThaiLIS, Google Scholar) โดยไม่มีการจัดเก็บไฟล์ PDF หรือดึงข้อมูลจากเว็บสำนักพิมพ์
+      <footer className="mt-8 border-t border-zinc-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 text-sm text-zinc-600 space-y-1.5 leading-relaxed">
+          <p>
+            Forensic Paper Hub (Forensic Lab, SUT) เป็นเครื่องมือช่วยสืบค้นข้อมูลวิชาการแบบเป็นกลางผ่านฐานข้อมูลเปิดสาธารณะ (OpenAlex, ThaiJO, ThaiLIS, Google Scholar) โดยไม่มีการจัดเก็บไฟล์ PDF หรือดึงข้อมูลจากเว็บสำนักพิมพ์
           </p>
-          <p className="text-slate-400">
+          <p className="text-zinc-500">
             ชุดข้อมูลการจัดอันดับวารสาร:{' '}
             {scimagoDataset
               ? `${scimagoDataset.source} (อัปเดต ${scimagoDataset.updatedAt}, ${scimagoDataset.journals.length} วารสาร Q1–Q4)`

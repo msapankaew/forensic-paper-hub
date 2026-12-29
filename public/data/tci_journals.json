@@ -1,186 +1,178 @@
 {
-  "source": "TCI Seed Dataset (OpenAlex-Verified Thai Forensic & Science Journals)",
+  "source": "TCI Seed Dataset (OpenAlex-Verified Thai Forensic, Medical & Science Journals)",
   "updatedAt": "2026-12",
   "journals": [
     {
+      "title": "Suranaree Journal of Science and Technology (SJST)",
+      "issns": ["0858849X", "25870009"],
+      "tier": "TCI กลุ่ม 1",
+      "issn_l": "0858849X"
+    },
+    {
+      "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
+      "issns": ["24082430", "26730588"],
+      "tier": "TCI กลุ่ม 1",
+      "issn_l": "24082430"
+    },
+    {
+      "title": "Bulletin of the Department of Medical Sciences (วารสารกรมวิทยาศาสตร์การแพทย์)",
+      "issns": ["30571286", "30571308"],
+      "tier": "TCI กลุ่ม 1",
+      "issn_l": "30571286"
+    },
+    {
+      "title": "Archives of Allied Health Sciences (formerly Journal of Medical Technology and Physical Therapy)",
+      "issns": ["27302008"],
+      "tier": "TCI กลุ่ม 1",
+      "issn_l": "27302008"
+    },
+    {
+      "title": "Journal of Thai Justice System (วารสารกระบวนการยุติธรรม)",
+      "issns": ["29852595", "29852609"],
+      "tier": "TCI กลุ่ม 1",
+      "issn_l": "29852595"
+    },
+    {
       "title": "ScienceAsia",
-      "issns": [
-        "15131874"
-      ],
+      "issns": ["15131874"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "15131874"
     },
     {
       "title": "Chiang Mai Journal of Science",
-      "issns": [
-        "01252526",
-        "24653845"
-      ],
+      "issns": ["01252526", "24653845"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "01252526"
     },
     {
       "title": "Songklanakarin Journal of Science and Technology",
-      "issns": [
-        "01253395",
-        "24081779"
-      ],
+      "issns": ["01253395", "24081779"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "01253395"
     },
     {
       "title": "Agriculture and Natural Resources",
-      "issns": [
-        "2452316X",
-        "24681458"
-      ],
+      "issns": ["2452316X", "24681458"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "2452316X"
     },
     {
       "title": "Asian Biomedicine",
-      "issns": [
-        "19057415",
-        "1875855X"
-      ],
+      "issns": ["19057415", "1875855X"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "1875855X"
     },
     {
       "title": "Siriraj Medical Journal",
-      "issns": [
-        "0125152X",
-        "22288082",
-        "2629995X"
-      ],
+      "issns": ["0125152X", "22288082", "2629995X"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "0125152X"
     },
     {
       "title": "Journal of the Medical Association of Thailand",
-      "issns": [
-        "01252208",
-        "24081981"
-      ],
+      "issns": ["01252208", "24081981"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "01252208"
     },
     {
       "title": "Chulalongkorn Medical Journal",
-      "issns": [
-        "26512343",
-        "2673060X"
-      ],
+      "issns": ["26512343", "2673060X"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "26512343"
     },
     {
       "title": "Science & Technology Asia",
-      "issns": [
-        "25869027"
-      ],
+      "issns": ["25869027"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "25869027"
     },
     {
       "title": "Trends in Sciences",
-      "issns": [
-        "27740226"
-      ],
+      "issns": ["27740226"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "27740226"
     },
     {
       "title": "Asian Health, Science and Technology Reports (formerly NUJST)",
-      "issns": [
-        "30277167"
-      ],
+      "issns": ["30277167"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "30277167"
     },
     {
       "title": "Journal of Associated Medical Sciences",
-      "issns": [
-        "25396056"
-      ],
+      "issns": ["25396056"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "25396056"
     },
     {
       "title": "Journal of Health Science and Medical Research (JHSMR)",
-      "issns": [
-        "25869981",
-        "26300559"
-      ],
+      "issns": ["25869981", "26300559"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "25869981"
     },
     {
       "title": "The Thai Journal of Veterinary Medicine",
-      "issns": [
-        "01256491",
-        "29851130"
-      ],
+      "issns": ["01256491", "29851130"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "01256491"
     },
     {
       "title": "Maejo International Journal of Science and Technology",
-      "issns": [
-        "19057873"
-      ],
+      "issns": ["19057873"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "19057873"
     },
     {
       "title": "Ramathibodi Medical Journal / Research Medical Journal",
-      "issns": [
-        "01253611",
-        "26510561",
-        "30882788"
-      ],
+      "issns": ["01253611", "26510561", "30882788"],
       "tier": "TCI กลุ่ม 1",
       "issn_l": "30882788"
     },
     {
+      "title": "Thai Science and Technology Journal (TSTJ — วารสารวิทยาศาสตร์และเทคโนโลยี มธ.)",
+      "issns": ["30276357", "30276365"],
+      "tier": "TCI กลุ่ม 2",
+      "issn_l": "30276357"
+    },
+    {
+      "title": "Thai Journal of Toxicology (วารสารพิษวิทยาไทย)",
+      "issns": ["0857264X", "26976307"],
+      "tier": "TCI กลุ่ม 2",
+      "issn_l": "0857264X"
+    },
+    {
+      "title": "Journal of Science and Technology Mahasarakham University (วารสารวิทยาศาสตร์และเทคโนโลยี มมส.)",
+      "issns": ["16869664", "29852617", "29852625"],
+      "tier": "TCI กลุ่ม 2",
+      "issn_l": "16869664"
+    },
+    {
       "title": "KKU Science Journal (วารสารวิทยาศาสตร์ มข.)",
-      "issns": [
-        "01252364",
-        "30276667"
-      ],
+      "issns": ["01252364", "30276667"],
       "tier": "TCI กลุ่ม 2",
       "issn_l": "01252364"
     },
     {
-      "title": "Srinakharinwirot University Journal of Sciences and Technology",
-      "issns": [
-        "29852641"
-      ],
+      "title": "Srinakharinwirot University Journal of Sciences and Technology (วารสารวิทยาศาสตร์ มศว)",
+      "issns": ["29852641"],
       "tier": "TCI กลุ่ม 2",
       "issn_l": "29852641"
     },
     {
       "title": "Journal of Science and Technology, Ubon Ratchathani University",
-      "issns": [
-        "30571472"
-      ],
+      "issns": ["30571472"],
       "tier": "TCI กลุ่ม 2",
       "issn_l": "30571472"
     },
     {
       "title": "Thai Journal of Public Health and Health Sciences",
-      "issns": [
-        "26511711",
-        "26729148"
-      ],
+      "issns": ["26511711", "26729148"],
       "tier": "TCI กลุ่ม 2",
       "issn_l": "26511711"
     },
     {
       "title": "Recent Science and Technology",
-      "issns": [
-        "30570786"
-      ],
+      "issns": ["30570786"],
       "tier": "TCI กลุ่ม 2",
       "issn_l": "30570786"
     }

@@ -16,9 +16,9 @@ import { copyToClipboard } from '../utils/clipboard'
 import { sanitizeExternalUrl } from '../utils/url'
 
 const QUARTILE_STYLES: Record<Quartile, string> = {
-  Q1: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  Q2: 'border-blue-200 bg-blue-50 text-blue-800',
-  Q3: 'border-amber-200 bg-amber-50 text-amber-800',
+  Q1: 'border-amber-500/40 bg-zinc-900 text-amber-300',
+  Q2: 'border-amber-300 bg-amber-100 text-amber-950',
+  Q3: 'border-stone-300 bg-stone-200 text-stone-900',
   Q4: 'border-slate-300 bg-slate-100 text-slate-700',
 }
 
@@ -60,10 +60,10 @@ export function PaperCard({ paper }: PaperCardProps) {
       data-testid="paper-card"
       data-quartile={quartile ?? 'unranked'}
       data-tci={tciTier ?? 'none'}
-      className="rounded-xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs transition hover:border-slate-300"
+      className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 shadow-xs transition hover:border-zinc-300"
     >
       {/* Top badges row */}
-      <div className="mb-2.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         {quartile && (
           <span
             title={
@@ -71,7 +71,7 @@ export function PaperCard({ paper }: PaperCardProps) {
                 ? `SCImago ${quartile} — ${paper.scimagoMatch.categories}`
                 : `SCImago ${quartile}`
             }
-            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold tracking-wide ${QUARTILE_STYLES[quartile]}`}
+            className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-sm font-semibold tracking-wide ${QUARTILE_STYLES[quartile]}`}
           >
             SCImago {quartile}
           </span>
@@ -79,10 +79,10 @@ export function PaperCard({ paper }: PaperCardProps) {
 
         {tciTier && (
           <span
-            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${
+            className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-sm font-semibold ${
               tciTier === 'TCI กลุ่ม 1'
-                ? 'border-teal-200 bg-teal-50 text-teal-800'
-                : 'border-sky-200 bg-sky-50 text-sky-800'
+                ? 'border-amber-400 bg-amber-100 text-zinc-900'
+                : 'border-stone-400 bg-stone-200 text-stone-900'
             }`}
           >
             {tciTier}
@@ -90,31 +90,34 @@ export function PaperCard({ paper }: PaperCardProps) {
         )}
 
         {paper.isOpenAccess && (
-          <span className="inline-flex items-center gap-1 rounded-md border border-teal-200/90 bg-teal-50/70 px-2 py-0.5 text-xs font-medium text-teal-800">
-            <Unlock className="h-3 w-3 shrink-0" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-sm font-medium text-amber-950">
+            <Unlock className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
             Open Access
           </span>
         )}
 
         {paper.type === 'review' && (
-          <span className="inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-800">
+          <span className="inline-flex items-center rounded-md border border-zinc-300 bg-zinc-100 px-2.5 py-0.5 text-sm font-medium text-zinc-800">
             Review
           </span>
         )}
 
-        <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600">
+        <span className="inline-flex items-center rounded-md border border-zinc-200 bg-stone-50 px-2.5 py-0.5 text-sm font-medium text-zinc-700">
           อ้างอิง {paper.citedByCount.toLocaleString()} ครั้ง
         </span>
       </div>
 
-      {/* Title */}
-      <h3 className="text-base sm:text-[17px] font-semibold leading-snug text-slate-900 break-words">
+      {/* Title (>= 18px) */}
+      <h3
+        data-testid="paper-card-title"
+        className="text-lg sm:text-[19px] font-semibold leading-snug text-zinc-900 break-words"
+      >
         {safeExternalUrl ? (
           <a
             href={safeExternalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="transition hover:text-teal-800 hover:underline focus:outline-none focus:underline"
+            className="transition hover:text-amber-800 hover:underline focus:outline-none focus:underline"
           >
             {paper.title}
           </a>
@@ -123,20 +126,20 @@ export function PaperCard({ paper }: PaperCardProps) {
         )}
       </h3>
 
-      {/* Authors + Journal + Year */}
-      <div className="mt-2 space-y-1 text-xs sm:text-sm text-slate-600">
-        <p className="break-words text-slate-700">
+      {/* Authors + Journal + Year (>= 14-15px) */}
+      <div className="mt-2.5 space-y-1 text-sm sm:text-[15px] text-zinc-700 leading-relaxed">
+        <p className="break-words text-zinc-800">
           {formatAuthorsShort(paper.authors)}
         </p>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-slate-500">
-          <span className="inline-flex items-center gap-1 font-medium text-slate-700 break-words">
-            <BookOpen className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-zinc-600">
+          <span className="inline-flex items-center gap-1.5 font-medium text-zinc-800 break-words">
+            <BookOpen className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
             {paper.journalName}
           </span>
           {paper.publicationYear && (
             <>
               <span aria-hidden="true">•</span>
-              <span className="font-medium text-slate-700">
+              <span className="font-semibold text-zinc-900">
                 {paper.publicationYear}
               </span>
             </>
@@ -150,46 +153,46 @@ export function PaperCard({ paper }: PaperCardProps) {
           type="button"
           onClick={() => setAbstractOpen((prev) => !prev)}
           aria-expanded={abstractOpen}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-sm sm:text-[15px] font-medium text-zinc-800 transition hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
         >
           {abstractOpen ? (
             <>
-              <ChevronUp className="h-4 w-4 text-slate-500" aria-hidden="true" />
+              <ChevronUp className="h-4 w-4 text-zinc-600" aria-hidden="true" />
               ซ่อนบทคัดย่อ
             </>
           ) : (
             <>
-              <ChevronDown className="h-4 w-4 text-slate-500" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 text-zinc-600" aria-hidden="true" />
               ดูบทคัดย่อ
             </>
           )}
         </button>
 
         {abstractOpen && (
-          <div className="mt-2 rounded-lg border border-slate-200/80 bg-slate-50/90 p-3.5 text-xs sm:text-sm leading-relaxed text-slate-700 break-words">
+          <div className="mt-2 rounded-xl border border-zinc-200 bg-[#FAFAF8] p-4 text-[15px] sm:text-base leading-relaxed text-zinc-800 break-words">
             {paper.abstractText ? (
               <p>{paper.abstractText}</p>
             ) : (
-              <p className="italic text-slate-600">{MISSING_ABSTRACT_NOTE}</p>
+              <p className="italic text-zinc-600">{MISSING_ABSTRACT_NOTE}</p>
             )}
           </div>
         )}
       </div>
 
-      {/* Action Buttons */}
-      <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5">
+      {/* Action Buttons (>= 44px touch targets) */}
+      <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-zinc-100 pt-4">
         {safeExternalUrl ? (
           <a
             href={safeExternalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#0F2942] px-3.5 py-2 text-xs sm:text-sm font-medium text-white shadow-xs transition hover:bg-[#173a5c] focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-1"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm sm:text-[15px] font-semibold text-white shadow-xs transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
           >
-            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <ExternalLink className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
             เปิดเปเปอร์ต้นทาง
           </a>
         ) : (
-          <span className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-400">
+          <span className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-zinc-200 bg-stone-100 px-4 py-2.5 text-sm sm:text-[15px] font-medium text-zinc-500">
             ไม่มีลิงก์ต้นทาง
           </span>
         )}
@@ -198,16 +201,16 @@ export function PaperCard({ paper }: PaperCardProps) {
           type="button"
           onClick={handlePrimaryCitationClick}
           aria-expanded={citationOpen}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-800 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-1 cursor-pointer"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm sm:text-[15px] font-semibold text-zinc-900 transition hover:bg-amber-50 hover:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1 cursor-pointer"
         >
           {copiedFormat ? (
             <>
-              <Check className="h-4 w-4 text-emerald-600 shrink-0" aria-hidden="true" />
+              <Check className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
               คัดลอกแล้ว ({copiedFormat === 'apa' ? 'APA 7th' : 'Vancouver'})
             </>
           ) : (
             <>
-              <Quote className="h-4 w-4 text-slate-500 shrink-0" aria-hidden="true" />
+              <Quote className="h-4 w-4 text-amber-700 shrink-0" aria-hidden="true" />
               คัดลอกอ้างอิง
             </>
           )}
@@ -218,17 +221,17 @@ export function PaperCard({ paper }: PaperCardProps) {
       {citationOpen && (
         <div
           data-testid="citation-panel"
-          className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs sm:text-sm"
+          className="mt-3 rounded-xl border border-zinc-200 bg-[#FAFAF8] p-3.5 text-sm"
         >
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex rounded-xl border border-zinc-200 bg-white p-1">
               <button
                 type="button"
                 onClick={() => triggerCopy('apa')}
-                className={`min-h-[36px] rounded-md px-3 py-1 text-xs font-medium transition cursor-pointer ${
+                className={`min-h-[40px] rounded-lg px-3.5 py-1.5 text-sm font-semibold transition cursor-pointer ${
                   citationFormat === 'apa'
-                    ? 'bg-[#0F2942] text-white'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-zinc-900 text-amber-300'
+                    : 'text-zinc-700 hover:bg-stone-100'
                 }`}
               >
                 APA 7th
@@ -236,10 +239,10 @@ export function PaperCard({ paper }: PaperCardProps) {
               <button
                 type="button"
                 onClick={() => triggerCopy('vancouver')}
-                className={`min-h-[36px] rounded-md px-3 py-1 text-xs font-medium transition cursor-pointer ${
+                className={`min-h-[40px] rounded-lg px-3.5 py-1.5 text-sm font-semibold transition cursor-pointer ${
                   citationFormat === 'vancouver'
-                    ? 'bg-[#0F2942] text-white'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-zinc-900 text-amber-300'
+                    : 'text-zinc-700 hover:bg-stone-100'
                 }`}
               >
                 Vancouver
@@ -249,23 +252,23 @@ export function PaperCard({ paper }: PaperCardProps) {
             <button
               type="button"
               onClick={() => triggerCopy(citationFormat)}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 transition hover:bg-teal-100 cursor-pointer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-amber-400 bg-amber-100 px-3.5 py-1.5 text-sm font-semibold text-zinc-900 transition hover:bg-amber-200 cursor-pointer"
             >
               {copiedFormat === citationFormat ? (
                 <>
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
                   คัดลอกแล้ว
                 </>
               ) : (
                 <>
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Copy className="h-4 w-4" aria-hidden="true" />
                   คัดลอก
                 </>
               )}
             </button>
           </div>
 
-          <p className="rounded border border-slate-200/80 bg-white p-2.5 font-mono text-xs leading-relaxed text-slate-700 break-words [overflow-wrap:anywhere]">
+          <p className="rounded-lg border border-zinc-200 bg-white p-3 font-mono text-sm leading-relaxed text-zinc-800 break-words [overflow-wrap:anywhere]">
             {citationText}
           </p>
         </div>
