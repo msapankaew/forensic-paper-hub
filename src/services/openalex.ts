@@ -1,0 +1,233 @@
+import type {
+  OpenAlexResponse,
+  OpenAlexWork,
+  PaperItem,
+  ScimagoDataset,
+  ScimagoJournal,
+  TciDataset,
+  TciJournal,
+} from '../types/paper'
+import { reconstructAbstract } from '../utils/abstract'
+import { matchScimagoJournal, matchTciJournal, normalizeIssn } from '../utils/issn'
+import { resolvePaperUrl } from '../utils/url'
+import { DEFAULT_CACHE_TTL_MS, getCachedValue, setCachedValue } from './cache'
+
+const OPENALEX_WORKS_ENDPOINT = 'https://api.openalex.org/works'
+export const DEFAULT_PER_PAGE = 10
+
+export class OpenAlexError extends Error {
+  readonly status: number | null
+  readonly isRateLimit: boolean
+
+  constructor(message: string, status: number | null = null) {
+    super(message)
+    this.name = 'OpenAlexError'
+    this.status = status
+    this.isRateLimit = status === 429
+  }
+}
+
+export interface SearchWorksOptions {
+  search?: string
+  filters?: string[]
+  sort?: string
+  page?: number
+  perPage?: number
+  signal?: AbortSignal
+  bypassCache?: boolean
+  scimagoIndex?: Map<string, ScimagoJournal>
+  tciIndex?: Map<string, TciJournal>
+}
+
+export interface SearchWorksResult {
+  papers: PaperItem[]
+  totalCount: number
+  page: number
+  perPage: number
+  fromCache: boolean
+}
+
+export function buildOpenAlexUrl(options: {
+  search?: string
+  filters?: string[]
+  sort?: string
+  page?: number
+  perPage?: number
+  mailto?: string
+}): string {
+  const params = new URLSearchParams()
+  const trimmedSearch = options.search?.trim()
+  if (trimmedSearch) {
+    params.set('search', trimmedSearch)
+  }
+  if (options.filters && options.filters.length > 0) {
+    params.set('filter', options.filters.join(','))
+  }
+  if (options.sort) {
+    params.set('sort', options.sort)
+  }
+  params.set('page', String(options.page ?? 1))
+  params.set('per-page', String(options.perPage ?? DEFAULT_PER_PAGE))
+
+  const mailto = (options.mailto ?? import.meta.env.VITE_OPENALEX_MAILTO ?? '').trim()
+  if (mailto) {
+    params.set('mailto', mailto)
+  }
+
+  return `${OPENALEX_WORKS_ENDPOINT}?${params.toString()}`
+}
+
+export function mapWorkToPaper(
+  work: OpenAlexWork,
+  scimagoIndex: Map<string, ScimagoJournal>,
+  tciIndex: Map<string, TciJournal>,
+): PaperItem {
+  const authors = (work.authorships ?? [])
+    .map((a) => a.author?.display_name?.trim() ?? '')
+    .filter(Boolean)
+
+  const source = work.primary_location?.source
+  const rawIssns = source?.issn ?? []
+  const issnL = source?.issn_l ?? null
+  const normalizedIssns = rawIssns
+    .map((v) => normalizeIssn(v))
+    .filter((v): v is string => v !== null)
+
+  const scimagoMatch = matchScimagoJournal(rawIssns, issnL, scimagoIndex)
+  const tciMatch = matchTciJournal(rawIssns, issnL, tciIndex)
+
+  const title = (work.title || work.display_name || 'Untitled Paper').trim()
+  const journalName =
+    source?.display_name?.trim() ||
+    scimagoMatch?.title ||
+    tciMatch?.title ||
+    'ไม่ระบุชื่อวารสาร'
+
+  return {
+    id: work.id,
+    title,
+    authors,
+    publicationYear: work.publication_year ?? null,
+    journalName,
+    issns: normalizedIssns,
+    issnL: normalizeIssn(issnL),
+    citedByCount: typeof work.cited_by_count === 'number' ? work.cited_by_count : 0,
+    isOpenAccess: Boolean(work.open_access?.is_oa),
+    doi: work.doi ?? null,
+    resolvedUrl: resolvePaperUrl(
+      work.doi,
+      work.primary_location?.landing_page_url ?? work.open_access?.oa_url,
+    ),
+    abstractText: reconstructAbstract(work.abstract_inverted_index),
+    scimagoMatch,
+    tciMatch,
+    type: work.type ?? null,
+    biblio: work.biblio
+      ? {
+          volume: work.biblio.volume ?? null,
+          issue: work.biblio.issue ?? null,
+          firstPage: work.biblio.first_page ?? null,
+          lastPage: work.biblio.last_page ?? null,
+        }
+      : undefined,
+  }
+}
+
+export async function searchOpenAlexWorks(
+  options: SearchWorksOptions,
+): Promise<SearchWorksResult> {
+  const page = options.page ?? 1
+  const perPage = options.perPage ?? DEFAULT_PER_PAGE
+  const scimagoIndex = options.scimagoIndex ?? new Map<string, ScimagoJournal>()
+  const tciIndex = options.tciIndex ?? new Map<string, TciJournal>()
+
+  const url = buildOpenAlexUrl({
+    search: options.search,
+    filters: options.filters,
+    sort: options.sort,
+    page,
+    perPage,
+  })
+
+  if (!options.bypassCache) {
+    const cached = getCachedValue<OpenAlexResponse>(url)
+    if (cached) {
+      return {
+        papers: (cached.results ?? []).map((w) =>
+          mapWorkToPaper(w, scimagoIndex, tciIndex),
+        ),
+        totalCount: cached.meta?.count ?? 0,
+        page: cached.meta?.page ?? page,
+        perPage: cached.meta?.per_page ?? perPage,
+        fromCache: true,
+      }
+    }
+  }
+
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+      signal: options.signal,
+    })
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err
+    }
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err
+    }
+    throw new OpenAlexError(
+      'ไม่สามารถเชื่อมต่อฐานข้อมูล OpenAlex ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง',
+      null,
+    )
+  }
+
+  if (!response.ok) {
+    if (response.status === 429) {
+      throw new OpenAlexError(
+        'ขณะนี้มีการค้นหาเข้าสู่ฐานข้อมูล OpenAlex เป็นจำนวนมาก (HTTP 429) กรุณารอสักครู่แล้วกดลองใหม่อีกครั้ง',
+        429,
+      )
+    }
+    throw new OpenAlexError(
+      `เกิดข้อผิดพลาดจากฐานข้อมูล OpenAlex (รหัสสถานะ ${response.status}) กรุณาลองใหม่อีกครั้ง`,
+      response.status,
+    )
+  }
+
+  const data = (await response.json()) as OpenAlexResponse
+  setCachedValue(url, data, DEFAULT_CACHE_TTL_MS)
+
+  return {
+    papers: (data.results ?? []).map((w) => mapWorkToPaper(w, scimagoIndex, tciIndex)),
+    totalCount: data.meta?.count ?? 0,
+    page: data.meta?.page ?? page,
+    perPage: data.meta?.per_page ?? perPage,
+    fromCache: false,
+  }
+}
+
+export async function loadJournalDatasets(): Promise<{
+  scimago: ScimagoDataset
+  tci: TciDataset
+}> {
+  const [scimagoRes, tciRes] = await Promise.all([
+    fetch('/data/scimago_forensic.json'),
+    fetch('/data/tci_journals.json'),
+  ])
+
+  if (!scimagoRes.ok || !tciRes.ok) {
+    throw new Error('ไม่สามารถโหลดชุดข้อมูลการจัดอันดับวารสาร SCImago / TCI ได้')
+  }
+
+  const [scimago, tci] = (await Promise.all([
+    scimagoRes.json(),
+    tciRes.json(),
+  ])) as [ScimagoDataset, TciDataset]
+
+  return { scimago, tci }
+}

@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""
+Automated Data, Security & Script QA Audit for Forensic DNA & Shedder Paper Hub.
+
+Checks:
+1. public/data/scimago_forensic.json & public/data/tci_journals.json validity,
+   non-empty fields, valid normalized ISSN formats, and presence of all 4 quartiles (Q1-Q4).
+2. Zero occurrences of dangerouslySetInnerHTML, eval(, or hardcoded personal emails/secrets in src/.
+3. scripts/convert_scimago_csv.py compiles cleanly (py_compile) and passes an end-to-end
+   dry-run conversion against a temporary SCImago CSV fixture (cleaned up automatically).
+"""
+
+from __future__ import annotations
+
+import json
+import py_compile
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCIMAGO_JSON = ROOT / "public" / "data" / "scimago_forensic.json"
+TCI_JSON = ROOT / "public" / "data" / "tci_journals.json"
+SRC_DIR = ROOT / "src"
+CONVERTER_SCRIPT = ROOT / "scripts" / "convert_scimago_csv.py"
+
+ISSN_REGEX = re.compile(r"^[0-9]{7}[0-9X]$")
+VALID_QUARTILES = {"Q1", "Q2", "Q3", "Q4"}
+VALID_TCI_TIERS = {"TCI กลุ่ม 1", "TCI กลุ่ม 2"}
+
+FORBIDDEN_SRC_PATTERNS = [
+    ("dangerouslySetInnerHTML", re.compile(r"dangerouslySetInnerHTML")),
+    ("eval(", re.compile(r"\beval\s*\(")),
+    (
+        "hardcoded email",
+        re.compile(r"[A-Za-z0-9._%+-]+@(?!example\.)[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
+    ),
+    (
+        "hardcoded API key/secret",
+        re.compile(r"(AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,})"),
+    ),
+]
+
+
+def audit_scimago_dataset() -> list[str]:
+    errors: list[str] = []
+    if not SCIMAGO_JSON.is_file():
+        return [f"Missing file: {SCIMAGO_JSON}"]
+
+    data = json.loads(SCIMAGO_JSON.read_text(encoding="utf-8"))
+    for header in ("source", "updatedAt", "journals"):
+        if header not in data or not data[header]:
+            errors.append(f"scimago_forensic.json missing or empty top-level field: {header}")
+
+    journals = data.get("journals", [])
+    if not isinstance(journals, list) or len(journals) < 24:
+        errors.append(
+            f"scimago_forensic.json must contain at least 24 journals (found {len(journals)})"
+        )
+
+    quartiles_seen: set[str] = set()
+    for idx, j in enumerate(journals):
+        title = j.get("title")
+        issns = j.get("issns")
+        quartile = j.get("quartile")
+        categories = j.get("categories")
+        is_core = j.get("isCoreForensic")
+
+        if not isinstance(title, str) or not title.strip():
+            errors.append(f"scimago_forensic.json[{idx}]: empty title")
+        if quartile not in VALID_QUARTILES:
+            errors.append(f"scimago_forensic.json[{idx}]: invalid quartile '{quartile}'")
+        else:
+            quartiles_seen.add(quartile)
+        if not isinstance(categories, str) or not categories.strip():
+            errors.append(f"scimago_forensic.json[{idx}]: empty categories")
+        if not isinstance(is_core, bool):
+            errors.append(f"scimago_forensic.json[{idx}]: isCoreForensic must be boolean")
+        if not isinstance(issns, list) or len(issns) == 0:
+            errors.append(f"scimago_forensic.json[{idx}]: empty issns array")
+        else:
+            for issn in issns:
+                if not isinstance(issn, str) or not ISSN_REGEX.match(issn):
+                    errors.append(
+                        f"scimago_forensic.json[{idx}] ({title}): invalid normalized ISSN '{issn}'"
+                    )
+
+    missing_quartiles = VALID_QUARTILES - quartiles_seen
+    if missing_quartiles:
+        errors.append(
+            f"scimago_forensic.json missing quartiles: {sorted(missing_quartiles)}"
+        )
+
+    return errors
+
+
+def audit_tci_dataset() -> list[str]:
+    errors: list[str] = []
+    if not TCI_JSON.is_file():
+        return [f"Missing file: {TCI_JSON}"]
+
+    data = json.loads(TCI_JSON.read_text(encoding="utf-8"))
+    for header in ("source", "updatedAt", "journals"):
+        if header not in data or not data[header]:
+            errors.append(f"tci_journals.json missing or empty top-level field: {header}")
+
+    journals = data.get("journals", [])
+    if not isinstance(journals, list) or len(journals) == 0:
+        errors.append("tci_journals.json must contain journals")
+
+    tiers_seen: set[str] = set()
+    for idx, j in enumerate(journals):
+        title = j.get("title")
+        issns = j.get("issns")
+        tier = j.get("tier")
+
+        if not isinstance(title, str) or not title.strip():
+            errors.append(f"tci_journals.json[{idx}]: empty title")
+        if tier not in VALID_TCI_TIERS:
+            errors.append(f"tci_journals.json[{idx}]: invalid tier '{tier}'")
+        else:
+            tiers_seen.add(tier)
+        if not isinstance(issns, list) or len(issns) == 0:
+            errors.append(f"tci_journals.json[{idx}]: empty issns array")
+        else:
+            for issn in issns:
+                if not isinstance(issn, str) or not ISSN_REGEX.match(issn):
+                    errors.append(
+                        f"tci_journals.json[{idx}] ({title}): invalid normalized ISSN '{issn}'"
+                    )
+
+    missing_tiers = VALID_TCI_TIERS - tiers_seen
+    if missing_tiers:
+        errors.append(f"tci_journals.json missing TCI tiers: {sorted(missing_tiers)}")
+
+    return errors
+
+
+def audit_source_security() -> list[str]:
+    errors: list[str] = []
+    if not SRC_DIR.is_dir():
+        return [f"Missing directory: {SRC_DIR}"]
+
+    for path in sorted(SRC_DIR.rglob("*")):
+        if not path.is_file() or path.suffix not in {".ts", ".tsx", ".js", ".jsx", ".css"}:
+            continue
+        content = path.read_text(encoding="utf-8")
+        rel = path.relative_to(ROOT)
+        for label, pattern in FORBIDDEN_SRC_PATTERNS:
+            for match in pattern.finditer(content):
+                line_no = content.count("\n", 0, match.start()) + 1
+                errors.append(f"Security violation ({label}) in {rel}:{line_no}")
+
+    return errors
+
+
+def audit_converter_script() -> list[str]:
+    errors: list[str] = []
+    if not CONVERTER_SCRIPT.is_file():
+        return [f"Missing script: {CONVERTER_SCRIPT}"]
+
+    # 1. py_compile check
+    try:
+        py_compile.compile(str(CONVERTER_SCRIPT), doraise=True)
+    except py_compile.PyCompileError as exc:
+        errors.append(f"py_compile failed for {CONVERTER_SCRIPT}: {exc}")
+        return errors
+
+    # 2. Dry-run conversion test with temporary SCImago CSV fixture
+    sample_csv = (
+        "\ufeffRank;Sourceid;Title;Type;Issn;SJR;SJR Best Quartile;Categories\n"
+        "1;1001;Forensic Science International: Genetics;journal;1872-4973, 1878-0326;1,850;Q1;Genetics (Q1); Pathology and Forensic Medicine (Q1)\n"
+        "2;1002;Egyptian Journal of Forensic Sciences;journal;2090-536x;0,550;Q2;Pathology and Forensic Medicine (Q2)\n"
+        "3;1003;American Journal of Forensic Medicine and Pathology;journal;01957910;0,340;Q3;Pathology and Forensic Medicine (Q3)\n"
+        "4;1004;Romanian Journal of Legal Medicine;journal;12218618;0,180;Q4;Pathology and Forensic Medicine (Q4)\n"
+        "5;1005;Unrelated Culinary Review;journal;11112222;0,400;Q2;Food Science (Q2)\n"
+        "6;1006;Journal Without Quartile;journal;33334444;0,100;-;Pathology and Forensic Medicine\n"
+    )
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        csv_file = tmp_path / "mock_scimago.csv"
+        out_filtered = tmp_path / "out_forensic.json"
+        out_all = tmp_path / "out_all.json"
+        csv_file.write_text(sample_csv, encoding="utf-8")
+
+        # Default domain-filtered run
+        res_filtered = subprocess.run(
+            [
+                sys.executable,
+                str(CONVERTER_SCRIPT),
+                str(csv_file),
+                "--output",
+                str(out_filtered),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res_filtered.returncode != 0:
+            errors.append(
+                f"convert_scimago_csv.py filtered run failed: {res_filtered.stderr}"
+            )
+            return errors
+
+        filtered_data = json.loads(out_filtered.read_text(encoding="utf-8"))
+        filtered_journals = filtered_data.get("journals", [])
+        if len(filtered_journals) != 4:
+            errors.append(
+                f"Expected 4 forensic journals from mock CSV, got {len(filtered_journals)}"
+            )
+        seen_q = {j["quartile"] for j in filtered_journals}
+        if seen_q != VALID_QUARTILES:
+            errors.append(f"Mock CSV filtered output missing quartiles: {VALID_QUARTILES - seen_q}")
+        # Check lowercase x normalization
+        egypt = next(
+            (j for j in filtered_journals if "Egyptian" in j["title"]), None
+        )
+        if not egypt or egypt["issns"] != ["2090536X"]:
+            errors.append(f"Expected normalized ISSN ['2090536X'] for Egyptian journal, got {egypt}")
+
+        # --all flag run
+        res_all = subprocess.run(
+            [
+                sys.executable,
+                str(CONVERTER_SCRIPT),
+                str(csv_file),
+                "--all",
+                "--output",
+                str(out_all),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res_all.returncode != 0:
+            errors.append(f"convert_scimago_csv.py --all run failed: {res_all.stderr}")
+            return errors
+
+        all_data = json.loads(out_all.read_text(encoding="utf-8"))
+        if len(all_data.get("journals", [])) != 5:
+            errors.append(
+                f"Expected 5 Q1-Q4 journals with --all flag, got {len(all_data.get('journals', []))}"
+            )
+
+    return errors
+
+
+def main() -> int:
+    checks = [
+        ("SCImago Q1-Q4 Dataset", audit_scimago_dataset),
+        ("TCI Journals Dataset", audit_tci_dataset),
+        ("Source Security Scan", audit_source_security),
+        ("SCImago CSV Converter Dry-Run", audit_converter_script),
+    ]
+
+    all_errors: list[str] = []
+    for name, fn in checks:
+        errs = fn()
+        if errs:
+            print(f"[FAIL] {name}")
+            for err in errs:
+                print(f"  - {err}")
+            all_errors.extend(errs)
+        else:
+            print(f"[PASS] {name}")
+
+    if all_errors:
+        print(f"\nQA Audit FAILED with {len(all_errors)} issue(s).")
+        return 1
+
+    print("\nQA Audit PASSED (all 4 suites verified with 0 issues).")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

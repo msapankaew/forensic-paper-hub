@@ -1,0 +1,96 @@
+{
+  "source": "TCI Seed Dataset (Thai Forensic & Science Journals)",
+  "updatedAt": "2026-12",
+  "journals": [
+    {
+      "title": "ScienceAsia",
+      "issns": ["15131874"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "Chiang Mai Journal of Science",
+      "issns": ["01252526"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "Songklanakarin Journal of Science and Technology",
+      "issns": ["01253395"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "Agriculture and Natural Resources",
+      "issns": ["2452316X", "24681458"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "Asian Biomedicine",
+      "issns": ["19057415", "1875855X"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "Siriraj Medical Journal",
+      "issns": ["22288082", "0125152X"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "Journal of the Medical Association of Thailand",
+      "issns": ["01252208"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "Chulalongkorn Medical Journal",
+      "issns": ["26512343", "2673060X"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "Thai Journal of Genetics",
+      "issns": ["19069294", "25395904"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "Science & Technology Asia",
+      "issns": ["25869000", "25869027"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "Trends in Sciences",
+      "issns": ["27740226"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "Naresuan University Journal: Science and Technology",
+      "issns": ["23510749", "2408199X"],
+      "tier": "TCI กลุ่ม 1"
+    },
+    {
+      "title": "วารสารนิติวิทยาศาสตร์ (Thai Journal of Forensic Science)",
+      "issns": ["19065582"],
+      "tier": "TCI กลุ่ม 2"
+    },
+    {
+      "title": "Burapha Science Journal (วารสารวิทยาศาสตร์บูรพา)",
+      "issns": ["08594074", "27303209"],
+      "tier": "TCI กลุ่ม 2"
+    },
+    {
+      "title": "KKU Science Journal (วารสารวิทยาศาสตร์ มข.)",
+      "issns": ["01252364", "26730014"],
+      "tier": "TCI กลุ่ม 2"
+    },
+    {
+      "title": "Srinakharinwirot Science Journal (วารสารวิทยาศาสตร์ มศว)",
+      "issns": ["08571600", "26511711"],
+      "tier": "TCI กลุ่ม 2"
+    },
+    {
+      "title": "Thai Journal of Science and Technology (วารสารวิทยาศาสตร์และเทคโนโลยี)",
+      "issns": ["22867333", "26974746"],
+      "tier": "TCI กลุ่ม 2"
+    },
+    {
+      "title": "Journal of Science and Technology, Ubon Ratchathani University",
+      "issns": ["16857941"],
+      "tier": "TCI กลุ่ม 2"
+    }
+  ]
+}
