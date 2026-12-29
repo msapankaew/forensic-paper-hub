@@ -58,6 +58,7 @@ export function KeywordSearchBar({
   testIdPrefix,
 }: KeywordSearchBarProps) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const isComposingRef = useRef(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(-1)
   const [bankOpen, setBankOpen] = useState(false)
@@ -124,6 +125,11 @@ export function KeywordSearchBar({
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Guard Thai/CJK mobile IME composition so vowels/tone marks are never split prematurely
+    if (e.nativeEvent.isComposing || isComposingRef.current) {
+      return
+    }
+
     if (e.key === 'ArrowDown' && suggestions.length > 0) {
       e.preventDefault()
       setDropdownOpen(true)
@@ -193,16 +199,14 @@ export function KeywordSearchBar({
   const hasContent = tags.length > 0 || inputValue.trim().length > 0
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3">
       {/* Main Tag-Input Box + Search Button */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
         <div className="relative flex-1 min-w-0">
           <div
             onClick={() => inputRef.current?.focus()}
             className={`flex min-h-[52px] w-full flex-wrap items-center gap-2 rounded-2xl border-2 bg-white px-3.5 py-2 transition focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-amber-400/70 ${
-              heroMode
-                ? 'border-zinc-300 shadow-sm'
-                : 'border-zinc-300'
+              heroMode ? 'border-zinc-300 shadow-xs' : 'border-zinc-300'
             }`}
           >
             <Search
@@ -249,12 +253,18 @@ export function KeywordSearchBar({
                 setDropdownOpen(true)
                 setActiveSuggestionIdx(-1)
               }}
+              onCompositionStart={() => {
+                isComposingRef.current = true
+              }}
+              onCompositionEnd={() => {
+                isComposingRef.current = false
+              }}
               onFocus={() => setDropdownOpen(true)}
               onBlur={() => {
                 window.setTimeout(() => setDropdownOpen(false), 160)
               }}
               onKeyDown={handleKeyDown}
-              placeholder={tags.length === 0 ? placeholder : 'เพิ่มคำค้น (Enter หรือ ,) หรือ -คำที่ไม่รวม...'}
+              placeholder={tags.length === 0 ? placeholder : 'เพิ่มคำค้น หรือ -ตัดคำ'}
               autoComplete="off"
               aria-autocomplete="list"
               aria-expanded={dropdownOpen && suggestions.length > 0}
@@ -263,7 +273,7 @@ export function KeywordSearchBar({
             />
           </div>
 
-          {/* Offline Forensic Auto-Suggest Dropdown (inline on mobile so it never covers the Search button; floating on sm+) */}
+          {/* Offline Forensic Auto-Suggest Dropdown (inline on mobile, floating on sm+) */}
           {dropdownOpen && suggestions.length > 0 && (
             <ul
               id={`${testIdPrefix}-autosuggest-list`}
@@ -293,7 +303,7 @@ export function KeywordSearchBar({
                         </span>
                         {item.bilingualHint && (
                           <span className="ml-2 text-sm text-zinc-500">
-                            ({item.bilingualHint})
+                            {item.bilingualHint}
                           </span>
                         )}
                       </span>
@@ -328,79 +338,91 @@ export function KeywordSearchBar({
               className="inline-flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl border border-zinc-300 bg-white px-4 py-2.5 text-sm sm:text-[15px] font-semibold text-zinc-700 transition hover:bg-stone-100 cursor-pointer"
             >
               <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              ล้างทั้งหมด
+              ล้าง
             </button>
           )}
         </div>
       </div>
 
-      {/* Exclude-only gentle guard hint */}
+      {/* Exclude-only guard hint */}
       {isExcludeOnly && (
         <p
           data-testid="exclude-only-hint"
           role="status"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-900"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-900"
         >
-          กรุณาเพิ่มคำค้นหลักอย่างน้อย 1 คำก่อนใช้คำที่ไม่รวม (-word)
+          เพิ่มคำค้นหลักอย่างน้อย 1 คำก่อนใช้ -ตัดคำ
         </p>
       )}
 
-      {/* Simple 2-Mode Operator Toggle (AND vs OR) + Syntax hint */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+      {/* Compact AND / OR Toggle + Collapsed Keyword Bank Button */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           role="group"
           aria-label="รูปแบบการรวมคำค้น"
-          className="inline-flex flex-wrap rounded-xl border border-zinc-200 bg-stone-100 p-1 gap-1"
+          className="inline-flex rounded-xl border border-zinc-200 bg-stone-100 p-1 gap-1"
         >
           <button
             type="button"
             data-testid={`${testIdPrefix}-op-and`}
             aria-pressed={operator === 'AND'}
             onClick={() => onOperatorChange('AND')}
-            className={`min-h-[40px] rounded-lg px-3.5 py-1.5 text-sm font-semibold transition cursor-pointer ${
+            className={`min-h-[44px] rounded-lg px-3.5 py-1.5 text-sm font-semibold transition cursor-pointer ${
               operator === 'AND'
                 ? 'bg-zinc-900 text-amber-300 shadow-xs'
                 : 'text-zinc-700 hover:bg-white'
             }`}
           >
-            ต้องมีครบทุกคำ (AND)
+            AND · ทุกคำ
           </button>
           <button
             type="button"
             data-testid={`${testIdPrefix}-op-or`}
             aria-pressed={operator === 'OR'}
             onClick={() => onOperatorChange('OR')}
-            className={`min-h-[40px] rounded-lg px-3.5 py-1.5 text-sm font-semibold transition cursor-pointer ${
+            className={`min-h-[44px] rounded-lg px-3.5 py-1.5 text-sm font-semibold transition cursor-pointer ${
               operator === 'OR'
                 ? 'bg-zinc-900 text-amber-300 shadow-xs'
                 : 'text-zinc-700 hover:bg-white'
             }`}
           >
-            มีคำใดคำหนึ่ง (OR)
+            OR · คำใดก็ได้
           </button>
         </div>
 
-        <p className="text-sm text-zinc-600">
-          กด <kbd className="rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-mono text-sm">Enter</kbd> หรือ <kbd className="rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-mono text-sm">,</kbd> เพื่อเพิ่มหลายคำ • พิมพ์ <span className="font-mono font-semibold text-rose-800">-คำ</span> เพื่อตัดออก
-        </p>
+        <button
+          type="button"
+          data-testid={`${testIdPrefix}-keyword-bank-toggle`}
+          aria-expanded={bankOpen}
+          onClick={() => setBankOpen((prev) => !prev)}
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 transition hover:border-amber-400 hover:bg-amber-50 cursor-pointer"
+        >
+          <BookOpen className="h-4 w-4 text-amber-700 shrink-0" aria-hidden="true" />
+          คลังคำค้น
+          {bankOpen ? (
+            <ChevronUp className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
       </div>
 
-      {/* Contextual Smart Pair Suggestions ("คำที่มักค้นคู่กัน") */}
+      {/* Contextual Smart Pair Suggestions */}
       {smartPairs.length > 0 && (
         <div
           data-testid={`${testIdPrefix}-smart-pairs`}
-          className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-300/80 bg-amber-50/70 px-3.5 py-2.5"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-300/80 bg-amber-50/70 px-3 py-2"
         >
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-900">
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-800">
             <Sparkles className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
-            คำที่มักค้นคู่กัน:
+            ค้นคู่กัน:
           </span>
           {smartPairs.map((pair) => (
             <button
               key={pair}
               type="button"
               onClick={() => handleAddSmartPair(pair)}
-              className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-amber-400 bg-white px-3 py-1 text-sm font-medium text-zinc-900 transition hover:bg-amber-100 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-amber-400 bg-white px-3 py-1 text-sm font-medium text-zinc-900 transition hover:bg-amber-100 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
               {pair}
@@ -409,90 +431,69 @@ export function KeywordSearchBar({
         </div>
       )}
 
-      {/* Starter Chips (Click to APPEND/toggle, never overwrite) + Collapsible Keyword Bank */}
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold text-zinc-700">คำค้นยอดนิยม:</span>
-          {starterChips.map((chip) => {
-            const isAdded = positiveLowerSet.has(chip.toLowerCase())
-            return (
-              <button
-                key={chip}
-                type="button"
-                data-testid={`${testIdPrefix}-starter-chip`}
-                aria-pressed={isAdded}
-                onClick={() => handleAppendChip(chip)}
-                className={`inline-flex min-h-[40px] items-center gap-1 rounded-full border px-3.5 py-1.5 text-sm font-medium transition cursor-pointer ${
-                  isAdded
-                    ? 'border-zinc-900 bg-zinc-900 text-amber-300 font-semibold'
-                    : 'border-zinc-300 bg-[#FAFAF8] text-zinc-800 hover:border-amber-400 hover:bg-amber-50'
-                }`}
-              >
-                {!isAdded && <Plus className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />}
-                {chip}
-              </button>
-            )
-          })}
-
-          <button
-            type="button"
-            data-testid={`${testIdPrefix}-keyword-bank-toggle`}
-            aria-expanded={bankOpen}
-            onClick={() => setBankOpen((prev) => !prev)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 transition hover:border-amber-400 hover:bg-amber-50 cursor-pointer"
-          >
-            <BookOpen className="h-4 w-4 text-amber-700 shrink-0" aria-hidden="true" />
-            เปิดคลังคำค้นทั้งหมด (Keyword Bank)
-            {bankOpen ? (
-              <ChevronUp className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-
-        {bankOpen && (
-          <div
-            data-testid={`${testIdPrefix}-keyword-bank-panel`}
-            className="rounded-2xl border border-zinc-200 bg-[#FAFAF8] p-4 space-y-4"
-          >
-            <p className="text-sm text-zinc-700">
-              คลิกเพื่อเพิ่มคำค้นต่อท้ายในช่องค้นหา (คลิกซ้ำเพื่อนำออก)
-            </p>
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-              {bankGroups.map((group) => (
-                <div
-                  key={group.id}
-                  className="rounded-xl border border-zinc-200 bg-white p-3.5 space-y-2"
-                >
-                  <h3 className="text-sm font-bold text-zinc-900">{group.title}</h3>
-                  <div className="flex flex-wrap gap-1.5">
-                    {group.keywords.map((kw) => {
-                      const isAdded = positiveLowerSet.has(kw.toLowerCase())
-                      return (
-                        <button
-                          key={kw}
-                          type="button"
-                          aria-pressed={isAdded}
-                          onClick={() => handleAppendChip(kw)}
-                          className={`inline-flex min-h-[38px] items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium transition cursor-pointer ${
-                            isAdded
-                              ? 'border-zinc-900 bg-zinc-900 text-amber-300 font-semibold'
-                              : 'border-zinc-200 bg-[#FAFAF8] text-zinc-800 hover:border-amber-400 hover:bg-amber-50'
-                          }`}
-                        >
-                          {!isAdded && <Plus className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />}
-                          {kw}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+      {/* 1 Short Row of Starter Keyword Chips */}
+      <div className="flex flex-wrap items-center gap-2">
+        {starterChips.map((chip) => {
+          const isAdded = positiveLowerSet.has(chip.toLowerCase())
+          return (
+            <button
+              key={chip}
+              type="button"
+              data-testid={`${testIdPrefix}-starter-chip`}
+              aria-pressed={isAdded}
+              onClick={() => handleAppendChip(chip)}
+              className={`inline-flex min-h-[44px] items-center gap-1 rounded-full border px-3.5 py-1.5 text-sm font-medium transition cursor-pointer ${
+                isAdded
+                  ? 'border-zinc-900 bg-zinc-900 text-amber-300 font-semibold'
+                  : 'border-zinc-300 bg-[#FAFAF8] text-zinc-800 hover:border-amber-400 hover:bg-amber-50'
+              }`}
+            >
+              {!isAdded && <Plus className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />}
+              {chip}
+            </button>
+          )
+        })}
       </div>
+
+      {/* Collapsible Keyword Bank */}
+      {bankOpen && (
+        <div
+          data-testid={`${testIdPrefix}-keyword-bank-panel`}
+          className="rounded-2xl border border-zinc-200 bg-[#FAFAF8] p-3.5 sm:p-4"
+        >
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {bankGroups.map((group) => (
+              <div
+                key={group.id}
+                className="rounded-xl border border-zinc-200 bg-white p-3 space-y-2"
+              >
+                <h3 className="text-sm font-bold text-zinc-900">{group.title}</h3>
+                <div className="flex flex-wrap gap-1.5">
+                  {group.keywords.map((kw) => {
+                    const isAdded = positiveLowerSet.has(kw.toLowerCase())
+                    return (
+                      <button
+                        key={kw}
+                        type="button"
+                        aria-pressed={isAdded}
+                        onClick={() => handleAppendChip(kw)}
+                        className={`inline-flex min-h-[44px] items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium transition cursor-pointer ${
+                          isAdded
+                            ? 'border-zinc-900 bg-zinc-900 text-amber-300 font-semibold'
+                            : 'border-zinc-200 bg-[#FAFAF8] text-zinc-800 hover:border-amber-400 hover:bg-amber-50'
+                        }`}
+                      >
+                        {!isAdded && <Plus className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />}
+                        {kw}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

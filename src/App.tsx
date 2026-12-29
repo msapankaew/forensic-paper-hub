@@ -1,4 +1,4 @@
-import { BookMarked, Dna, Globe2, RefreshCw } from 'lucide-react'
+import { BookMarked, Fingerprint, Globe2, RefreshCw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { InternationalTab } from './components/InternationalTab'
 import { ThaiTab } from './components/ThaiTab'
@@ -44,12 +44,17 @@ export function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FAFAF8] text-zinc-900 text-base leading-relaxed">
-      {/* Forensic Charcoal Header with Subtle Amber Accent Strip */}
+      {/* Crisp Minimal Header: Fingerprint Icon + Forensic Lab, SUT + Forensic Paper Hub */}
       <header className="border-b-4 border-amber-500 bg-zinc-900 text-white">
-        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 ring-1 ring-amber-400/40">
-              <Dna className="h-6 w-6 text-amber-400" aria-hidden="true" />
+        <div className="mx-auto max-w-5xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 ring-1 ring-amber-400/45">
+              <Fingerprint
+                data-testid="brand-fingerprint-icon"
+                className="h-6 w-6 sm:h-7 sm:w-7 text-amber-400"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
             </div>
             <div className="min-w-0">
               <p
@@ -61,16 +66,13 @@ export function App() {
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight break-words">
                 Forensic Paper Hub
               </h1>
-              <p className="mt-1 text-sm sm:text-base text-zinc-200 leading-relaxed">
-                ศูนย์ช่วยสืบค้นบทความวิจัยและวิทยานิพนธ์ด้านนิติพันธุศาสตร์ Touch DNA และ Shedder Status
-              </p>
             </div>
           </div>
 
-          {/* Primary 2-Tab Navigation (>= 46px height, high contrast) */}
+          {/* Primary 2-Tab Navigation (>= 46px height, crisp labels) */}
           <nav
             aria-label="ประเภทฐานข้อมูล"
-            className="mt-5 flex flex-wrap gap-2.5"
+            className="mt-4 flex flex-wrap gap-2"
             role="tablist"
           >
             <button
@@ -102,7 +104,7 @@ export function App() {
               }`}
             >
               <BookMarked className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>เปเปอร์ไทย &amp; วิทยานิพนธ์</span>
+              <span>เปเปอร์ไทย / วิทยานิพนธ์</span>
             </button>
           </nav>
         </div>
@@ -115,9 +117,9 @@ export function App() {
           role="status"
           className="border-b border-amber-400 bg-amber-100 text-zinc-950"
         >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
             <p className="text-sm sm:text-[15px] font-semibold text-zinc-950">
-              พบอัปเดตเวอร์ชันใหม่ของเว็บ
+              พบเวอร์ชันใหม่
             </p>
             <button
               type="button"
@@ -125,14 +127,14 @@ export function App() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-sm sm:text-[15px] font-semibold text-amber-300 shadow-xs transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-1 cursor-pointer"
             >
               <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              รีเฟรชเพื่อดูเวอร์ชันล่าสุด
+              รีเฟรช
             </button>
           </div>
         </div>
       )}
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 pb-10 sm:px-6 sm:py-6 lg:px-8">
         {activeTab === 'international' ? (
           <InternationalTab
             scimagoDataset={scimagoDataset}
@@ -143,25 +145,6 @@ export function App() {
           <ThaiTab scimagoIndex={scimagoIndex} tciIndex={tciIndex} />
         )}
       </main>
-
-      {/* Academic Footer with Dataset Version Info */}
-      <footer className="mt-8 border-t border-zinc-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 text-sm text-zinc-600 space-y-1.5 leading-relaxed">
-          <p>
-            Forensic Paper Hub (Forensic Lab, SUT) เป็นเครื่องมือช่วยสืบค้นข้อมูลวิชาการแบบเป็นกลางผ่านฐานข้อมูลเปิดสาธารณะ (OpenAlex, ThaiJO, ThaiLIS, Google Scholar) โดยไม่มีการจัดเก็บไฟล์ PDF หรือดึงข้อมูลจากเว็บสำนักพิมพ์
-          </p>
-          <p className="text-zinc-500">
-            ชุดข้อมูลการจัดอันดับวารสาร:{' '}
-            {scimagoDataset
-              ? `${scimagoDataset.source} (อัปเดต ${scimagoDataset.updatedAt}, ${scimagoDataset.journals.length} วารสาร Q1–Q4)`
-              : 'กำลังโหลด SCImago Q1–Q4 Dataset'}{' '}
-            •{' '}
-            {tciDataset
-              ? `${tciDataset.source} (อัปเดต ${tciDataset.updatedAt}, ${tciDataset.journals.length} วารสาร)`
-              : 'กำลังโหลด TCI Dataset'}
-          </p>
-        </div>
-      </footer>
     </div>
   )
 }
