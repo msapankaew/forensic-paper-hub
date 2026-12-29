@@ -7,7 +7,10 @@ import {
 } from '../services/cache'
 import {
   buildOpenAlexUrl,
+  buildProxyOpenAlexUrl,
   capIssnFilters,
+  OPENALEX_DIRECT_ENDPOINT,
+  OPENALEX_PROXY_ENDPOINT,
   OpenAlexError,
   searchOpenAlexWorks,
 } from '../services/openalex'
@@ -37,6 +40,13 @@ const SAMPLE_RESPONSE: OpenAlexResponse = {
   ],
 }
 
+function makeJsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
 describe('SessionCache TTL hit & expiry', () => {
   beforeEach(() => {
     clearSessionCache()
@@ -53,7 +63,7 @@ describe('SessionCache TTL hit & expiry', () => {
   })
 })
 
-describe('OpenAlex service caching, HTTP 429, and AbortController cancellation', () => {
+describe('OpenAlex service proxy routing, fallback, caching, HTTP 429, and AbortController', () => {
   beforeEach(() => {
     clearSessionCache()
     vi.restoreAllMocks()
@@ -63,18 +73,16 @@ describe('OpenAlex service caching, HTTP 429, and AbortController cancellation',
     vi.unstubAllGlobals()
   })
 
-  it('serves duplicate queries from sessionStorage cache without refetching', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => SAMPLE_RESPONSE,
-    })
+  it('calls /api/openalex proxy by default and serves duplicate queries from sessionStorage cache', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(makeJsonResponse(SAMPLE_RESPONSE, 200))
     vi.stubGlobal('fetch', fetchMock)
 
     const first = await searchOpenAlexWorks({ search: '"touch DNA"' })
     expect(first.fromCache).toBe(false)
     expect(first.papers).toHaveLength(1)
     expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/^\/api\/openalex\?/)
+    expect(String(fetchMock.mock.calls[0][0])).not.toContain('api_key')
 
     const second = await searchOpenAlexWorks({ search: '"touch DNA"' })
     expect(second.fromCache).toBe(true)
@@ -82,13 +90,44 @@ describe('OpenAlex service caching, HTTP 429, and AbortController cancellation',
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('falls back cleanly to direct OpenAlex API when /api/openalex returns HTTP 404', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('Not Found', { status: 404 }))
+      .mockResolvedValueOnce(makeJsonResponse(SAMPLE_RESPONSE, 200))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await searchOpenAlexWorks({ search: '"shedder status"' })
+    expect(result.papers).toHaveLength(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(String(fetchMock.mock.calls[0][0])).toContain(OPENALEX_PROXY_ENDPOINT)
+    expect(String(fetchMock.mock.calls[1][0])).toContain(OPENALEX_DIRECT_ENDPOINT)
+  })
+
+  it('falls back cleanly to direct OpenAlex API when /api/openalex returns SPA text/html (local vite preview)', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response('<!doctype html><html></html>', {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        }),
+      )
+      .mockResolvedValueOnce(makeJsonResponse(SAMPLE_RESPONSE, 200))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await searchOpenAlexWorks({ search: '"trace DNA"' })
+    expect(result.papers).toHaveLength(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(String(fetchMock.mock.calls[1][0])).toContain(OPENALEX_DIRECT_ENDPOINT)
+  })
+
   it('propagates AbortError cleanly when AbortController cancels in-flight fetch', async () => {
     const controller = new AbortController()
     const fetchMock = vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
       return new Promise((_resolve, reject) => {
         init?.signal?.addEventListener('abort', () => {
-          const abortErr = new DOMException('Aborted', 'AbortError')
-          reject(abortErr)
+          reject(new DOMException('Aborted', 'AbortError'))
         })
       })
     })
@@ -103,12 +142,10 @@ describe('OpenAlex service caching, HTTP 429, and AbortController cancellation',
     await expect(promise).rejects.toMatchObject({ name: 'AbortError' })
   })
 
-  it('throws OpenAlexError with isRateLimit=true on HTTP 429 and detects daily_budget reason', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 429,
-      json: async () => ({ reason: 'daily_budget' }),
-    })
+  it('does NOT fallback on HTTP 429 from proxy and surfaces structured daily_budget error', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(makeJsonResponse({ reason: 'daily_budget' }, 429))
     vi.stubGlobal('fetch', fetchMock)
 
     await expect(searchOpenAlexWorks({ search: '"rate limit test"' })).rejects.toSatisfy(
@@ -116,11 +153,12 @@ describe('OpenAlex service caching, HTTP 429, and AbortController cancellation',
         err instanceof OpenAlexError &&
         err.status === 429 &&
         err.isRateLimit === true &&
-        err.message.includes('VITE_OPENALEX_API_KEY'),
+        err.message.includes('OPENALEX_API_KEY'),
     )
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
-  it('defensively caps primary_location.source.issn filter to 40 ISSNs and supports optional api_key', () => {
+  it('defensively caps primary_location.source.issn filter to 40 ISSNs and never includes api_key', () => {
     const manyIssns = Array.from({ length: 65 }, (_, i) => `1000-${String(1000 + i)}`)
     const capped = capIssnFilters([
       `primary_location.source.issn:${manyIssns.join('|')}`,
@@ -130,13 +168,19 @@ describe('OpenAlex service caching, HTTP 429, and AbortController cancellation',
     expect(issnClause.split('|')).toHaveLength(40)
     expect(capped[1]).toBe('type:article')
 
-    const url = buildOpenAlexUrl({
+    const proxyUrl = buildProxyOpenAlexUrl({
       search: '"touch DNA"',
       filters: [`primary_location.source.issn:${manyIssns.join('|')}`],
-      apiKey: 'demo-key-123',
     })
-    const parsed = new URL(url)
-    expect(parsed.searchParams.get('api_key')).toBe('demo-key-123')
+    expect(proxyUrl).toMatch(/^\/api\/openalex\?/)
+    expect(proxyUrl).not.toContain('api_key')
+
+    const directUrl = buildOpenAlexUrl({
+      search: '"touch DNA"',
+      filters: [`primary_location.source.issn:${manyIssns.join('|')}`],
+    })
+    const parsed = new URL(directUrl)
+    expect(parsed.searchParams.has('api_key')).toBe(false)
     const filterVal = parsed.searchParams.get('filter') ?? ''
     expect(filterVal.replace('primary_location.source.issn:', '').split('|')).toHaveLength(40)
   })

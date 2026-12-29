@@ -201,6 +201,7 @@ describe('ISSN normalization, SCImago Q1-Q4 & TCI lookup, and filtering', () => 
       journals: Array.from({ length: 60 }, (_, idx) => ({
         title: `Journal ${idx + 1}`,
         issns: [String(10000000 + idx)],
+        issn_l: String(10000000 + idx),
         quartile: (['Q1', 'Q2', 'Q3', 'Q4'] as const)[idx % 4],
         categories: idx < 50 ? 'Forensic Medicine' : 'General Science',
         isCoreForensic: idx < 50,
@@ -213,6 +214,47 @@ describe('ISSN normalization, SCImago Q1-Q4 & TCI lookup, and filtering', () => 
     expect(capped).toHaveLength(40)
     const fullIndex = buildScimagoIndex(largeDataset)
     expect(fullIndex.size).toBe(60)
+  })
+
+  it('includes every Q1, Q2, Q3, and Q4 core journal via canonical issn_l when 36 core journals each have 2 ISSNs', () => {
+    // 36 core journals ordered Q1 -> Q2 -> Q3 -> Q4 (9 per quartile), 2 ISSNs each = 72 total ISSNs
+    const quartiles: Quartile[] = ['Q1', 'Q2', 'Q3', 'Q4']
+    const journals = quartiles.flatMap((q, qIdx) =>
+      Array.from({ length: 9 }, (_, jIdx) => {
+        const baseNum = 20000000 + qIdx * 100 + jIdx * 2
+        const primary = String(baseNum)
+        const secondary = String(baseNum + 1)
+        return {
+          title: `Core ${q} Journal ${jIdx + 1}`,
+          issn_l: primary,
+          issns: [primary, secondary],
+          quartile: q,
+          categories: 'Pathology and Forensic Medicine',
+          isCoreForensic: true,
+        }
+      }),
+    )
+
+    const dataset: ScimagoDataset = {
+      source: 'Ordered Q1-Q4 Core Dataset',
+      updatedAt: '2026-12',
+      journals,
+    }
+
+    const selected = collectForensicFilterIssns(
+      dataset,
+      new Set<Quartile>(['Q1', 'Q2', 'Q3', 'Q4']),
+    )
+
+    // Still strictly capped at 40 ISSNs (36 canonical issn_l + 4 secondary ISSNs)
+    expect(selected).toHaveLength(40)
+
+    // Every single one of the 36 core journals across Q1, Q2, Q3, and Q4 MUST be present via its canonical issn_l
+    const selectedSet = new Set(selected)
+    for (const j of journals) {
+      const expectedHyphenated = formatIssnHyphenated(j.issn_l!)
+      expect(selectedSet.has(expectedHyphenated!)).toBe(true)
+    }
   })
 })
 

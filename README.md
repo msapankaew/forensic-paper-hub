@@ -24,12 +24,13 @@ npm install
 npm run dev
 ```
 
-Optional OpenAlex configuration (`.env.local` — recommended for shared campus Wi-Fi):
+Optional local fallback configuration (`.env.local`, used only when `/api/openalex` proxy is absent):
 
 ```bash
 VITE_OPENALEX_MAILTO=your-institutional-email@example.edu
-VITE_OPENALEX_API_KEY=your-free-openalex-api-key
 ```
+
+> **Security Note**: Never put an OpenAlex API key in any `VITE_*` variable. In production on Cloudflare Pages, configure `OPENALEX_API_KEY` (and optional `OPENALEX_MAILTO`) as **server-side Environment Variables / Secrets** for the `/api/openalex` Pages Function (`functions/api/openalex.ts`), which also caches responses at the Cloudflare Edge for 1 hour (`Cache-Control: public, max-age=3600`).
 
 ## Quality Assurance & Testing
 
@@ -41,6 +42,8 @@ npm run test
 python3 scripts/qa_audit.py
 python3 scripts/verify_issns.py --strict
 python3 scripts/live_openalex_smoke.py
+# Or with your free OpenAlex API key:
+OPENALEX_API_KEY="<your-free-openalex-key>" python3 scripts/live_openalex_smoke.py
 ```
 
 ## Updating SCImago Dataset from Official CSV
@@ -55,14 +58,15 @@ python3 scripts/convert_scimago_csv.py scimagojr.csv --output public/data/scimag
 python3 scripts/convert_scimago_csv.py scimagojr.csv --all --output public/data/scimago_forensic.json
 ```
 
-> Note: When `Forensic Journals Only` mode is active, the app caps the OpenAlex `primary_location.source.issn` filter to at most 40 core forensic ISSNs (`isCoreForensic: true`) to prevent HTTP 400 / 414 URI Too Long errors while still using the entire JSON dataset for SCImago Q1–Q4 badge matching.
+> Note: When `Forensic Journals Only` mode is active, the app uses a 2-pass canonical `issn_l`-first selection capped at 40 ISSNs (`isCoreForensic: true`) so every core Q1–Q4 journal is represented without causing HTTP 400 / 414 URI Too Long errors, while still using the entire JSON dataset for SCImago Q1–Q4 badge matching.
 
 ## Cloudflare Pages Deployment
 
 - **Framework preset**: `Vite`
 - **Build command**: `npm run build`
 - **Build output directory**: `dist`
+- **Functions directory**: `functions/` (auto-detected by Cloudflare Pages; exposes `/api/openalex`)
 - **Node.js version**: `22` (or `20+`)
-- **Optional environment variables**:
-  - `VITE_OPENALEX_MAILTO`
-  - `VITE_OPENALEX_API_KEY` (free key from OpenAlex; avoids shared-IP daily quota exhaustion)
+- **Recommended Server-Side Secrets (Cloudflare Pages > Settings > Environment variables)**:
+  - `OPENALEX_API_KEY` — free server-side OpenAlex API key (never exposed to browser JS)
+  - `OPENALEX_MAILTO` — optional institutional contact email for OpenAlex polite pool

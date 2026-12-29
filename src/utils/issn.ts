@@ -39,7 +39,8 @@ export function buildScimagoIndex(dataset: ScimagoDataset | null): Map<string, S
     return map
   }
   for (const journal of dataset.journals) {
-    for (const issn of journal.issns) {
+    const allIssns = journal.issn_l ? [journal.issn_l, ...journal.issns] : journal.issns
+    for (const issn of allIssns) {
       const norm = normalizeIssn(issn)
       if (norm && !map.has(norm)) {
         map.set(norm, journal)
@@ -55,7 +56,8 @@ export function buildTciIndex(dataset: TciDataset | null): Map<string, TciJourna
     return map
   }
   for (const journal of dataset.journals) {
-    for (const issn of journal.issns) {
+    const allIssns = journal.issn_l ? [journal.issn_l, ...journal.issns] : journal.issns
+    for (const issn of allIssns) {
       const norm = normalizeIssn(issn)
       if (norm && !map.has(norm)) {
         map.set(norm, journal)
@@ -150,6 +152,11 @@ export const MAX_FORENSIC_FILTER_ISSNS = 40
  * Collects hyphenated ISSNs from core forensic journals (isCoreForensic: true)
  * matching selected quartiles, capped at maxIssns (default 40) to prevent
  * HTTP 400 / 414 URI Too Long errors when scimago_forensic.json is expanded.
+ *
+ * Uses a 2-pass strategy:
+ *  - Pass 1: selects 1 canonical linking ISSN (issn_l, falling back to issns[0]) per core journal
+ *    so ALL Q1, Q2, Q3, and Q4 core journals are represented before any secondary ISSN consumes budget.
+ *  - Pass 2: fills remaining capacity up to maxIssns with secondary ISSNs.
  */
 export function collectForensicFilterIssns(
   dataset: ScimagoDataset | null,
@@ -159,25 +166,47 @@ export function collectForensicFilterIssns(
   if (!dataset || maxIssns <= 0) {
     return []
   }
+
+  const eligibleJournals = dataset.journals.filter(
+    (journal) =>
+      journal.isCoreForensic &&
+      (selectedQuartiles.size === 0 || selectedQuartiles.has(journal.quartile)),
+  )
+
   const seen = new Set<string>()
   const hyphenated: string[] = []
-  for (const journal of dataset.journals) {
-    if (!journal.isCoreForensic) {
-      continue
+
+  const tryAdd = (raw: string | undefined): boolean => {
+    if (!raw || hyphenated.length >= maxIssns) {
+      return false
     }
-    if (selectedQuartiles.size > 0 && !selectedQuartiles.has(journal.quartile)) {
-      continue
+    const formatted = formatIssnHyphenated(raw)
+    if (formatted && !seen.has(formatted)) {
+      seen.add(formatted)
+      hyphenated.push(formatted)
+      return true
     }
+    return false
+  }
+
+  // Pass 1: 1 canonical issn_l (or first ISSN) per eligible core journal across Q1-Q4
+  for (const journal of eligibleJournals) {
+    if (hyphenated.length >= maxIssns) {
+      return hyphenated
+    }
+    const canonical = journal.issn_l || journal.issns[0]
+    tryAdd(canonical)
+  }
+
+  // Pass 2: fill any remaining budget up to maxIssns with secondary ISSNs
+  for (const journal of eligibleJournals) {
     for (const raw of journal.issns) {
       if (hyphenated.length >= maxIssns) {
         return hyphenated
       }
-      const formatted = formatIssnHyphenated(raw)
-      if (formatted && !seen.has(formatted)) {
-        seen.add(formatted)
-        hyphenated.push(formatted)
-      }
+      tryAdd(raw)
     }
   }
+
   return hyphenated
 }

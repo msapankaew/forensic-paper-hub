@@ -17,6 +17,7 @@ export type TciFilterOption = 'all' | TciTier
 export interface ScimagoJournal {
   title: string
   issns: string[]
+  issn_l?: string
   quartile: Quartile
   categories: string
   isCoreForensic: boolean
@@ -31,6 +32,7 @@ export interface ScimagoDataset {
 export interface TciJournal {
   title: string
   issns: string[]
+  issn_l?: string
   tier: TciTier
 }
 

@@ -33,6 +33,7 @@ VALID_TCI_TIERS = {"TCI กลุ่ม 1", "TCI กลุ่ม 2"}
 FORBIDDEN_SRC_PATTERNS = [
     ("dangerouslySetInnerHTML", re.compile(r"dangerouslySetInnerHTML")),
     ("eval(", re.compile(r"\beval\s*\(")),
+    ("public client API key (VITE_OPENALEX_API_KEY)", re.compile(r"VITE_OPENALEX_API_KEY")),
     (
         "hardcoded email",
         re.compile(r"[A-Za-z0-9._%+-]+@(?!example\.)[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
@@ -64,6 +65,7 @@ def audit_scimago_dataset() -> list[str]:
     for idx, j in enumerate(journals):
         title = j.get("title")
         issns = j.get("issns")
+        issn_l = j.get("issn_l")
         quartile = j.get("quartile")
         categories = j.get("categories")
         is_core = j.get("isCoreForensic")
@@ -78,6 +80,10 @@ def audit_scimago_dataset() -> list[str]:
             errors.append(f"scimago_forensic.json[{idx}]: empty categories")
         if not isinstance(is_core, bool):
             errors.append(f"scimago_forensic.json[{idx}]: isCoreForensic must be boolean")
+        if not isinstance(issn_l, str) or not ISSN_REGEX.match(issn_l):
+            errors.append(
+                f"scimago_forensic.json[{idx}] ({title}): missing or invalid canonical issn_l '{issn_l}'"
+            )
         if not isinstance(issns, list) or len(issns) == 0:
             errors.append(f"scimago_forensic.json[{idx}]: empty issns array")
         else:
@@ -114,6 +120,7 @@ def audit_tci_dataset() -> list[str]:
     for idx, j in enumerate(journals):
         title = j.get("title")
         issns = j.get("issns")
+        issn_l = j.get("issn_l")
         tier = j.get("tier")
 
         if not isinstance(title, str) or not title.strip():
@@ -122,6 +129,10 @@ def audit_tci_dataset() -> list[str]:
             errors.append(f"tci_journals.json[{idx}]: invalid tier '{tier}'")
         else:
             tiers_seen.add(tier)
+        if not isinstance(issn_l, str) or not ISSN_REGEX.match(issn_l):
+            errors.append(
+                f"tci_journals.json[{idx}] ({title}): missing or invalid canonical issn_l '{issn_l}'"
+            )
         if not isinstance(issns, list) or len(issns) == 0:
             errors.append(f"tci_journals.json[{idx}]: empty issns array")
         else:

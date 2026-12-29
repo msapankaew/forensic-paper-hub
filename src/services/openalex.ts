@@ -17,7 +17,8 @@ import {
 import { resolvePaperUrl } from '../utils/url'
 import { DEFAULT_CACHE_TTL_MS, getCachedValue, setCachedValue } from './cache'
 
-const OPENALEX_WORKS_ENDPOINT = 'https://api.openalex.org/works'
+export const OPENALEX_PROXY_ENDPOINT = '/api/openalex'
+export const OPENALEX_DIRECT_ENDPOINT = 'https://api.openalex.org/works'
 export const DEFAULT_PER_PAGE = 10
 
 export class OpenAlexError extends Error {
@@ -78,15 +79,13 @@ export function capIssnFilters(
   })
 }
 
-export function buildOpenAlexUrl(options: {
+function buildCoreQueryParams(options: {
   search?: string
   filters?: string[]
   sort?: string
   page?: number
   perPage?: number
-  mailto?: string
-  apiKey?: string
-}): string {
+}): URLSearchParams {
   const params = new URLSearchParams()
   const trimmedSearch = options.search?.trim()
   if (trimmedSearch) {
@@ -101,18 +100,42 @@ export function buildOpenAlexUrl(options: {
   }
   params.set('page', String(options.page ?? 1))
   params.set('per-page', String(options.perPage ?? DEFAULT_PER_PAGE))
+  return params
+}
 
+/**
+ * Builds the default Cloudflare Pages Function proxy URL (/api/openalex).
+ * Never attaches any client-side API keys.
+ */
+export function buildProxyOpenAlexUrl(options: {
+  search?: string
+  filters?: string[]
+  sort?: string
+  page?: number
+  perPage?: number
+}): string {
+  const params = buildCoreQueryParams(options)
+  return `${OPENALEX_PROXY_ENDPOINT}?${params.toString()}`
+}
+
+/**
+ * Builds the direct OpenAlex /works fallback URL (used only when /api/openalex is unavailable,
+ * such as local `vite preview` without Cloudflare Wrangler).
+ */
+export function buildOpenAlexUrl(options: {
+  search?: string
+  filters?: string[]
+  sort?: string
+  page?: number
+  perPage?: number
+  mailto?: string
+}): string {
+  const params = buildCoreQueryParams(options)
   const mailto = (options.mailto ?? import.meta.env.VITE_OPENALEX_MAILTO ?? '').trim()
   if (mailto) {
     params.set('mailto', mailto)
   }
-
-  const apiKey = (options.apiKey ?? import.meta.env.VITE_OPENALEX_API_KEY ?? '').trim()
-  if (apiKey) {
-    params.set('api_key', apiKey)
-  }
-
-  return `${OPENALEX_WORKS_ENDPOINT}?${params.toString()}`
+  return `${OPENALEX_DIRECT_ENDPOINT}?${params.toString()}`
 }
 
 export function mapWorkToPaper(
@@ -171,6 +194,67 @@ export function mapWorkToPaper(
   }
 }
 
+function isAbortError(err: unknown): boolean {
+  return (
+    (err instanceof DOMException && err.name === 'AbortError') ||
+    (err instanceof Error && err.name === 'AbortError')
+  )
+}
+
+function shouldFallbackFromProxy(response: Response): boolean {
+  if (response.status === 404) {
+    return true
+  }
+  // In local vite dev/preview without Wrangler, /api/openalex may return SPA index.html (200 text/html)
+  const contentType = response.headers?.get?.('content-type')?.toLowerCase() ?? ''
+  if (response.ok && contentType.includes('text/html')) {
+    return true
+  }
+  return false
+}
+
+async function fetchWithProxyFallback(
+  proxyUrl: string,
+  directUrl: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  let proxyResponse: Response | null = null
+
+  try {
+    proxyResponse = await fetch(proxyUrl, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal,
+    })
+  } catch (err) {
+    if (isAbortError(err)) {
+      throw err
+    }
+    // Network/relative-URL failure on proxy (e.g. non-browser environment) -> fall back to direct API
+    proxyResponse = null
+  }
+
+  if (proxyResponse && !shouldFallbackFromProxy(proxyResponse)) {
+    return proxyResponse
+  }
+
+  try {
+    return await fetch(directUrl, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal,
+    })
+  } catch (err) {
+    if (isAbortError(err)) {
+      throw err
+    }
+    throw new OpenAlexError(
+      'ไม่สามารถเชื่อมต่อฐานข้อมูล OpenAlex ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง',
+      null,
+    )
+  }
+}
+
 export async function searchOpenAlexWorks(
   options: SearchWorksOptions,
 ): Promise<SearchWorksResult> {
@@ -179,7 +263,14 @@ export async function searchOpenAlexWorks(
   const scimagoIndex = options.scimagoIndex ?? new Map<string, ScimagoJournal>()
   const tciIndex = options.tciIndex ?? new Map<string, TciJournal>()
 
-  const url = buildOpenAlexUrl({
+  const proxyUrl = buildProxyOpenAlexUrl({
+    search: options.search,
+    filters: options.filters,
+    sort: options.sort,
+    page,
+    perPage,
+  })
+  const directUrl = buildOpenAlexUrl({
     search: options.search,
     filters: options.filters,
     sort: options.sort,
@@ -187,8 +278,11 @@ export async function searchOpenAlexWorks(
     perPage,
   })
 
+  // Normalize session cache key on proxy URL (contains no secrets or emails)
+  const cacheKey = proxyUrl
+
   if (!options.bypassCache) {
-    const cached = getCachedValue<OpenAlexResponse>(url)
+    const cached = getCachedValue<OpenAlexResponse>(cacheKey)
     if (cached) {
       return {
         papers: (cached.results ?? []).map((w) =>
@@ -202,27 +296,7 @@ export async function searchOpenAlexWorks(
     }
   }
 
-  let response: Response
-  try {
-    response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
-      signal: options.signal,
-    })
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
-      throw err
-    }
-    if (err instanceof Error && err.name === 'AbortError') {
-      throw err
-    }
-    throw new OpenAlexError(
-      'ไม่สามารถเชื่อมต่อฐานข้อมูล OpenAlex ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง',
-      null,
-    )
-  }
+  const response = await fetchWithProxyFallback(proxyUrl, directUrl, options.signal)
 
   if (!response.ok) {
     if (response.status === 429) {
@@ -235,7 +309,7 @@ export async function searchOpenAlexWorks(
       }
       throw new OpenAlexError(
         isDailyBudget
-          ? 'โควต้าฟรีประจำวันของเครือข่ายนี้บน OpenAlex เต็มชั่วคราว (HTTP 429) กรุณาลองใหม่ภายหลัง หรือตั้งค่า OpenAlex API Key ฟรีในระบบ (VITE_OPENALEX_API_KEY)'
+          ? 'โควต้าฟรีประจำวันของเครือข่ายนี้บน OpenAlex เต็มชั่วคราว (HTTP 429) กรุณาลองใหม่ภายหลัง หรือให้ผู้ดูแลระบบตั้งค่า OpenAlex API Key ฝั่งเซิร์ฟเวอร์ (Cloudflare Pages Secret: OPENALEX_API_KEY)'
           : 'ขณะนี้มีการค้นหาเข้าสู่ฐานข้อมูล OpenAlex เป็นจำนวนมาก (HTTP 429) กรุณารอสักครู่แล้วกดลองใหม่อีกครั้ง',
         429,
       )
@@ -247,7 +321,7 @@ export async function searchOpenAlexWorks(
   }
 
   const data = (await response.json()) as OpenAlexResponse
-  setCachedValue(url, data, DEFAULT_CACHE_TTL_MS)
+  setCachedValue(cacheKey, data, DEFAULT_CACHE_TTL_MS)
 
   return {
     papers: (data.results ?? []).map((w) => mapWorkToPaper(w, scimagoIndex, tciIndex)),

@@ -4,227 +4,351 @@
   "journals": [
     {
       "title": "Forensic Science International: Genetics",
-      "issns": ["18724973", "18780326"],
+      "issns": [
+        "18724973",
+        "18780326"
+      ],
       "quartile": "Q1",
       "categories": "Genetics; Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "18724973"
     },
     {
       "title": "Forensic Science International",
-      "issns": ["03790738", "18726283"],
+      "issns": [
+        "03790738",
+        "18726283"
+      ],
       "quartile": "Q1",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "03790738"
     },
     {
       "title": "International Journal of Legal Medicine",
-      "issns": ["00443433", "09379827", "14371596"],
+      "issns": [
+        "00443433",
+        "09379827",
+        "14371596"
+      ],
       "quartile": "Q1",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "00443433"
     },
     {
       "title": "Journal of Forensic Sciences",
-      "issns": ["00221198", "15564029"],
+      "issns": [
+        "00221198",
+        "15564029"
+      ],
       "quartile": "Q1",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "00221198"
     },
     {
       "title": "Science & Justice",
-      "issns": ["13550306", "18764452"],
+      "issns": [
+        "13550306",
+        "18764452"
+      ],
       "quartile": "Q1",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "13550306"
     },
     {
       "title": "Forensic Science, Medicine, and Pathology",
-      "issns": ["1547769X", "15562891"],
+      "issns": [
+        "1547769X",
+        "15562891"
+      ],
       "quartile": "Q1",
       "categories": "Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "1547769X"
     },
     {
       "title": "Forensic Science International: Synergy",
-      "issns": ["2589871X"],
+      "issns": [
+        "2589871X"
+      ],
       "quartile": "Q1",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "2589871X"
     },
     {
       "title": "Journal of Forensic and Legal Medicine",
-      "issns": ["1752928X", "18787487"],
+      "issns": [
+        "1752928X",
+        "18787487"
+      ],
       "quartile": "Q1",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "1752928X"
     },
     {
       "title": "Forensic Sciences Research",
-      "issns": ["20961790", "24711411"],
+      "issns": [
+        "20961790",
+        "24711411"
+      ],
       "quartile": "Q1",
       "categories": "Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "24711411"
     },
     {
       "title": "Legal Medicine",
-      "issns": ["13446223", "18734162"],
+      "issns": [
+        "13446223",
+        "18734162"
+      ],
       "quartile": "Q1",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "13446223"
     },
     {
       "title": "WIREs Forensic Science",
-      "issns": ["25739468"],
+      "issns": [
+        "25739468"
+      ],
       "quartile": "Q1",
       "categories": "Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "25739468"
     },
     {
       "title": "Forensic Chemistry",
-      "issns": ["24681709"],
+      "issns": [
+        "24681709"
+      ],
       "quartile": "Q1",
       "categories": "Analytical Chemistry; Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "24681709"
     },
     {
       "title": "Australian Journal of Forensic Sciences",
-      "issns": ["00450618", "1834562X"],
+      "issns": [
+        "00450618",
+        "1834562X"
+      ],
       "quartile": "Q2",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "00450618"
     },
     {
       "title": "Egyptian Journal of Forensic Sciences",
-      "issns": ["2090536X", "20905939"],
+      "issns": [
+        "2090536X",
+        "20905939"
+      ],
       "quartile": "Q2",
       "categories": "Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "2090536X"
     },
     {
       "title": "Forensic Science International: Reports",
-      "issns": ["26659107"],
+      "issns": [
+        "26659107"
+      ],
       "quartile": "Q2",
       "categories": "Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "26659107"
     },
     {
       "title": "Forensic Toxicology",
-      "issns": ["18608965", "18608973"],
+      "issns": [
+        "18608965",
+        "18608973"
+      ],
       "quartile": "Q2",
       "categories": "Toxicology; Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "18608965"
     },
     {
       "title": "Medicine, Science and the Law",
-      "issns": ["00258024", "20421818"],
+      "issns": [
+        "00258024",
+        "20421818"
+      ],
       "quartile": "Q2",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "00258024"
     },
     {
       "title": "Forensic Science International: Animals and Environments",
-      "issns": ["26669374"],
+      "issns": [
+        "26669374"
+      ],
       "quartile": "Q2",
       "categories": "Pathology and Forensic Medicine; Ecology",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "26669374"
     },
     {
       "title": "Forensic Imaging",
-      "issns": ["26662256", "26662264", "22124780"],
+      "issns": [
+        "26662256",
+        "26662264",
+        "22124780"
+      ],
       "quartile": "Q2",
       "categories": "Pathology and Forensic Medicine; Radiology",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "26662256"
     },
     {
       "title": "Forensic Science International: Genetics Supplement Series",
-      "issns": ["18751768", "1875175X"],
+      "issns": [
+        "18751768",
+        "1875175X"
+      ],
       "quartile": "Q2",
       "categories": "Genetics; Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "1875175X"
     },
     {
       "title": "American Journal of Forensic Medicine and Pathology",
-      "issns": ["01957910", "1533404X"],
+      "issns": [
+        "01957910",
+        "1533404X"
+      ],
       "quartile": "Q3",
       "categories": "Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "01957910"
     },
     {
       "title": "Canadian Society of Forensic Science Journal",
-      "issns": ["00085030", "23321660"],
+      "issns": [
+        "00085030",
+        "23321660"
+      ],
       "quartile": "Q3",
       "categories": "Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "00085030"
     },
     {
       "title": "Forensic Sciences",
-      "issns": ["26736756"],
+      "issns": [
+        "26736756"
+      ],
       "quartile": "Q3",
       "categories": "Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "26736756"
     },
     {
       "title": "Rechtsmedizin",
-      "issns": ["09379819", "14345196"],
+      "issns": [
+        "09379819",
+        "14345196"
+      ],
       "quartile": "Q3",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "09379819"
     },
     {
       "title": "Journal of Forensic Odonto-Stomatology",
-      "issns": ["0258414X", "22196749"],
+      "issns": [
+        "0258414X",
+        "22196749"
+      ],
       "quartile": "Q3",
       "categories": "Pathology and Forensic Medicine; Dentistry",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "0258414X"
     },
     {
       "title": "Forensic Anthropology",
-      "issns": ["25735020", "25735039"],
+      "issns": [
+        "25735020",
+        "25735039"
+      ],
       "quartile": "Q3",
       "categories": "Pathology and Forensic Medicine; Anthropology",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "25735020"
     },
     {
       "title": "Romanian Journal of Legal Medicine",
-      "issns": ["12218618", "18448585"],
+      "issns": [
+        "12218618",
+        "18448585"
+      ],
       "quartile": "Q4",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "12218618"
     },
     {
       "title": "Journal of Forensic Medicine and Toxicology",
-      "issns": ["09711929", "09744568"],
+      "issns": [
+        "09711929",
+        "09744568"
+      ],
       "quartile": "Q4",
       "categories": "Pathology and Forensic Medicine; Toxicology",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "09711929"
     },
     {
       "title": "Journal of Indian Academy of Forensic Medicine",
-      "issns": ["09710973", "09740848"],
+      "issns": [
+        "09710973",
+        "09740848"
+      ],
       "quartile": "Q4",
       "categories": "Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "09710973"
     },
     {
       "title": "Medico-Legal Update",
-      "issns": ["0971720X", "09741283"],
+      "issns": [
+        "0971720X",
+        "09741283"
+      ],
       "quartile": "Q4",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "0971720X"
     },
     {
       "title": "Problems of Forensic Sciences",
-      "issns": ["12307483", "27205983"],
+      "issns": [
+        "12307483",
+        "27205983"
+      ],
       "quartile": "Q4",
       "categories": "Pathology and Forensic Medicine",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "12307483"
     },
     {
       "title": "Archives of Forensic Medicine and Criminology",
-      "issns": ["03248267", "16891716"],
+      "issns": [
+        "03248267",
+        "16891716"
+      ],
       "quartile": "Q4",
       "categories": "Pathology and Forensic Medicine; Law",
-      "isCoreForensic": true
+      "isCoreForensic": true,
+      "issn_l": "03248267"
     }
   ]
 }
