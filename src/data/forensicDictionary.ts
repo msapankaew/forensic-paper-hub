@@ -1,3 +1,8 @@
+import {
+  extractLastTypingFragment,
+  isTermPresentInQuery,
+} from '../utils/keywords'
+
 export interface ForensicDictionaryEntry {
   term: string
   lang: 'en' | 'th'
@@ -29,16 +34,16 @@ export const TH_STARTER_CHIPS: string[] = [
   'Touch DNA',
 ]
 
-export const EN_EXAMPLE_COMBOS: Array<{ label: string; tags: string[] }> = [
-  { label: 'shedder status + fingermark', tags: ['shedder status', 'fingermark'] },
-  { label: 'latent DNA + Diamond Dye', tags: ['latent DNA', 'Diamond Dye'] },
-  { label: 'touch DNA + direct PCR', tags: ['touch DNA', 'direct PCR'] },
+export const EN_EXAMPLE_COMBOS: Array<{ label: string; query: string }> = [
+  { label: 'shedder status fingermark', query: 'shedder status fingermark' },
+  { label: '"latent DNA" "Diamond Dye"', query: '"latent DNA" "Diamond Dye"' },
+  { label: '"touch DNA" "direct PCR"', query: '"touch DNA" "direct PCR"' },
 ]
 
-export const TH_EXAMPLE_COMBOS: Array<{ label: string; tags: string[] }> = [
-  { label: 'ดีเอ็นเอสัมผัส + รอยลายนิ้วมือแฝง', tags: ['ดีเอ็นเอสัมผัส', 'รอยลายนิ้วมือแฝง'] },
-  { label: 'ดีเอ็นเอแฝง + Touch DNA', tags: ['ดีเอ็นเอแฝง', 'Touch DNA'] },
-  { label: 'นิติวิทยาศาสตร์ + STR', tags: ['นิติวิทยาศาสตร์', 'STR'] },
+export const TH_EXAMPLE_COMBOS: Array<{ label: string; query: string }> = [
+  { label: 'ดีเอ็นเอสัมผัส รอยลายนิ้วมือแฝง', query: 'ดีเอ็นเอสัมผัส รอยลายนิ้วมือแฝง' },
+  { label: 'ดีเอ็นเอแฝง "Touch DNA"', query: 'ดีเอ็นเอแฝง "Touch DNA"' },
+  { label: 'นิติวิทยาศาสตร์ STR', query: 'นิติวิทยาศาสตร์ STR' },
 ]
 
 export const EN_KEYWORD_BANK_GROUPS: KeywordBankGroup[] = [
@@ -231,35 +236,44 @@ export const FORENSIC_DICTIONARY: ForensicDictionaryEntry[] = [
 ]
 
 /**
- * Offline prefix + substring auto-suggest (0 API calls, 0 tokens).
- * Triggers when cleaned query has >= 2 characters. Supports `-` exclude prefix.
+ * Offline prefix + substring auto-suggest against the last word/fragment being typed (>= 2 chars).
+ * Zero API calls, zero tokens. Excludes terms already present in the input string.
  */
 export function searchDictionarySuggestions(
   rawInput: string,
-  existingTagTexts: string[],
   preferredLang: 'en' | 'th' | 'both' = 'both',
   limit = 6,
 ): ForensicDictionaryEntry[] {
-  const trimmed = rawInput.trim()
-  const isExclude = trimmed.startsWith('-')
-  const query = (isExclude ? trimmed.slice(1) : trimmed).trim().toLowerCase()
+  const { fragment, prefix, inQuote } = extractLastTypingFragment(rawInput)
+  const query = fragment.trim().toLowerCase()
 
   if (query.length < 2) {
     return []
   }
 
-  const existingLower = new Set(existingTagTexts.map((t) => t.trim().toLowerCase()))
+  // Also check 2-word trailing phrase (e.g. "shedder st" -> "shedder status")
+  let twoWordTail = ''
+  const trimmedPrefix = prefix.trimEnd()
+  if (!inQuote && trimmedPrefix) {
+    const prevSpaceIdx = trimmedPrefix.lastIndexOf(' ')
+    const prevWord = prevSpaceIdx === -1 ? trimmedPrefix : trimmedPrefix.slice(prevSpaceIdx + 1)
+    if (prevWord && !prevWord.includes('"')) {
+      twoWordTail = `${prevWord} ${query}`.toLowerCase()
+    }
+  }
 
   const scored: Array<{ entry: ForensicDictionaryEntry; score: number }> = []
   for (const entry of FORENSIC_DICTIONARY) {
-    const termLower = entry.term.toLowerCase()
-    if (existingLower.has(termLower)) {
+    if (isTermPresentInQuery(rawInput, entry.term)) {
       continue
     }
+    const termLower = entry.term.toLowerCase()
     const hintLower = (entry.bilingualHint ?? '').toLowerCase()
 
     let score = 0
-    if (termLower.startsWith(query)) {
+    if (twoWordTail && termLower.startsWith(twoWordTail)) {
+      score = 120
+    } else if (termLower.startsWith(query)) {
       score = 100
     } else if (termLower.includes(query)) {
       score = 70
@@ -281,25 +295,36 @@ export function searchDictionarySuggestions(
 }
 
 /**
- * Returns up to `limit` contextual smart-pair suggestions ("คำที่มักค้นคู่กัน")
- * based on currently selected positive keyword tags.
+ * Returns up to `limit` contextual smart-pair suggestions ("ค้นเพิ่ม:")
+ * based on forensic dictionary terms detected inside the free-text search input.
  */
 export function getSmartPairSuggestions(
-  activePositiveTags: string[],
-  existingAllTagTexts: string[],
+  rawQuery: string,
   preferredLang: 'en' | 'th',
   limit = 4,
 ): string[] {
-  if (activePositiveTags.length === 0) {
+  const trimmed = rawQuery.trim()
+  if (trimmed.length < 2) {
     return []
   }
 
-  const existingLower = new Set(existingAllTagTexts.map((t) => t.trim().toLowerCase()))
+  const queryLower = trimmed.toLowerCase()
   const scores = new Map<string, { term: string; score: number }>()
+
+  const isCandidatePresent = (term: string): boolean => {
+    const clean = term.trim()
+    if (!clean) {
+      return true
+    }
+    if (/[\u0E00-\u0E7F]/.test(clean)) {
+      return queryLower.includes(clean.toLowerCase())
+    }
+    return isTermPresentInQuery(trimmed, clean)
+  }
 
   const addCandidate = (term: string, bonus: number) => {
     const key = term.trim().toLowerCase()
-    if (!key || existingLower.has(key)) {
+    if (!key || isCandidatePresent(term)) {
       return
     }
     const prev = scores.get(key)
@@ -310,19 +335,19 @@ export function getSmartPairSuggestions(
     }
   }
 
-  for (const tag of activePositiveTags) {
-    const tagLower = tag.trim().toLowerCase()
-    for (const entry of FORENSIC_DICTIONARY) {
-      const termLower = entry.term.toLowerCase()
-      const hintLower = (entry.bilingualHint ?? '').toLowerCase()
-      if (termLower === tagLower || (tagLower.length >= 3 && hintLower.includes(tagLower))) {
-        const baseWeight = termLower === tagLower ? 10 : 5
-        for (const rel of entry.related) {
-          const isThai = /[\u0E00-\u0E7F]/.test(rel)
-          const langMatch =
-            (preferredLang === 'th' && isThai) || (preferredLang === 'en' && !isThai)
-          addCandidate(rel, baseWeight + (langMatch ? 3 : 1))
-        }
+  for (const entry of FORENSIC_DICTIONARY) {
+    const termLower = entry.term.toLowerCase()
+    const isThaiTerm = /[\u0E00-\u0E7F]/.test(entry.term)
+    const matchedDirect = isThaiTerm
+      ? queryLower.includes(termLower)
+      : isTermPresentInQuery(trimmed, entry.term)
+
+    if (matchedDirect) {
+      for (const rel of entry.related) {
+        const isThaiRel = /[\u0E00-\u0E7F]/.test(rel)
+        const langMatch =
+          (preferredLang === 'th' && isThaiRel) || (preferredLang === 'en' && !isThaiRel)
+        addCandidate(rel, 10 + (langMatch ? 3 : 1))
       }
     }
   }

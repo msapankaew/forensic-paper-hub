@@ -36,12 +36,35 @@ export function sanitizeExternalUrl(rawUrl: string | null | undefined): string |
 }
 
 /**
+ * Strictly checks whether a validated URL points to an official tci-thaijo.org host.
+ */
+export function isThaiJoUrl(rawUrl: string | null | undefined): boolean {
+  const safe = sanitizeExternalUrl(rawUrl)
+  if (!safe) {
+    return false
+  }
+  try {
+    const hostname = new URL(safe).hostname.toLowerCase()
+    return hostname === 'tci-thaijo.org' || hostname.endsWith('.tci-thaijo.org')
+  } catch {
+    return false
+  }
+}
+
+/**
  * Resolves a paper's DOI or landing page URL into a safe external URL.
+ * Prefers direct tci-thaijo.org article landing pages so ThaiJO papers link straight
+ * to ThaiJO even when a DOI is also present; otherwise prefers DOI over generic landing URL.
  */
 export function resolvePaperUrl(
   doi?: string | null,
   landingPageUrl?: string | null,
 ): string | null {
+  const safeLanding = sanitizeExternalUrl(landingPageUrl)
+  if (safeLanding && isThaiJoUrl(safeLanding)) {
+    return safeLanding
+  }
+
   if (doi && typeof doi === 'string') {
     const trimmedDoi = doi.trim()
     if (trimmedDoi) {
@@ -57,7 +80,7 @@ export function resolvePaperUrl(
     }
   }
 
-  return sanitizeExternalUrl(landingPageUrl)
+  return safeLanding
 }
 
 export interface ThaiQuickLaunchLinks {
@@ -69,15 +92,15 @@ export interface ThaiQuickLaunchLinks {
 }
 
 export function buildThaiQuickLaunchUrls(keyword: string): ThaiQuickLaunchLinks {
-  const cleaned = keyword.trim()
+  const cleaned = keyword.trim().replace(/\s+/g, ' ')
   const encodedQuery = encodeURIComponent(cleaned)
-  const thaijoQ = encodeURIComponent(`site:tci-thaijo.org ${cleaned}`.trim())
   const thailisQ = encodeURIComponent(`site:tdc.thailis.or.th ${cleaned}`.trim())
 
   return {
-    thaijoSearch:
-      sanitizeExternalUrl(`https://www.google.com/search?q=${thaijoQ}`) ??
-      'https://www.tci-thaijo.org/',
+    thaijoSearch: cleaned
+      ? (sanitizeExternalUrl(`https://www.tci-thaijo.org/articles?q=${encodedQuery}`) ??
+        'https://www.tci-thaijo.org/')
+      : 'https://www.tci-thaijo.org/',
     thaijoPortal: 'https://www.tci-thaijo.org/',
     thailisSearch:
       sanitizeExternalUrl(`https://www.google.com/search?q=${thailisQ}`) ??

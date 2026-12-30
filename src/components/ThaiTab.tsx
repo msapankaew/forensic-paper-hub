@@ -20,7 +20,10 @@ import {
   TH_STARTER_CHIPS,
 } from '../data/forensicDictionary'
 import { THAI_LIBRARY_NOTE } from '../data/presets'
-import { THAI_FORENSIC_JOURNALS } from '../data/thaiForensicJournals'
+import {
+  buildThaiJournalSearchUrl,
+  THAI_FORENSIC_JOURNALS,
+} from '../data/thaiForensicJournals'
 import {
   DEFAULT_PER_PAGE,
   OpenAlexError,
@@ -32,25 +35,23 @@ import type {
   SortOption,
   TciFilterOption,
   TciJournal,
+  ThaiOpenAlexScope,
 } from '../types/paper'
 import { copyToClipboard } from '../utils/clipboard'
+import { extractHighlightTerms } from '../utils/highlight'
 import { filterPapersByTciTier } from '../utils/issn'
 import {
   clearRecentSearches,
-  type KeywordTag,
   loadRecentSearches,
-  mergeTagsWithPendingInput,
   type RecentSearchEntry,
   removeRecentSearch,
   saveRecentSearch,
-  type SearchOperator,
-  splitPositiveAndExclude,
 } from '../utils/keywords'
 import {
-  buildExternalEngineQuery,
-  buildThaiMultiOpenAlexQuery,
+  buildThaiFreeTextOpenAlexQuery,
+  normalizeFreeTextQuery,
 } from '../utils/queryBuilder'
-import { buildThaiQuickLaunchUrls, sanitizeExternalUrl } from '../utils/url'
+import { buildThaiQuickLaunchUrls } from '../utils/url'
 import { ErrorState } from './ErrorState'
 import { KeywordSearchBar } from './KeywordSearchBar'
 import { LoadingSkeleton } from './LoadingSkeleton'
@@ -63,19 +64,18 @@ interface ThaiTabProps {
 }
 
 export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
-  // Draft search state (EMPTY by default -> 0 auto-fetch on initial load)
-  const [draftTags, setDraftTags] = useState<KeywordTag[]>([])
+  // Draft free-text search state (EMPTY by default -> 0 auto-fetch on initial load)
   const [inputValue, setInputValue] = useState('')
-  const [operator, setOperator] = useState<SearchOperator>('AND')
 
   // Active committed search state
-  const [submittedTags, setSubmittedTags] = useState<KeywordTag[]>([])
+  const [submittedQuery, setSubmittedQuery] = useState('')
   const [hasSearched, setHasSearched] = useState(false)
 
   const [copiedQuery, setCopiedQuery] = useState(false)
   const [directoryOpen, setDirectoryOpen] = useState(false)
 
-  // Live OpenAlex TH filters & sort (default: Newest -> Oldest)
+  // Live OpenAlex TH scope, TCI filter & sort (default: Thai journals / ThaiJO + Newest -> Oldest)
+  const [thaiScope, setThaiScope] = useState<ThaiOpenAlexScope>('thai-journals')
   const [tciFilter, setTciFilter] = useState<TciFilterOption>('all')
   const [sort, setSort] = useState<SortOption>('newest')
 
@@ -92,32 +92,24 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
   const [retryCounter, setRetryCounter] = useState(0)
   const lastRetryRef = useRef(0)
 
-  // Live preview tags for external launchers (includes uncommitted input if user is typing)
-  const previewTags = useMemo(
-    () => mergeTagsWithPendingInput(draftTags, inputValue),
-    [draftTags, inputValue],
-  )
-  const previewPositive = useMemo(
-    () => splitPositiveAndExclude(previewTags).positive,
-    [previewTags],
-  )
-  const externalQueryString = useMemo(
-    () => buildExternalEngineQuery(previewTags, operator),
-    [previewTags, operator],
+  // Normalized live query for external helpers & direct OJS journal search links
+  const liveQuery = useMemo(
+    () => normalizeFreeTextQuery(inputValue) || submittedQuery,
+    [inputValue, submittedQuery],
   )
   const quickLinks = useMemo(
-    () => buildThaiQuickLaunchUrls(externalQueryString),
-    [externalQueryString],
-  )
-
-  const activePositiveTerms = useMemo(
-    () => splitPositiveAndExclude(submittedTags).positive,
-    [submittedTags],
+    () => buildThaiQuickLaunchUrls(liveQuery),
+    [liveQuery],
   )
 
   const builtThaiQuery = useMemo(
-    () => buildThaiMultiOpenAlexQuery(submittedTags, operator, sort),
-    [submittedTags, operator, sort],
+    () => buildThaiFreeTextOpenAlexQuery(submittedQuery, thaiScope, sort),
+    [submittedQuery, thaiScope, sort],
+  )
+
+  const highlightTerms = useMemo(
+    () => extractHighlightTerms(builtThaiQuery.searchQuery),
+    [builtThaiQuery.searchQuery],
   )
 
   const querySignature = `${builtThaiQuery.searchQuery}|${builtThaiQuery.filters.join(',')}|${builtThaiQuery.sortParam}`
@@ -137,7 +129,7 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
 
   // Zero auto-fetch on initial load — only runs when user initiates a search!
   useEffect(() => {
-    if (!hasSearched || !builtThaiQuery.searchQuery || builtThaiQuery.isExcludeOnly) {
+    if (!hasSearched || !builtThaiQuery.searchQuery) {
       return
     }
 
@@ -180,7 +172,7 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
           setError({ message: err.message, isRateLimit: err.isRateLimit })
         } else {
           setError({
-            message: 'ไม่สามารถโหลดงานวิจัยไทยที่มี DOI จาก OpenAlex ได้ กรุณาลองใหม่อีกครั้ง',
+            message: 'ไม่สามารถโหลดงานวิจัยไทยจาก OpenAlex ได้ กรุณาลองใหม่อีกครั้ง',
             isRateLimit: false,
           })
         }
@@ -204,52 +196,35 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
     [papers, tciFilter],
   )
 
-  const executeSearch = (tagsToRun: KeywordTag[], opOverride?: SearchOperator) => {
-    const nextOp = opOverride ?? operator
-    const { positive } = splitPositiveAndExclude(tagsToRun)
-    if (positive.length === 0) {
+  const executeSearch = (rawQuery: string) => {
+    const normalized = normalizeFreeTextQuery(rawQuery)
+    if (!normalized) {
       return
     }
-    setDraftTags(tagsToRun)
-    setSubmittedTags(tagsToRun)
-    if (opOverride) {
-      setOperator(opOverride)
-    }
+    setInputValue(normalized)
+    setSubmittedQuery(normalized)
     setHasSearched(true)
-    setRecentSearches(saveRecentSearch('th', tagsToRun, nextOp))
+    setRecentSearches(saveRecentSearch('th', normalized))
   }
 
   const handleClearSearch = () => {
-    setDraftTags([])
     setInputValue('')
-    setSubmittedTags([])
+    setSubmittedQuery('')
     setHasSearched(false)
     setPapers([])
     setTotalCount(0)
     setError(null)
   }
 
-  const handleRunExampleCombo = (terms: string[]) => {
-    const comboTags: KeywordTag[] = terms.map((text) => ({ text, exclude: false }))
-    setInputValue('')
-    executeSearch(comboTags, 'AND')
-  }
-
-  const handleRunRecent = (entry: RecentSearchEntry) => {
-    setInputValue('')
-    executeSearch(entry.tags, entry.operator)
-  }
-
   const handleCopyQuery = async () => {
-    if (!externalQueryString) {
+    if (!liveQuery) {
       return
     }
-    await copyToClipboard(externalQueryString)
+    await copyToClipboard(liveQuery)
     setCopiedQuery(true)
     window.setTimeout(() => setCopiedQuery(false), 2000)
   }
 
-  const showManyTagsThaiTip = operator === 'AND' && previewPositive.length > 3
   const totalPages = Math.max(1, Math.min(100, Math.ceil(totalCount / DEFAULT_PER_PAGE)))
 
   return (
@@ -262,44 +237,20 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
         }`}
       >
         <KeywordSearchBar
-          tags={draftTags}
-          onTagsChange={setDraftTags}
-          inputValue={inputValue}
-          onInputValueChange={setInputValue}
-          operator={operator}
-          onOperatorChange={setOperator}
-          onSearch={(effectiveTags) => executeSearch(effectiveTags)}
+          value={inputValue}
+          onChange={setInputValue}
+          onSearch={executeSearch}
           onClear={handleClearSearch}
           lang="th"
           starterChips={TH_STARTER_CHIPS}
           bankGroups={TH_KEYWORD_BANK_GROUPS}
-          placeholder="ค้นหา เช่น ดีเอ็นเอสัมผัส, Touch DNA, STR"
+          placeholder="พิมพ์คำค้นไทย/อังกฤษ เว้นวรรค หรือประโยค..."
           heroMode={!hasSearched}
           testIdPrefix="thai"
         />
 
-        {/* Gentle Thai database tip when > 3 positive tags in AND mode */}
-        {showManyTagsThaiTip && (
-          <div
-            data-testid="thai-many-tags-tip"
-            role="status"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm text-zinc-900"
-          >
-            <p className="min-w-0 break-words">
-              หลายคำในโหมด AND อาจพบน้อยในฐานข้อมูลไทย
-            </p>
-            <button
-              type="button"
-              onClick={() => setOperator('OR')}
-              className="inline-flex min-h-[44px] items-center rounded-lg bg-zinc-900 px-3.5 py-1.5 text-sm font-semibold text-amber-300 transition hover:bg-zinc-800 cursor-pointer"
-            >
-              ใช้ OR
-            </button>
-          </div>
-        )}
-
-        {/* Compact External Search Launch Bar (shown whenever 1+ positive keyword exists) */}
-        {externalQueryString && (
+        {/* Compact External Backup Search Helpers (shown whenever a query exists) */}
+        {liveQuery && (
           <div
             data-testid="thai-quick-actions"
             className="rounded-xl border border-zinc-200 bg-[#FAFAF8] p-3.5 space-y-2.5"
@@ -309,17 +260,19 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
                 href={quickLinks.thaijoSearch}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-[15px] font-semibold text-white shadow-xs transition hover:bg-zinc-800"
+                data-testid="thai-backup-thaijo-all"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-3.5 py-2 text-sm sm:text-[15px] font-semibold text-white shadow-xs transition hover:bg-zinc-800"
               >
                 <ExternalLink className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-                ThaiJO
+                ค้นรวมทุกวารสาร ThaiJO
               </a>
 
               <a
                 href={quickLinks.thailisSearch}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-amber-400 bg-amber-200 px-4 py-2 text-[15px] font-semibold text-zinc-950 shadow-xs transition hover:bg-amber-300"
+                data-testid="thai-backup-thailis"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-amber-400 bg-amber-200 px-3.5 py-2 text-sm sm:text-[15px] font-semibold text-zinc-950 shadow-xs transition hover:bg-amber-300"
               >
                 <GraduationCap className="h-4 w-4 shrink-0 text-zinc-900" aria-hidden="true" />
                 ThaiLIS (วิทยานิพนธ์)
@@ -329,16 +282,18 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
                 href={quickLinks.googleScholarTh}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2 text-[15px] font-semibold text-zinc-900 shadow-xs transition hover:bg-stone-100"
+                data-testid="thai-backup-scholar"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm sm:text-[15px] font-semibold text-zinc-900 shadow-xs transition hover:bg-stone-100"
               >
                 <ExternalLink className="h-4 w-4 shrink-0 text-zinc-600" aria-hidden="true" />
-                Google Scholar
+                Google Scholar (ไทย)
               </a>
 
               <button
                 type="button"
+                data-testid="thai-backup-copy"
                 onClick={handleCopyQuery}
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-stone-100 px-4 py-2 text-[15px] font-semibold text-zinc-900 transition hover:bg-stone-200 cursor-pointer"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-stone-100 px-3.5 py-2 text-sm sm:text-[15px] font-semibold text-zinc-900 transition hover:bg-stone-200 cursor-pointer"
               >
                 {copiedQuery ? (
                   <>
@@ -384,7 +339,7 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
                   key={combo.label}
                   type="button"
                   data-testid={`thai-example-combo-${idx + 1}`}
-                  onClick={() => handleRunExampleCombo(combo.tags)}
+                  onClick={() => executeSearch(combo.query)}
                   className="inline-flex min-h-[44px] items-center rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-semibold text-zinc-900 transition hover:bg-amber-100 cursor-pointer"
                 >
                   {combo.label}
@@ -418,12 +373,10 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
                     >
                       <button
                         type="button"
-                        onClick={() => handleRunRecent(entry)}
-                        className="font-medium hover:text-amber-800 cursor-pointer"
+                        onClick={() => executeSearch(entry.query)}
+                        className="font-medium hover:text-amber-800 cursor-pointer break-words text-left"
                       >
-                        {entry.tags
-                          .map((t) => (t.exclude ? `-${t.text}` : t.text))
-                          .join(` ${entry.operator} `)}
+                        {entry.query}
                       </button>
                       <button
                         type="button"
@@ -446,7 +399,7 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
         <PrivacyBanner />
       </div>
 
-      {/* Collapsible ThaiJO Forensic Journal Directory */}
+      {/* Collapsible Direct OJS ThaiJO Forensic Journal Directory */}
       <div
         className={`rounded-2xl border border-zinc-200 bg-white shadow-xs overflow-x-clip ${
           !hasSearched ? 'mx-auto max-w-4xl' : ''
@@ -461,7 +414,7 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
         >
           <span className="flex items-center gap-2 text-sm sm:text-[15px] font-semibold text-zinc-900">
             <BookOpen className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
-            วารสารนิติวิทยาศาสตร์ไทยบน ThaiJO ({THAI_FORENSIC_JOURNALS.length})
+            ค้นตรงในวารสารนิติวิทยาศาสตร์ไทย (ThaiJO) ({THAI_FORENSIC_JOURNALS.length})
           </span>
           {directoryOpen ? (
             <ChevronUp className="h-5 w-5 shrink-0 text-zinc-600" aria-hidden="true" />
@@ -477,16 +430,19 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
           >
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
               {THAI_FORENSIC_JOURNALS.map((journal) => {
-                const safeHref = sanitizeExternalUrl(journal.url)
+                const safeHref = buildThaiJournalSearchUrl(journal, liveQuery)
                 if (!safeHref) {
                   return null
                 }
+                const isDirectOjsSearch = journal.linkType === 'portal' && Boolean(liveQuery)
                 return (
                   <a
                     key={journal.id}
                     href={safeHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-testid={`thaijo-journal-${journal.id}`}
+                    data-link-type={journal.linkType}
                     className="group flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-3.5 transition hover:border-amber-400 hover:shadow-xs"
                   >
                     <div>
@@ -503,6 +459,11 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
                         {journal.englishTitle}
                       </p>
                     </div>
+                    {isDirectOjsSearch && (
+                      <span className="mt-2 inline-flex w-fit items-center rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-950">
+                        ค้นตรงบน ThaiJO OJS
+                      </span>
+                    )}
                   </a>
                 )
               })}
@@ -514,6 +475,40 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
       {/* Live Thai Research Feed (OpenAlex TH + TCI Badges) — Rendered ONLY after user searches */}
       {hasSearched && (
         <div className="space-y-4">
+          {/* 2-Option Thai Scope Toggle above OpenAlex Results */}
+          <div
+            role="group"
+            aria-label="ขอบเขตแหล่งงานวิจัยไทย"
+            className="flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200 bg-white p-2.5 shadow-xs"
+          >
+            <button
+              type="button"
+              data-testid="thai-scope-journals"
+              aria-pressed={thaiScope === 'thai-journals'}
+              onClick={() => setThaiScope('thai-journals')}
+              className={`min-h-[44px] flex-1 sm:flex-none rounded-xl px-4 py-2 text-sm sm:text-[15px] font-semibold transition cursor-pointer ${
+                thaiScope === 'thai-journals'
+                  ? 'bg-zinc-900 text-amber-300 shadow-xs'
+                  : 'bg-[#FAFAF8] text-zinc-800 hover:bg-amber-50'
+              }`}
+            >
+              วารสารไทย (ThaiJO / TH)
+            </button>
+            <button
+              type="button"
+              data-testid="thai-scope-researchers"
+              aria-pressed={thaiScope === 'thai-researchers'}
+              onClick={() => setThaiScope('thai-researchers')}
+              className={`min-h-[44px] flex-1 sm:flex-none rounded-xl px-4 py-2 text-sm sm:text-[15px] font-semibold transition cursor-pointer ${
+                thaiScope === 'thai-researchers'
+                  ? 'bg-zinc-900 text-amber-300 shadow-xs'
+                  : 'bg-[#FAFAF8] text-zinc-800 hover:bg-amber-50'
+              }`}
+            >
+              นักวิจัยไทย (รวมวารสารนอก)
+            </button>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="กรองระดับวารสาร TCI">
               {(['all', 'TCI กลุ่ม 1', 'TCI กลุ่ม 2'] as const).map((tier) => (
@@ -554,7 +549,9 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
               <span>กำลังค้นหางานวิจัยไทย...</span>
             ) : (
               <span>
-                พบงานวิจัยไทย (OpenAlex TH){' '}
+                {thaiScope === 'thai-journals'
+                  ? 'พบในวารสารไทย (ThaiJO / TH)'
+                  : 'พบงานวิจัยนักวิจัยไทย (รวมวารสารนอก)'}{' '}
                 <strong className="font-semibold text-zinc-900">
                   {totalCount.toLocaleString()}
                 </strong>{' '}
@@ -580,25 +577,37 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
           ) : filteredPapers.length === 0 ? (
             <div
               data-testid="thai-empty-state"
-              className="rounded-2xl border border-dashed border-zinc-300 bg-white p-7 text-center space-y-2.5"
+              className="rounded-2xl border border-dashed border-zinc-300 bg-white p-7 text-center space-y-3"
             >
               <p className="text-base font-semibold text-zinc-900">
-                ไม่พบงานวิจัยไทยที่มี DOI ใน OpenAlex
+                {thaiScope === 'thai-journals'
+                  ? 'ไม่พบบทความในวารสารไทยที่ตรงคำค้นนี้บน OpenAlex'
+                  : 'ไม่พบงานวิจัยไทยที่ตรงคำค้นนี้บน OpenAlex'}
               </p>
-              <p className="text-sm text-zinc-600">
-                ลองค้นผ่าน ThaiJO หรือ ThaiLIS ด้านบน
-              </p>
-              {operator === 'AND' && activePositiveTerms.length >= 2 && (
-                <div className="pt-1">
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                {thaiScope === 'thai-journals' && (
                   <button
                     type="button"
-                    onClick={() => setOperator('OR')}
-                    className="inline-flex min-h-[44px] items-center rounded-xl border border-amber-400 bg-amber-100 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-amber-200 cursor-pointer"
+                    data-testid="thai-recovery-switch-researchers"
+                    onClick={() => {
+                      setThaiScope('thai-researchers')
+                      setTciFilter('all')
+                    }}
+                    className="inline-flex min-h-[44px] items-center rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-amber-300 transition hover:bg-zinc-800 cursor-pointer"
                   >
-                    เปลี่ยนเป็น OR
+                    ลองค้นใน "นักวิจัยไทย (รวมวารสารนอก)"
                   </button>
-                </div>
-              )}
+                )}
+                {tciFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setTciFilter('all')}
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-900 transition hover:bg-stone-100 cursor-pointer"
+                  >
+                    แสดงทุกกลุ่ม TCI
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div className="space-y-3.5">
@@ -606,7 +615,7 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
                 <PaperCard
                   key={paper.id}
                   paper={paper}
-                  highlightTerms={activePositiveTerms}
+                  highlightTerms={highlightTerms}
                 />
               ))}
             </div>

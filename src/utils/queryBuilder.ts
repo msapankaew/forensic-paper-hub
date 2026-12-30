@@ -3,13 +3,9 @@ import type {
   ArticleTypeFilter,
   JournalScope,
   SortOption,
+  ThaiOpenAlexScope,
   YearRangeFilter,
 } from '../types/paper'
-import {
-  type KeywordTag,
-  type SearchOperator,
-  splitPositiveAndExclude,
-} from './keywords'
 
 export interface InternationalQueryParams {
   presetId: string | null
@@ -24,9 +20,8 @@ export interface InternationalQueryParams {
   currentYear?: number
 }
 
-export interface InternationalMultiQueryParams {
-  tags: KeywordTag[]
-  operator: SearchOperator
+export interface InternationalFreeTextQueryParams {
+  query: string
   articleType: ArticleTypeFilter
   yearRange: YearRangeFilter
   sort: SortOption
@@ -40,7 +35,6 @@ export interface BuiltOpenAlexQuery {
   filters: string[]
   sortParam: string
   displaySummary: string
-  isExcludeOnly?: boolean
 }
 
 export function getFromPublicationDate(
@@ -67,94 +61,66 @@ export function mapSortOption(sort: SortOption, hasSearchQuery: boolean): string
 }
 
 /**
- * Formats a single keyword term for Boolean search:
- * quotes multi-word or hyphenated terms safely while keeping single words bare.
+ * Normalizes a Google-style free-text search query safely for OpenAlex & external search engines:
+ * - Converts smart/curly quotes to ASCII `"`
+ * - Removes empty quoted blocks `""` / `"   "`
+ * - Collapses redundant whitespace
+ * - Removes any single stray unmatched double quote so OpenAlex never returns HTTP 400
  */
-export function formatBooleanTerm(raw: string): string {
-  const cleaned = raw.replace(/"/g, '').trim()
-  if (!cleaned) {
+export function normalizeFreeTextQuery(raw: string): string {
+  if (!raw || typeof raw !== 'string') {
     return ''
   }
-  if (/[\s-/]/.test(cleaned)) {
-    return `"${cleaned}"`
+
+  const unified = raw
+    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  if (!unified) {
+    return ''
   }
-  return cleaned
-}
 
-/**
- * Converts multi-keyword tags + AND/OR operator + `-exclude` tags into an OpenAlex Boolean query.
- * Guards against exclude-only queries (`isExcludeOnly: true`).
- */
-export function buildMultiKeywordBoolean(
-  tags: KeywordTag[],
-  operator: SearchOperator,
-): {
-  query: string
-  positiveTerms: string[]
-  excludeTerms: string[]
-  isExcludeOnly: boolean
-} {
-  const { positive, exclude } = splitPositiveAndExclude(tags)
+  let result = ''
+  let inQuote = false
+  let quoteBuf = ''
 
-  if (positive.length === 0) {
-    return {
-      query: '',
-      positiveTerms: [],
-      excludeTerms: exclude,
-      isExcludeOnly: exclude.length > 0,
+  for (let i = 0; i < unified.length; i += 1) {
+    const ch = unified[i]
+    if (ch === '"') {
+      if (!inQuote) {
+        inQuote = true
+        quoteBuf = ''
+      } else {
+        inQuote = false
+        const inner = quoteBuf.trim()
+        if (inner) {
+          result += `"${inner}"`
+        }
+        quoteBuf = ''
+      }
+    } else if (inQuote) {
+      quoteBuf += ch
+    } else {
+      result += ch
     }
   }
 
-  const formattedPos = positive.map(formatBooleanTerm).filter(Boolean)
-  const formattedExc = exclude.map(formatBooleanTerm).filter(Boolean)
-
-  let positiveClause = formattedPos.join(` ${operator} `)
-  if (formattedPos.length > 1 && formattedExc.length > 0) {
-    positiveClause = `(${positiveClause})`
+  // If a stray unmatched quote was opened, drop the quote mark and keep its text safely
+  if (inQuote) {
+    const trailing = quoteBuf.trim()
+    if (trailing) {
+      result += trailing
+    }
   }
 
-  const excludeClause = formattedExc.map((term) => `NOT ${term}`).join(' ')
-  const query = excludeClause ? `${positiveClause} ${excludeClause}` : positiveClause
-
-  return {
-    query,
-    positiveTerms: positive,
-    excludeTerms: exclude,
-    isExcludeOnly: false,
-  }
+  return result.replace(/\s+/g, ' ').trim()
 }
 
-/**
- * Formats multi-keyword tags cleanly for external search engines (Google / ThaiJO / ThaiLIS / Google Scholar).
- * Uses `OR` between terms in OR mode, spaces in AND mode, and `-"term"` / `-term` for exclude terms.
- */
-export function buildExternalEngineQuery(
-  tags: KeywordTag[],
-  operator: SearchOperator,
-): string {
-  const { positive, exclude } = splitPositiveAndExclude(tags)
-  if (positive.length === 0) {
-    return ''
-  }
-
-  const formattedPos = positive.map(formatBooleanTerm).filter(Boolean)
-  const formattedExc = exclude
-    .map(formatBooleanTerm)
-    .filter(Boolean)
-    .map((term) => `-${term}`)
-
-  const posPart =
-    operator === 'OR' && formattedPos.length > 1
-      ? formattedPos.join(' OR ')
-      : formattedPos.join(' ')
-
-  return [posPart, ...formattedExc].filter(Boolean).join(' ').trim()
-}
-
-export function buildInternationalMultiQuery(
-  params: InternationalMultiQueryParams,
+export function buildInternationalFreeTextQuery(
+  params: InternationalFreeTextQueryParams,
 ): BuiltOpenAlexQuery {
-  const boolResult = buildMultiKeywordBoolean(params.tags, params.operator)
+  const searchQuery = normalizeFreeTextQuery(params.query)
 
   const filters: string[] = []
   if (params.articleType === 'review') {
@@ -176,41 +142,51 @@ export function buildInternationalMultiQuery(
     filters.push(`primary_location.source.issn:${params.forensicIssns.join('|')}`)
   }
 
-  const sortParam = mapSortOption(params.sort, boolResult.query.length > 0)
+  const sortParam = mapSortOption(params.sort, searchQuery.length > 0)
 
   const summarySegments: string[] = []
-  if (boolResult.query) {
-    summarySegments.push(boolResult.query)
+  if (searchQuery) {
+    summarySegments.push(searchQuery)
   }
   if (filters.length > 0) {
     summarySegments.push(`Filters: ${filters.join(', ')}`)
   }
 
   return {
-    searchQuery: boolResult.query,
+    searchQuery,
     filters,
     sortParam,
     displaySummary: summarySegments.join('\n'),
-    isExcludeOnly: boolResult.isExcludeOnly,
   }
 }
 
-export function buildThaiMultiOpenAlexQuery(
-  tags: KeywordTag[],
-  operator: SearchOperator,
+/**
+ * Builds the OpenAlex query for the Thai tab:
+ * - Default scope `'thai-journals'` -> `primary_location.source.country_code:TH` (ThaiJO / Thailand-published journals)
+ * - Optional scope `'thai-researchers'` -> `authorships.institutions.country_code:TH` (Thai-affiliated authors globally)
+ * - Default sort: `'newest'` -> `publication_date:desc`
+ */
+export function buildThaiFreeTextOpenAlexQuery(
+  query: string,
+  scope: ThaiOpenAlexScope = 'thai-journals',
   sort: SortOption = 'newest',
 ): {
   searchQuery: string
   filters: string[]
   sortParam: string
-  isExcludeOnly: boolean
+  scope: ThaiOpenAlexScope
 } {
-  const boolResult = buildMultiKeywordBoolean(tags, operator)
+  const searchQuery = normalizeFreeTextQuery(query)
+  const scopeFilter =
+    scope === 'thai-researchers'
+      ? 'authorships.institutions.country_code:TH'
+      : 'primary_location.source.country_code:TH'
+
   return {
-    searchQuery: boolResult.query,
-    filters: ['authorships.institutions.country_code:TH'],
-    sortParam: mapSortOption(sort, boolResult.query.length > 0),
-    isExcludeOnly: boolResult.isExcludeOnly,
+    searchQuery,
+    filters: [scopeFilter],
+    sortParam: mapSortOption(sort, searchQuery.length > 0),
+    scope,
   }
 }
 

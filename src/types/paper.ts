@@ -14,6 +14,8 @@ export type CitationFormat = 'apa' | 'vancouver'
 
 export type TciFilterOption = 'all' | TciTier
 
+export type ThaiOpenAlexScope = 'thai-journals' | 'thai-researchers'
+
 export interface ScimagoJournal {
   title: string
   issns: string[]

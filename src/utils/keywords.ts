@@ -1,111 +1,173 @@
-export type SearchOperator = 'AND' | 'OR'
-
-export interface KeywordTag {
-  text: string
-  exclude: boolean
-}
-
 export interface RecentSearchEntry {
   id: string
-  tags: KeywordTag[]
-  operator: SearchOperator
+  query: string
   timestamp: number
 }
 
-const RECENT_STORAGE_PREFIX = 'fph_recent_searches_v1:'
+const RECENT_STORAGE_PREFIX = 'fph_recent_searches_v2:'
+const LEGACY_RECENT_STORAGE_PREFIX = 'fph_recent_searches_v1:'
 const MAX_RECENT_SEARCHES = 5
 
-/**
- * Parses a raw user token into a normalized KeywordTag.
- * Leading `-` marks an exclude term (e.g., `-plant` -> { text: 'plant', exclude: true }).
- */
-export function parseRawKeywordToken(raw: string): KeywordTag | null {
-  const trimmed = raw.trim()
-  if (!trimmed) {
-    return null
-  }
-  const exclude = trimmed.startsWith('-')
-  const withoutDash = (exclude ? trimmed.slice(1) : trimmed).trim()
-  const cleaned = withoutDash.replace(/^["']+|["']+$/g, '').trim()
-  if (!cleaned) {
-    return null
-  }
-  return { text: cleaned, exclude }
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function normalizeSmartQuotes(value: string): string {
+  return value.replace(/[\u201C\u201D\u201E\u201F]/g, '"')
 }
 
 /**
- * Appends a tag if not already present (case-insensitive on text + exclude).
- * If the exact text exists with the opposite exclude flag, updates it cleanly.
+ * Checks whether an exact term or phrase is already present in a free-text query
+ * as a standalone quoted phrase `"term"` or whitespace-bounded token sequence.
  */
-export function addTagUnique(tags: KeywordTag[], candidate: KeywordTag): KeywordTag[] {
-  const targetLower = candidate.text.toLowerCase()
-  const existingIdx = tags.findIndex((t) => t.text.toLowerCase() === targetLower)
-  if (existingIdx >= 0) {
-    if (tags[existingIdx].exclude === candidate.exclude) {
-      return tags
+export function isTermPresentInQuery(query: string, term: string): boolean {
+  const cleanTerm = term.trim()
+  if (!cleanTerm) {
+    return false
+  }
+  const normalized = normalizeSmartQuotes(query).trim()
+  if (!normalized) {
+    return false
+  }
+  const escaped = escapeRegExp(cleanTerm)
+  const quotedRe = new RegExp(`(?:^|\\s)"${escaped}"(?=\\s|$)`, 'i')
+  if (quotedRe.test(normalized)) {
+    return true
+  }
+  const bareRe = new RegExp(`(?:^|\\s)${escaped}(?=\\s|$)`, 'i')
+  return bareRe.test(normalized)
+}
+
+/**
+ * Appends a term to a free-text query with a single space if not already present.
+ */
+export function appendFreeTextTerm(query: string, term: string): string {
+  const cleanTerm = term.trim()
+  if (!cleanTerm) {
+    return query.trim()
+  }
+  if (isTermPresentInQuery(query, cleanTerm)) {
+    return query.trim().replace(/\s+/g, ' ')
+  }
+  const base = query.trim().replace(/\s+/g, ' ')
+  return base ? `${base} ${cleanTerm}` : cleanTerm
+}
+
+/**
+ * Toggles a starter/bank term inside a free-text query:
+ * - If exact term (quoted or bare) is already present, removes it cleanly and collapses whitespace.
+ * - Otherwise appends it with a single space.
+ */
+export function toggleFreeTextTerm(query: string, term: string): string {
+  const cleanTerm = term.trim()
+  if (!cleanTerm) {
+    return query.trim().replace(/\s+/g, ' ')
+  }
+  const normalized = normalizeSmartQuotes(query).trim()
+  if (!normalized) {
+    return cleanTerm
+  }
+
+  const escaped = escapeRegExp(cleanTerm)
+  const quotedRe = new RegExp(`(^|\\s)"${escaped}"(?=\\s|$)`, 'i')
+  if (quotedRe.test(normalized)) {
+    return normalized
+      .replace(quotedRe, '$1')
+      .replace(/\s+/g, ' ')
+      .trim()
+  }
+
+  const bareRe = new RegExp(`(^|\\s)${escaped}(?=\\s|$)`, 'i')
+  if (bareRe.test(normalized)) {
+    return normalized
+      .replace(bareRe, '$1')
+      .replace(/\s+/g, ' ')
+      .trim()
+  }
+
+  return `${normalized.replace(/\s+/g, ' ')} ${cleanTerm}`
+}
+
+export interface TypingFragmentInfo {
+  /** The active fragment being typed at the end of the input (without leading quote). */
+  fragment: string
+  /** Everything before the active fragment. */
+  prefix: string
+  /** True if the user is currently typing inside an unclosed double quote. */
+  inQuote: boolean
+}
+
+/**
+ * Extracts the active word/fragment currently being typed at the end of a free-text query
+ * for offline forensic auto-suggest.
+ */
+export function extractLastTypingFragment(rawInput: string): TypingFragmentInfo {
+  const normalized = normalizeSmartQuotes(rawInput)
+  if (!normalized || /\s$/.test(normalized)) {
+    return { fragment: '', prefix: normalized, inQuote: false }
+  }
+
+  // If the string ends with a closed quote (even number of quotes and trailing `"`), don't suggest
+  const quoteCount = (normalized.match(/"/g) ?? []).length
+  if (normalized.endsWith('"') && quoteCount % 2 === 0) {
+    return { fragment: '', prefix: normalized, inQuote: false }
+  }
+
+  // If user is typing inside an unclosed quote, extract everything after the last `"`
+  if (quoteCount % 2 === 1) {
+    const lastQuoteIdx = normalized.lastIndexOf('"')
+    const fragment = normalized.slice(lastQuoteIdx + 1).trim()
+    const prefix = normalized.slice(0, lastQuoteIdx)
+    return { fragment, prefix, inQuote: true }
+  }
+
+  const lastSpaceIdx = normalized.lastIndexOf(' ')
+  if (lastSpaceIdx === -1) {
+    return { fragment: normalized.trim(), prefix: '', inQuote: false }
+  }
+
+  return {
+    fragment: normalized.slice(lastSpaceIdx + 1).trim(),
+    prefix: normalized.slice(0, lastSpaceIdx + 1),
+    inQuote: false,
+  }
+}
+
+/**
+ * Replaces the currently typed trailing fragment (or multi-word prefix match) with the chosen suggestion.
+ */
+export function applySuggestionToQuery(rawInput: string, suggestion: string): string {
+  const cleanSuggestion = suggestion.trim()
+  if (!cleanSuggestion) {
+    return rawInput.trim()
+  }
+
+  const normalized = normalizeSmartQuotes(rawInput)
+  const { fragment, prefix, inQuote } = extractLastTypingFragment(normalized)
+
+  if (!fragment) {
+    return appendFreeTextTerm(normalized, cleanSuggestion)
+  }
+
+  if (inQuote) {
+    const cleanPrefix = prefix.trimEnd()
+    return cleanPrefix ? `${cleanPrefix} "${cleanSuggestion}"` : `"${cleanSuggestion}"`
+  }
+
+  // Check if the previous word + current fragment forms a prefix of the suggestion (e.g., "touch d" -> "touch DNA")
+  const trimmedPrefix = prefix.trimEnd()
+  if (trimmedPrefix) {
+    const prevSpaceIdx = trimmedPrefix.lastIndexOf(' ')
+    const prevWord = prevSpaceIdx === -1 ? trimmedPrefix : trimmedPrefix.slice(prevSpaceIdx + 1)
+    const combinedTail = `${prevWord} ${fragment}`.toLowerCase()
+    if (cleanSuggestion.toLowerCase().startsWith(combinedTail)) {
+      const beforePrevWord = prevSpaceIdx === -1 ? '' : trimmedPrefix.slice(0, prevSpaceIdx).trimEnd()
+      return beforePrevWord ? `${beforePrevWord} ${cleanSuggestion}` : cleanSuggestion
     }
-    const next = [...tags]
-    next[existingIdx] = candidate
-    return next
   }
-  return [...tags, candidate]
-}
 
-/**
- * Toggles a positive keyword chip: appends if not present, removes if already present.
- */
-export function togglePositiveTag(tags: KeywordTag[], term: string): KeywordTag[] {
-  const parsed = parseRawKeywordToken(term)
-  if (!parsed) {
-    return tags
-  }
-  const targetLower = parsed.text.toLowerCase()
-  const exists = tags.some(
-    (t) => !t.exclude && t.text.toLowerCase() === targetLower,
-  )
-  if (exists) {
-    return tags.filter((t) => t.text.toLowerCase() !== targetLower || t.exclude)
-  }
-  return addTagUnique(tags, { text: parsed.text, exclude: false })
-}
-
-/**
- * Merges committed tags with any un-committed text currently typed in the input
- * (supporting comma-separated terms when pressing Search directly without Enter).
- */
-export function mergeTagsWithPendingInput(
-  tags: KeywordTag[],
-  pendingInput: string,
-): KeywordTag[] {
-  const trimmed = pendingInput.trim()
-  if (!trimmed) {
-    return tags
-  }
-  const parts = trimmed.split(',')
-  let merged = [...tags]
-  for (const part of parts) {
-    const parsed = parseRawKeywordToken(part)
-    if (parsed) {
-      merged = addTagUnique(merged, parsed)
-    }
-  }
-  return merged
-}
-
-export function splitPositiveAndExclude(tags: KeywordTag[]): {
-  positive: string[]
-  exclude: string[]
-} {
-  const positive: string[] = []
-  const exclude: string[] = []
-  for (const tag of tags) {
-    if (tag.exclude) {
-      exclude.push(tag.text)
-    } else {
-      positive.push(tag.text)
-    }
-  }
-  return { positive, exclude }
+  const cleanPrefix = prefix.trimEnd()
+  return cleanPrefix ? `${cleanPrefix} ${cleanSuggestion}` : cleanSuggestion
 }
 
 function getLocalStorageSafe(): Storage | null {
@@ -119,11 +181,39 @@ function getLocalStorageSafe(): Storage | null {
   return null
 }
 
-function buildRecentSignature(tags: KeywordTag[], operator: SearchOperator): string {
-  const normalized = tags
-    .map((t) => `${t.exclude ? '-' : '+'}${t.text.toLowerCase()}`)
-    .join('|')
-  return `${operator}:${normalized}`
+function convertLegacyEntries(raw: string): RecentSearchEntry[] {
+  try {
+    const parsed = JSON.parse(raw) as Array<{
+      id?: string
+      tags?: Array<{ text?: string; exclude?: boolean }>
+      operator?: string
+      timestamp?: number
+    }>
+    if (!Array.isArray(parsed)) {
+      return []
+    }
+    const converted: RecentSearchEntry[] = []
+    for (const item of parsed) {
+      if (!item || typeof item.id !== 'string' || !Array.isArray(item.tags)) {
+        continue
+      }
+      const positives = item.tags
+        .filter((t) => t && !t.exclude && typeof t.text === 'string' && t.text.trim())
+        .map((t) => t.text!.trim())
+      if (positives.length === 0) {
+        continue
+      }
+      const query = positives.join(' ')
+      converted.push({
+        id: item.id,
+        query,
+        timestamp: typeof item.timestamp === 'number' ? item.timestamp : Date.now(),
+      })
+    }
+    return converted.slice(0, MAX_RECENT_SEARCHES)
+  } catch {
+    return []
+  }
 }
 
 export function loadRecentSearches(tab: 'en' | 'th'): RecentSearchEntry[] {
@@ -133,23 +223,27 @@ export function loadRecentSearches(tab: 'en' | 'th'): RecentSearchEntry[] {
   }
   try {
     const raw = storage.getItem(`${RECENT_STORAGE_PREFIX}${tab}`)
-    if (!raw) {
-      return []
+    if (raw) {
+      const parsed = JSON.parse(raw) as RecentSearchEntry[]
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter(
+            (item) =>
+              item &&
+              typeof item.id === 'string' &&
+              typeof item.query === 'string' &&
+              item.query.trim().length > 0,
+          )
+          .slice(0, MAX_RECENT_SEARCHES)
+      }
     }
-    const parsed = JSON.parse(raw) as RecentSearchEntry[]
-    if (!Array.isArray(parsed)) {
-      return []
+
+    // One-time graceful read from legacy v1 storage if present
+    const legacyRaw = storage.getItem(`${LEGACY_RECENT_STORAGE_PREFIX}${tab}`)
+    if (legacyRaw) {
+      return convertLegacyEntries(legacyRaw)
     }
-    return parsed
-      .filter(
-        (item) =>
-          item &&
-          typeof item.id === 'string' &&
-          Array.isArray(item.tags) &&
-          item.tags.length > 0 &&
-          (item.operator === 'AND' || item.operator === 'OR'),
-      )
-      .slice(0, MAX_RECENT_SEARCHES)
+    return []
   } catch {
     return []
   }
@@ -157,21 +251,23 @@ export function loadRecentSearches(tab: 'en' | 'th'): RecentSearchEntry[] {
 
 export function saveRecentSearch(
   tab: 'en' | 'th',
-  tags: KeywordTag[],
-  operator: SearchOperator,
+  query: string,
   now: number = Date.now(),
 ): RecentSearchEntry[] {
-  const { positive } = splitPositiveAndExclude(tags)
-  if (positive.length === 0) {
+  const cleaned = query.trim().replace(/\s+/g, ' ')
+  if (!cleaned) {
     return loadRecentSearches(tab)
   }
+
   const existing = loadRecentSearches(tab)
-  const sig = buildRecentSignature(tags, operator)
-  const deduped = existing.filter(
-    (entry) => buildRecentSignature(entry.tags, entry.operator) !== sig,
-  )
+  const key = cleaned.toLowerCase()
+  const deduped = existing.filter((entry) => entry.query.trim().toLowerCase() !== key)
   const next: RecentSearchEntry[] = [
-    { id: `${now}-${Math.random().toString(36).slice(2, 7)}`, tags, operator, timestamp: now },
+    {
+      id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
+      query: cleaned,
+      timestamp: now,
+    },
     ...deduped,
   ].slice(0, MAX_RECENT_SEARCHES)
 
@@ -204,6 +300,7 @@ export function clearRecentSearches(tab: 'en' | 'th'): void {
   if (storage) {
     try {
       storage.removeItem(`${RECENT_STORAGE_PREFIX}${tab}`)
+      storage.removeItem(`${LEGACY_RECENT_STORAGE_PREFIX}${tab}`)
     } catch {
       // Ignore storage errors
     }

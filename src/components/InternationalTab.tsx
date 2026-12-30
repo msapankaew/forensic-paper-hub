@@ -35,21 +35,22 @@ import type {
   YearRangeFilter,
 } from '../types/paper'
 import { copyToClipboard } from '../utils/clipboard'
+import { extractHighlightTerms } from '../utils/highlight'
 import {
   collectForensicFilterIssns,
   filterPapersByQuartile,
 } from '../utils/issn'
 import {
   clearRecentSearches,
-  type KeywordTag,
   loadRecentSearches,
   type RecentSearchEntry,
   removeRecentSearch,
   saveRecentSearch,
-  type SearchOperator,
-  splitPositiveAndExclude,
 } from '../utils/keywords'
-import { buildInternationalMultiQuery } from '../utils/queryBuilder'
+import {
+  buildInternationalFreeTextQuery,
+  normalizeFreeTextQuery,
+} from '../utils/queryBuilder'
 import { ErrorState } from './ErrorState'
 import { KeywordSearchBar } from './KeywordSearchBar'
 import { LoadingSkeleton } from './LoadingSkeleton'
@@ -76,13 +77,11 @@ export function InternationalTab({
   scimagoIndex,
   tciIndex,
 }: InternationalTabProps) {
-  // Draft search bar state (starts EMPTY -> 0 auto-fetch on initial load)
-  const [draftTags, setDraftTags] = useState<KeywordTag[]>([])
+  // Draft free-text search state (starts EMPTY -> 0 auto-fetch on initial load)
   const [inputValue, setInputValue] = useState('')
-  const [operator, setOperator] = useState<SearchOperator>('AND')
 
   // Active committed search state (only set when user explicitly searches or clicks an example/recent)
-  const [submittedTags, setSubmittedTags] = useState<KeywordTag[]>([])
+  const [submittedQuery, setSubmittedQuery] = useState('')
   const [hasSearched, setHasSearched] = useState(false)
 
   // Filters & sort (default: Newest -> Oldest)
@@ -120,9 +119,8 @@ export function InternationalTab({
 
   const builtQuery = useMemo(
     () =>
-      buildInternationalMultiQuery({
-        tags: submittedTags,
-        operator,
+      buildInternationalFreeTextQuery({
+        query: submittedQuery,
         articleType,
         yearRange,
         sort,
@@ -130,8 +128,7 @@ export function InternationalTab({
         forensicIssns,
       }),
     [
-      submittedTags,
-      operator,
+      submittedQuery,
       articleType,
       yearRange,
       sort,
@@ -140,9 +137,9 @@ export function InternationalTab({
     ],
   )
 
-  const activePositiveTerms = useMemo(
-    () => splitPositiveAndExclude(submittedTags).positive,
-    [submittedTags],
+  const highlightTerms = useMemo(
+    () => extractHighlightTerms(builtQuery.searchQuery),
+    [builtQuery.searchQuery],
   )
 
   const querySignature = `${builtQuery.searchQuery}|${builtQuery.filters.join(',')}|${builtQuery.sortParam}`
@@ -162,7 +159,7 @@ export function InternationalTab({
 
   // Only fetch OpenAlex after the user initiates a search (0 calls on initial empty load)
   useEffect(() => {
-    if (!hasSearched || !builtQuery.searchQuery || builtQuery.isExcludeOnly) {
+    if (!hasSearched || !builtQuery.searchQuery) {
       return
     }
 
@@ -242,40 +239,24 @@ export function InternationalTab({
     (journalScope !== 'all' ? 1 : 0) +
     (selectedQuartiles.size < 4 ? 1 : 0)
 
-  const executeSearch = (tagsToRun: KeywordTag[], opOverride?: SearchOperator) => {
-    const nextOp = opOverride ?? operator
-    const { positive } = splitPositiveAndExclude(tagsToRun)
-    if (positive.length === 0) {
+  const executeSearch = (rawQuery: string) => {
+    const normalized = normalizeFreeTextQuery(rawQuery)
+    if (!normalized) {
       return
     }
-    setDraftTags(tagsToRun)
-    setSubmittedTags(tagsToRun)
-    if (opOverride) {
-      setOperator(opOverride)
-    }
+    setInputValue(normalized)
+    setSubmittedQuery(normalized)
     setHasSearched(true)
-    setRecentSearches(saveRecentSearch('en', tagsToRun, nextOp))
+    setRecentSearches(saveRecentSearch('en', normalized))
   }
 
   const handleClearSearch = () => {
-    setDraftTags([])
     setInputValue('')
-    setSubmittedTags([])
+    setSubmittedQuery('')
     setHasSearched(false)
     setPapers([])
     setTotalCount(0)
     setError(null)
-  }
-
-  const handleRunExampleCombo = (terms: string[]) => {
-    const comboTags: KeywordTag[] = terms.map((text) => ({ text, exclude: false }))
-    setInputValue('')
-    executeSearch(comboTags, 'AND')
-  }
-
-  const handleRunRecent = (entry: RecentSearchEntry) => {
-    setInputValue('')
-    executeSearch(entry.tags, entry.operator)
   }
 
   const toggleQuartile = (q: Quartile) => {
@@ -321,18 +302,14 @@ export function InternationalTab({
         }`}
       >
         <KeywordSearchBar
-          tags={draftTags}
-          onTagsChange={setDraftTags}
-          inputValue={inputValue}
-          onInputValueChange={setInputValue}
-          operator={operator}
-          onOperatorChange={setOperator}
-          onSearch={(effectiveTags) => executeSearch(effectiveTags)}
+          value={inputValue}
+          onChange={setInputValue}
+          onSearch={executeSearch}
           onClear={handleClearSearch}
           lang="en"
           starterChips={EN_STARTER_CHIPS}
           bankGroups={EN_KEYWORD_BANK_GROUPS}
-          placeholder="ค้นหา เช่น shedder status, touch DNA, direct PCR"
+          placeholder='พิมพ์คำค้น เว้นวรรค กลุ่มคำ "touch DNA" หรือประโยค...'
           heroMode={!hasSearched}
           testIdPrefix="intl"
         />
@@ -350,7 +327,7 @@ export function InternationalTab({
                   key={combo.label}
                   type="button"
                   data-testid={`intl-example-combo-${idx + 1}`}
-                  onClick={() => handleRunExampleCombo(combo.tags)}
+                  onClick={() => executeSearch(combo.query)}
                   className="inline-flex min-h-[44px] items-center rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-semibold text-zinc-900 transition hover:bg-amber-100 cursor-pointer"
                 >
                   {combo.label}
@@ -384,12 +361,10 @@ export function InternationalTab({
                     >
                       <button
                         type="button"
-                        onClick={() => handleRunRecent(entry)}
-                        className="font-medium hover:text-amber-800 cursor-pointer"
+                        onClick={() => executeSearch(entry.query)}
+                        className="font-medium hover:text-amber-800 cursor-pointer break-words text-left"
                       >
-                        {entry.tags
-                          .map((t) => (t.exclude ? `-${t.text}` : t.text))
-                          .join(` ${entry.operator} `)}
+                        {entry.query}
                       </button>
                       <button
                         type="button"
@@ -740,22 +715,12 @@ export function InternationalTab({
                 ไม่พบเปเปอร์ที่ตรงเงื่อนไข
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                {operator === 'AND' && activePositiveTerms.length >= 2 && (
-                  <button
-                    type="button"
-                    data-testid="recovery-switch-or"
-                    onClick={() => setOperator('OR')}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-400 bg-amber-100 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-amber-200 cursor-pointer"
-                  >
-                    เปลี่ยนเป็น OR
-                  </button>
-                )}
                 {journalScope === 'forensic-only' && (
                   <button
                     type="button"
                     data-testid="recovery-all-papers"
                     onClick={() => setJournalScope('all')}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-900 transition hover:bg-stone-100 cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-400 bg-amber-100 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-amber-200 cursor-pointer"
                   >
                     ค้นทุกวารสาร
                   </button>
@@ -776,7 +741,7 @@ export function InternationalTab({
                 <PaperCard
                   key={paper.id}
                   paper={paper}
-                  highlightTerms={activePositiveTerms}
+                  highlightTerms={highlightTerms}
                 />
               ))}
             </div>

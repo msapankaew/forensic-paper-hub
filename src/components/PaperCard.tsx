@@ -13,7 +13,7 @@ import type { CitationFormat, PaperItem, Quartile } from '../types/paper'
 import { MISSING_ABSTRACT_NOTE } from '../utils/abstract'
 import { formatAuthorsShort, formatCitation } from '../utils/citation'
 import { copyToClipboard } from '../utils/clipboard'
-import { sanitizeExternalUrl } from '../utils/url'
+import { isThaiJoUrl, sanitizeExternalUrl } from '../utils/url'
 import { HighlightText } from './HighlightText'
 
 const QUARTILE_STYLES: Record<Quartile, string> = {
@@ -35,6 +35,7 @@ export function PaperCard({ paper, highlightTerms }: PaperCardProps) {
   const [copiedFormat, setCopiedFormat] = useState<CitationFormat | null>(null)
 
   const safeExternalUrl = sanitizeExternalUrl(paper.resolvedUrl)
+  const isThaiJoArticle = isThaiJoUrl(safeExternalUrl)
   const quartile = paper.scimagoMatch?.quartile ?? null
   const tciTier = paper.tciMatch?.tier ?? null
   const citationText = formatCitation(paper, citationFormat)
@@ -191,10 +192,15 @@ export function PaperCard({ paper, highlightTerms }: PaperCardProps) {
             href={safeExternalUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-testid="paper-primary-link"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-sm sm:text-[15px] font-semibold text-white shadow-xs transition hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
           >
             <ExternalLink className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-            {paper.doi ? 'เปิด DOI' : 'เปิดเปเปอร์'}
+            {isThaiJoArticle
+              ? 'เปิดบทความ ThaiJO'
+              : paper.doi
+                ? 'เปิด DOI'
+                : 'เปิดเปเปอร์'}
           </a>
         ) : (
           <span className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-zinc-200 bg-stone-100 px-4 py-2 text-sm sm:text-[15px] font-medium text-zinc-500">

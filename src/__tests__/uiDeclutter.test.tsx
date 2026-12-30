@@ -3,9 +3,11 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
 import { KeywordSearchBar } from '../components/KeywordSearchBar'
+import { PaperCard } from '../components/PaperCard'
 import { PrivacyBanner } from '../components/PrivacyBanner'
 import { EN_KEYWORD_BANK_GROUPS, EN_STARTER_CHIPS } from '../data/forensicDictionary'
 import { PRIVACY_BANNER_TEXT } from '../data/presets'
+import type { PaperItem } from '../types/paper'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -59,6 +61,11 @@ describe('Minimalist Header, Branding, Footer Removal & Privacy Note', () => {
     // Zero footer elements exist on the page
     expect(container.querySelectorAll('footer')).toHaveLength(0)
 
+    // No AND/OR toggle buttons or old keyword tag pills in Google-style free-text search bar
+    expect(container.querySelector('[data-testid="intl-op-and"]')).toBeNull()
+    expect(container.querySelector('[data-testid="intl-op-or"]')).toBeNull()
+    expect(container.querySelector('[data-testid="intl-keyword-tag"]')).toBeNull()
+
     // Secondary tools start collapsed
     expect(container.querySelector('[data-testid="intl-keyword-bank-panel"]')).toBeNull()
     expect(container.querySelector('[data-testid="intl-filter-panel"]')).toBeNull()
@@ -76,29 +83,23 @@ describe('Minimalist Header, Branding, Footer Removal & Privacy Note', () => {
   })
 })
 
-describe('KeywordSearchBar Thai IME isComposing guard & collapsed Keyword Bank', () => {
-  it('ignores Enter and comma while IME is composing and commits cleanly once composition finishes', () => {
-    const onTagsChange = vi.fn()
-    const onInputValueChange = vi.fn()
-    const onOperatorChange = vi.fn()
+describe('KeywordSearchBar Google-style free-text input, IME guard & PaperCard ThaiJO button', () => {
+  it('ignores Enter while Thai IME is composing and submits directly once composition finishes', () => {
+    const onChange = vi.fn()
     const onSearch = vi.fn()
     const onClear = vi.fn()
 
     act(() => {
       root.render(
         <KeywordSearchBar
-          tags={[]}
-          onTagsChange={onTagsChange}
-          inputValue="ดีเอ็นเอ"
-          onInputValueChange={onInputValueChange}
-          operator="AND"
-          onOperatorChange={onOperatorChange}
+          value="ดีเอ็นเอสัมผัส รอยลายนิ้วมือแฝง"
+          onChange={onChange}
           onSearch={onSearch}
           onClear={onClear}
           lang="th"
           starterChips={EN_STARTER_CHIPS}
           bankGroups={EN_KEYWORD_BANK_GROUPS}
-          placeholder="ค้นหา..."
+          placeholder="พิมพ์คำค้นไทย/อังกฤษ เว้นวรรค หรือประโยค..."
           testIdPrefix="thai"
         />,
       )
@@ -109,7 +110,13 @@ describe('KeywordSearchBar Thai IME isComposing guard & collapsed Keyword Bank',
     ) as HTMLInputElement
     expect(input).not.toBeNull()
 
-    // Simulate active IME composition (isComposing = true) on Enter and Comma
+    // Inline × clear button appears when non-empty
+    expect(container.querySelector('[data-testid="thai-clear-input"]')).not.toBeNull()
+    // No AND/OR buttons
+    expect(container.querySelector('[data-testid="thai-op-and"]')).toBeNull()
+    expect(container.querySelector('[data-testid="thai-op-or"]')).toBeNull()
+
+    // Simulate active IME composition (isComposing = true) on Enter
     act(() => {
       const enterComposing = new KeyboardEvent('keydown', {
         key: 'Enter',
@@ -118,17 +125,8 @@ describe('KeywordSearchBar Thai IME isComposing guard & collapsed Keyword Bank',
         isComposing: true,
       })
       input.dispatchEvent(enterComposing)
-
-      const commaComposing = new KeyboardEvent('keydown', {
-        key: ',',
-        bubbles: true,
-        cancelable: true,
-        isComposing: true,
-      })
-      input.dispatchEvent(commaComposing)
     })
 
-    expect(onTagsChange).not.toHaveBeenCalled()
     expect(onSearch).not.toHaveBeenCalled()
 
     // Simulate normal Enter when composition is complete (isComposing = false)
@@ -142,7 +140,52 @@ describe('KeywordSearchBar Thai IME isComposing guard & collapsed Keyword Bank',
       input.dispatchEvent(normalEnter)
     })
 
-    expect(onTagsChange).toHaveBeenCalledTimes(1)
-    expect(onTagsChange).toHaveBeenCalledWith([{ text: 'ดีเอ็นเอ', exclude: false }])
+    expect(onSearch).toHaveBeenCalledTimes(1)
+    expect(onSearch).toHaveBeenCalledWith('ดีเอ็นเอสัมผัส รอยลายนิ้วมือแฝง')
+  })
+
+  it('labels primary link as เปิดบทความ ThaiJO when PaperCard resolvedUrl is hosted on tci-thaijo.org', () => {
+    const thaiJoPaper: PaperItem = {
+      id: 'W-THAIJO-1',
+      title: 'การตรวจดีเอ็นเอสัมผัสบนรอยลายนิ้วมือแฝง',
+      authors: ['Somchai Forensic'],
+      publicationYear: 2025,
+      journalName: 'วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์',
+      issns: ['24081450'],
+      issnL: '24081450',
+      citedByCount: 3,
+      isOpenAccess: true,
+      doi: 'https://doi.org/10.14456/jcfs.2025.1',
+      resolvedUrl: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/265432',
+      abstractText: 'การศึกษาดีเอ็นเอสัมผัสบนกระจก',
+      scimagoMatch: null,
+      tciMatch: {
+        title: 'Journal of Criminology and Forensic Science',
+        issns: ['24081450'],
+        tier: 'TCI กลุ่ม 1',
+      },
+      type: 'article',
+    }
+
+    act(() => {
+      root.render(
+        <PaperCard paper={thaiJoPaper} highlightTerms={['ดีเอ็นเอสัมผัส']} />,
+      )
+    })
+
+    const primaryLink = container.querySelector(
+      '[data-testid="paper-primary-link"]',
+    ) as HTMLAnchorElement
+    expect(primaryLink).not.toBeNull()
+    expect(primaryLink.textContent).toContain('เปิดบทความ ThaiJO')
+    expect(primaryLink.getAttribute('href')).toBe(
+      'https://so02.tci-thaijo.org/index.php/forensic/article/view/265432',
+    )
+    expect(primaryLink.getAttribute('rel')).toBe('noopener noreferrer')
+
+    // Verify safe React <mark> highlighting rendered
+    const marks = container.querySelectorAll('mark')
+    expect(marks.length).toBeGreaterThan(0)
+    expect(marks[0].textContent).toBe('ดีเอ็นเอสัมผัส')
   })
 })

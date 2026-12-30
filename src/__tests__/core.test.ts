@@ -345,7 +345,7 @@ describe('URL sanitizer, Thai quick-launch URLs & ThaiJO Forensic Directory', ()
     expect(sanitizeExternalUrl('https://example.com/\nfoo')).toBeNull()
   })
 
-  it('allows valid https/http URLs and resolves raw DOIs', () => {
+  it('allows valid https/http URLs, resolves raw DOIs, and prefers direct ThaiJO landing URLs', () => {
     expect(sanitizeExternalUrl('https://doi.org/10.1016/j.fsigen.2024.103001')).toBe(
       'https://doi.org/10.1016/j.fsigen.2024.103001',
     )
@@ -355,11 +355,17 @@ describe('URL sanitizer, Thai quick-launch URLs & ThaiJO Forensic Directory', ()
     expect(
       resolvePaperUrl('javascript:alert(1)', 'https://sciencedirect.com/article/123'),
     ).toBe('https://sciencedirect.com/article/123')
+    expect(
+      resolvePaperUrl(
+        'https://doi.org/10.14456/jcfs.2025.1',
+        'https://so02.tci-thaijo.org/index.php/forensic/article/view/265432',
+      ),
+    ).toBe('https://so02.tci-thaijo.org/index.php/forensic/article/view/265432')
   })
 
-  it('builds valid safe URLs for ThaiJO, ThaiLIS, and Google Scholar TH', () => {
+  it('builds valid safe URLs for direct ThaiJO search, ThaiLIS, and Google Scholar TH', () => {
     const links = buildThaiQuickLaunchUrls('ดีเอ็นเอสัมผัส')
-    expect(links.thaijoSearch).toContain('https://www.google.com/search?q=')
+    expect(links.thaijoSearch).toContain('https://www.tci-thaijo.org/articles?q=')
     expect(links.thaijoSearch).toContain('tci-thaijo.org')
     expect(links.thailisSearch).toContain('tdc.thailis.or.th')
     expect(links.thailisPortal).toBe('https://tdc.thailis.or.th/tdc/basic.php')
