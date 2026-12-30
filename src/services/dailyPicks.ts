@@ -5,6 +5,7 @@ import {
 import { THAIJO_DAILY_POOL } from '../data/thaijoDailyPool'
 import type {
   DailyPicksResponse,
+  DailyPicksSource,
   OpenAlexResponse,
   OpenAlexWork,
   ScimagoDataset,
@@ -27,8 +28,11 @@ import { APP_BUILD_ID } from '../utils/version'
 import { getCachedValue, setCachedValue } from './cache'
 import { OPENALEX_DIRECT_ENDPOINT, OpenAlexError } from './openalex'
 
+export type { DailyPicksSource }
+
+export const DAILY_PICKS_STATIC_ENDPOINT = '/data/daily_picks.json'
 export const DAILY_PICKS_ENDPOINT = '/api/daily-picks'
-export const DAILY_PICKS_CLIENT_CACHE_TTL_MS = 6 * 60 * 60 * 1000 // 6 hours (live data)
+export const DAILY_PICKS_CLIENT_CACHE_TTL_MS = 6 * 60 * 60 * 1000 // 6 hours (static / live data)
 export const DAILY_PICKS_FALLBACK_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes (fallback data)
 const LOCAL_SEQUENTIAL_GAP_MS = 250
 
@@ -37,6 +41,9 @@ export interface FetchDailyPicksOptions {
   scimagoIndex: Map<string, ScimagoJournal>
   tciIndex: Map<string, TciJournal>
   signal?: AbortSignal
+  /** Bypass session cache & static CDN snapshot and call /api/daily-picks directly */
+  forceRefresh?: boolean
+  /** Legacy alias for forceRefresh */
   bypassCache?: boolean
   now?: Date
   buildId?: string
@@ -89,6 +96,55 @@ function isValidDailyPicksResponse(payload: unknown): payload is DailyPicksRespo
     Array.isArray(candidate.enPapers) &&
     Array.isArray(candidate.thPapers)
   )
+}
+
+function buildStaticDailyPicksUrl(buildId: string, todayBangkokISO: string): string {
+  return `${DAILY_PICKS_STATIC_ENDPOINT}?v=${encodeURIComponent(buildId)}&d=${todayBangkokISO}`
+}
+
+async function tryFetchStaticDailyPicks(
+  staticUrl: string,
+  signal?: AbortSignal,
+): Promise<DailyPicksResponse | null> {
+  let response: Response
+  try {
+    response = await fetch(staticUrl, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      cache: 'no-cache',
+      signal,
+    })
+  } catch (err) {
+    if (isAbortError(err)) {
+      throw err
+    }
+    return null
+  }
+
+  if (!response.ok) {
+    return null
+  }
+
+  const contentType = response.headers?.get?.('content-type')?.toLowerCase() ?? ''
+  if (contentType.includes('text/html')) {
+    return null
+  }
+
+  try {
+    const payload = (await response.json()) as unknown
+    if (!isValidDailyPicksResponse(payload)) {
+      return null
+    }
+    if (payload.enPapers.length === 0 || payload.thPapers.length === 0) {
+      return null
+    }
+    return {
+      ...payload,
+      source: payload.source ?? 'static',
+    }
+  } catch {
+    return null
+  }
 }
 
 function buildDirectOpenAlexUrl(params: URLSearchParams): string {
@@ -248,22 +304,11 @@ async function fetchDailyPicksLocalhostFallback(
   }
 }
 
-export async function fetchDailyPicks(
+async function fetchDailyPicksFromApiOrLocalhost(
+  dateISO: string,
   options: FetchDailyPicksOptions,
-): Promise<FetchDailyPicksResult> {
-  const now = options.now ?? new Date()
-  const buildId = options.buildId ?? APP_BUILD_ID
-  const dateISO = getBangkokDateISO(now)
-  const cacheKey = `daily-picks:${dateISO}`
-  const allowLocalFallback = isLocalhostHostname(options.hostname)
-
-  if (!options.bypassCache) {
-    const cached = getCachedValue<DailyPicksResponse>(cacheKey, now.getTime(), buildId)
-    if (cached && isValidDailyPicksResponse(cached)) {
-      return { data: cached, fromCache: true }
-    }
-  }
-
+  allowLocalFallback: boolean,
+): Promise<DailyPicksResponse> {
   let apiResponse: Response | null = null
   try {
     apiResponse = await fetch(DAILY_PICKS_ENDPOINT, {
@@ -315,13 +360,7 @@ export async function fetchDailyPicks(
       )
     }
 
-    const ttlMs =
-      payload.source === 'fallback'
-        ? DAILY_PICKS_FALLBACK_CACHE_TTL_MS
-        : DAILY_PICKS_CLIENT_CACHE_TTL_MS
-
-    setCachedValue(cacheKey, payload, ttlMs, now.getTime(), buildId)
-    return { data: payload, fromCache: false }
+    return payload
   }
 
   // Strictly block silent unauthenticated browser fallback to api.openalex.org on non-localhost hostnames
@@ -334,12 +373,78 @@ export async function fetchDailyPicks(
   }
 
   // Localhost-only fallback (`vite preview` / local dev without Wrangler)
-  const fallbackData = await fetchDailyPicksLocalhostFallback(dateISO, options)
-  const ttlMs =
-    fallbackData.source === 'fallback'
-      ? DAILY_PICKS_FALLBACK_CACHE_TTL_MS
-      : DAILY_PICKS_CLIENT_CACHE_TTL_MS
-
-  setCachedValue(cacheKey, fallbackData, ttlMs, now.getTime(), buildId)
-  return { data: fallbackData, fromCache: false }
+  return fetchDailyPicksLocalhostFallback(dateISO, options)
 }
+
+export async function fetchDailyPicks(
+  options: FetchDailyPicksOptions,
+): Promise<FetchDailyPicksResult> {
+  const now = options.now ?? new Date()
+  const buildId = options.buildId ?? APP_BUILD_ID
+  const dateISO = getBangkokDateISO(now)
+  const cacheKey = `daily-picks:${dateISO}`
+  const allowLocalFallback = isLocalhostHostname(options.hostname)
+  const forceRefresh = Boolean(options.forceRefresh || options.bypassCache)
+
+  // 1. Fast path: build-and-date-scoped sessionStorage cache
+  if (!forceRefresh) {
+    const cached = getCachedValue<DailyPicksResponse>(cacheKey, now.getTime(), buildId)
+    if (cached && isValidDailyPicksResponse(cached)) {
+      return { data: cached, fromCache: true }
+    }
+  }
+
+  // 2. Fast path: instant CDN static snapshot (/data/daily_picks.json)
+  let staticSnapshot: DailyPicksResponse | null = null
+  if (!forceRefresh) {
+    const staticUrl = buildStaticDailyPicksUrl(buildId, dateISO)
+    staticSnapshot = await tryFetchStaticDailyPicks(staticUrl, options.signal)
+    if (
+      staticSnapshot &&
+      staticSnapshot.dateISO === dateISO &&
+      staticSnapshot.source !== 'fallback'
+    ) {
+      setCachedValue(
+        cacheKey,
+        staticSnapshot,
+        DAILY_PICKS_CLIENT_CACHE_TTL_MS,
+        now.getTime(),
+        buildId,
+      )
+      return { data: staticSnapshot, fromCache: false }
+    }
+  }
+
+  // 3. Automatic live fallback via /api/daily-picks (or explicit forceRefresh)
+  try {
+    const livePayload = await fetchDailyPicksFromApiOrLocalhost(
+      dateISO,
+      options,
+      allowLocalFallback,
+    )
+    const ttlMs =
+      livePayload.source === 'fallback'
+        ? DAILY_PICKS_FALLBACK_CACHE_TTL_MS
+        : DAILY_PICKS_CLIENT_CACHE_TTL_MS
+
+    setCachedValue(cacheKey, livePayload, ttlMs, now.getTime(), buildId)
+    return { data: livePayload, fromCache: false }
+  } catch (err) {
+    if (isAbortError(err)) {
+      throw err
+    }
+    // Graceful degradation: if a valid stale/fallback static snapshot was loaded, return it
+    if (staticSnapshot) {
+      setCachedValue(
+        cacheKey,
+        staticSnapshot,
+        DAILY_PICKS_FALLBACK_CACHE_TTL_MS,
+        now.getTime(),
+        buildId,
+      )
+      return { data: staticSnapshot, fromCache: false }
+    }
+    throw err
+  }
+}
+

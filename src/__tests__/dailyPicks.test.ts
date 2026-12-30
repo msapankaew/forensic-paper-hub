@@ -1154,8 +1154,36 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
   })
 })
 
-describe('Frontend dailyPicks service caching, localhost-only fallback & non-localhost guard', () => {
+describe('Frontend dailyPicks service static-first CDN fast path, caching, fallback & non-localhost guard', () => {
   const noopSleep = async () => undefined
+
+  function buildStaticSnapshot(overrides: Partial<DailyPicksResponse> = {}): DailyPicksResponse {
+    const enPapers = selectDailyCuratedPicks(DAILY_PICKS_FALLBACK_EN_WORKS, {
+      dateISO: overrides.dateISO ?? '2026-12-30',
+      pool: 'en',
+      count: 5,
+      scimagoIndex: MOCK_SCIMAGO_INDEX,
+      tciIndex: MOCK_TCI_INDEX,
+    })
+    const thPapers = selectThaiDailyPicks({
+      dateISO: overrides.dateISO ?? '2026-12-30',
+      scimagoIndex: MOCK_SCIMAGO_INDEX,
+      tciIndex: MOCK_TCI_INDEX,
+      thaijoLiveWorks: [],
+      thaijoCuratedPool: THAIJO_DAILY_POOL,
+      otherThaiLiveWorks: [],
+      otherThaiFallbackPool: DAILY_PICKS_FALLBACK_TH_OTHER_WORKS,
+    })
+    return {
+      dateISO: '2026-12-30',
+      dateTH: '30 ธ.ค. 2569',
+      generatedAt: '2026-12-29T17:01:00.000Z',
+      source: 'static',
+      enPapers,
+      thPapers,
+      ...overrides,
+    }
+  }
 
   beforeEach(() => {
     clearSessionCache()
@@ -1166,7 +1194,240 @@ describe('Frontend dailyPicks service caching, localhost-only fallback & non-loc
     vi.restoreAllMocks()
   })
 
-  it('caches /api/daily-picks by APP_BUILD_ID + Bangkok date and falls back to direct OpenAlex ONLY on localhost', async () => {
+  it('static-first fast path: returns immediately from /data/daily_picks.json when dateISO matches today Bangkok date with source="static" and makes 0 calls to /api/daily-picks', async () => {
+    const snapshot = buildStaticSnapshot({
+      dateISO: '2026-12-30',
+      dateTH: '30 ธ.ค. 2569',
+      source: 'static',
+    })
+    const requestedUrls: string[] = []
+    const fetchMock = vi.fn().mockImplementation((inputUrl: RequestInfo | URL, init?: RequestInit) => {
+      const urlStr = String(inputUrl)
+      requestedUrls.push(urlStr)
+      if (urlStr.startsWith('/data/daily_picks.json')) {
+        expect(init?.cache).toBe('no-cache')
+        return Promise.resolve(
+          new Response(JSON.stringify(snapshot), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      throw new Error(`Unexpected fallback fetch to ${urlStr}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const fixedNow = new Date('2026-12-30T08:00:00Z')
+    const first = await fetchDailyPicks({
+      scimagoDataset: null,
+      scimagoIndex: MOCK_SCIMAGO_INDEX,
+      tciIndex: MOCK_TCI_INDEX,
+      now: fixedNow,
+      buildId: 'build-static-1',
+      hostname: 'forensic-paper-hub.pages.dev',
+      sleepImpl: noopSleep,
+    })
+
+    expect(first.fromCache).toBe(false)
+    expect(first.data.source).toBe('static')
+    expect(first.data.dateISO).toBe('2026-12-30')
+    expect(first.data.enPapers).toHaveLength(5)
+    expect(first.data.thPapers).toHaveLength(5)
+    expect(requestedUrls).toEqual(['/data/daily_picks.json?v=build-static-1&d=2026-12-30'])
+    expect(requestedUrls.some((u) => u.includes('/api/daily-picks'))).toBe(false)
+
+    // Second load on same day + build serves from sessionStorage cache with 0 network calls
+    const second = await fetchDailyPicks({
+      scimagoDataset: null,
+      scimagoIndex: MOCK_SCIMAGO_INDEX,
+      tciIndex: MOCK_TCI_INDEX,
+      now: fixedNow,
+      buildId: 'build-static-1',
+      hostname: 'forensic-paper-hub.pages.dev',
+      sleepImpl: noopSleep,
+    })
+    expect(second.fromCache).toBe(true)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('stale-date fallback: transparently falls back to /api/daily-picks when /data/daily_picks.json has yesterday dateISO', async () => {
+    const staleSnapshot = buildStaticSnapshot({
+      dateISO: '2026-12-29',
+      dateTH: '29 ธ.ค. 2569',
+      source: 'static',
+    })
+    const livePayload = buildStaticSnapshot({
+      dateISO: '2026-12-30',
+      dateTH: '30 ธ.ค. 2569',
+      source: 'live',
+    })
+
+    const requestedUrls: string[] = []
+    const fetchMock = vi.fn().mockImplementation((inputUrl: RequestInfo | URL) => {
+      const urlStr = String(inputUrl)
+      requestedUrls.push(urlStr)
+      if (urlStr.startsWith('/data/daily_picks.json')) {
+        return Promise.resolve(
+          new Response(JSON.stringify(staleSnapshot), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      if (urlStr === '/api/daily-picks') {
+        return Promise.resolve(
+          new Response(JSON.stringify(livePayload), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      throw new Error(`Unexpected fetch to ${urlStr}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await fetchDailyPicks({
+      scimagoDataset: null,
+      scimagoIndex: MOCK_SCIMAGO_INDEX,
+      tciIndex: MOCK_TCI_INDEX,
+      now: new Date('2026-12-30T08:00:00Z'),
+      buildId: 'build-stale-1',
+      hostname: 'forensic-paper-hub.pages.dev',
+      sleepImpl: noopSleep,
+    })
+
+    expect(result.fromCache).toBe(false)
+    expect(result.data.source).toBe('live')
+    expect(result.data.dateISO).toBe('2026-12-30')
+    expect(requestedUrls).toEqual([
+      '/data/daily_picks.json?v=build-stale-1&d=2026-12-30',
+      '/api/daily-picks',
+    ])
+  })
+
+  it('error resilience: gracefully returns valid stale or fallback daily_picks.json instead of throwing when /api/daily-picks fails', async () => {
+    const staleSnapshot = buildStaticSnapshot({
+      dateISO: '2026-12-29',
+      dateTH: '29 ธ.ค. 2569',
+      source: 'static',
+    })
+    const requestedUrls: string[] = []
+    const fetchMock = vi.fn().mockImplementation((inputUrl: RequestInfo | URL) => {
+      const urlStr = String(inputUrl)
+      requestedUrls.push(urlStr)
+      if (urlStr.startsWith('/data/daily_picks.json')) {
+        return Promise.resolve(
+          new Response(JSON.stringify(staleSnapshot), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      if (urlStr === '/api/daily-picks') {
+        return Promise.resolve(
+          new Response(JSON.stringify({ error: 'Service Unavailable' }), {
+            status: 503,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      throw new Error(`Unexpected fetch to ${urlStr}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const resilient = await fetchDailyPicks({
+      scimagoDataset: null,
+      scimagoIndex: MOCK_SCIMAGO_INDEX,
+      tciIndex: MOCK_TCI_INDEX,
+      now: new Date('2026-12-30T08:00:00Z'),
+      buildId: 'build-resilient-1',
+      hostname: 'forensic-paper-hub.pages.dev',
+      sleepImpl: noopSleep,
+    })
+
+    expect(resilient.fromCache).toBe(false)
+    expect(resilient.data.dateISO).toBe('2026-12-29')
+    expect(resilient.data.enPapers).toHaveLength(5)
+    expect(resilient.data.thPapers).toHaveLength(5)
+    expect(requestedUrls).toEqual([
+      '/data/daily_picks.json?v=build-resilient-1&d=2026-12-30',
+      '/api/daily-picks',
+    ])
+
+    // Also resilient when static snapshot is marked source="fallback" and /api/daily-picks fails
+    clearSessionCache()
+    const fallbackSnapshot = buildStaticSnapshot({
+      dateISO: '2026-12-30',
+      dateTH: '30 ธ.ค. 2569',
+      source: 'fallback',
+    })
+    const fetchMock2 = vi.fn().mockImplementation((inputUrl: RequestInfo | URL) => {
+      const urlStr = String(inputUrl)
+      if (urlStr.startsWith('/data/daily_picks.json')) {
+        return Promise.resolve(
+          new Response(JSON.stringify(fallbackSnapshot), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      return Promise.reject(new Error('Network down'))
+    })
+    vi.stubGlobal('fetch', fetchMock2)
+
+    const resilientFallback = await fetchDailyPicks({
+      scimagoDataset: null,
+      scimagoIndex: MOCK_SCIMAGO_INDEX,
+      tciIndex: MOCK_TCI_INDEX,
+      now: new Date('2026-12-30T08:00:00Z'),
+      buildId: 'build-resilient-2',
+      hostname: 'forensic-paper-hub.pages.dev',
+      sleepImpl: noopSleep,
+    })
+    expect(resilientFallback.data.source).toBe('fallback')
+    expect(resilientFallback.data.enPapers).toHaveLength(5)
+    expect(resilientFallback.data.thPapers).toHaveLength(5)
+  })
+
+  it('forceRefresh skips sessionStorage & static CDN and calls /api/daily-picks directly', async () => {
+    const livePayload = buildStaticSnapshot({
+      dateISO: '2026-12-30',
+      dateTH: '30 ธ.ค. 2569',
+      source: 'live',
+    })
+    const requestedUrls: string[] = []
+    const fetchMock = vi.fn().mockImplementation((inputUrl: RequestInfo | URL) => {
+      const urlStr = String(inputUrl)
+      requestedUrls.push(urlStr)
+      if (urlStr === '/api/daily-picks') {
+        return Promise.resolve(
+          new Response(JSON.stringify(livePayload), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      throw new Error(`Unexpected fetch to ${urlStr}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const refreshed = await fetchDailyPicks({
+      scimagoDataset: null,
+      scimagoIndex: MOCK_SCIMAGO_INDEX,
+      tciIndex: MOCK_TCI_INDEX,
+      now: new Date('2026-12-30T08:00:00Z'),
+      buildId: 'build-refresh-1',
+      hostname: 'forensic-paper-hub.pages.dev',
+      forceRefresh: true,
+      sleepImpl: noopSleep,
+    })
+
+    expect(refreshed.fromCache).toBe(false)
+    expect(refreshed.data.source).toBe('live')
+    expect(requestedUrls).toEqual(['/api/daily-picks'])
+  })
+
+  it('caches /api/daily-picks by APP_BUILD_ID + Bangkok date and falls back to direct OpenAlex ONLY on localhost when static snapshot is missing', async () => {
     const mockPayload: DailyPicksResponse = {
       dateISO: '2026-12-30',
       dateTH: '30 ธ.ค. 2569',
@@ -1174,14 +1435,18 @@ describe('Frontend dailyPicks service caching, localhost-only fallback & non-loc
       thPapers: [],
       source: 'live',
     }
-    const fetchMock = vi.fn().mockImplementation(() =>
-      Promise.resolve(
+    const fetchMock = vi.fn().mockImplementation((url: RequestInfo | URL) => {
+      const s = String(url)
+      if (s.startsWith('/data/daily_picks.json')) {
+        return Promise.resolve(new Response('Not Found', { status: 404 }))
+      }
+      return Promise.resolve(
         new Response(JSON.stringify(mockPayload), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
         }),
-      ),
-    )
+      )
+    })
     vi.stubGlobal('fetch', fetchMock)
 
     const fixedNow = new Date('2026-12-30T08:00:00Z')
@@ -1195,7 +1460,7 @@ describe('Frontend dailyPicks service caching, localhost-only fallback & non-loc
       sleepImpl: noopSleep,
     })
     expect(first.fromCache).toBe(false)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
 
     const second = await fetchDailyPicks({
       scimagoDataset: null,
@@ -1207,7 +1472,7 @@ describe('Frontend dailyPicks service caching, localhost-only fallback & non-loc
       sleepImpl: noopSleep,
     })
     expect(second.fromCache).toBe(true)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
 
     // Next Bangkok day invalidates cache cleanly
     const nextDay = await fetchDailyPicks({
@@ -1220,12 +1485,15 @@ describe('Frontend dailyPicks service caching, localhost-only fallback & non-loc
       sleepImpl: noopSleep,
     })
     expect(nextDay.fromCache).toBe(false)
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenCalledTimes(4)
 
-    // Localhost fallback when /api/daily-picks returns HTML (vite preview on localhost)
+    // Localhost fallback when static snapshot is missing and /api/daily-picks returns HTML (vite preview on localhost)
     clearSessionCache()
     const previewFetch = vi.fn().mockImplementation((url: RequestInfo | URL) => {
       const s = String(url)
+      if (s.startsWith('/data/daily_picks.json')) {
+        return Promise.resolve(new Response('Not Found', { status: 404 }))
+      }
       if (s === '/api/daily-picks') {
         return Promise.resolve(
           new Response('<!doctype html><html></html>', {
@@ -1284,8 +1552,11 @@ describe('Frontend dailyPicks service caching, localhost-only fallback & non-loc
       }),
     ).rejects.toThrow()
 
-    expect(prodFetch).toHaveBeenCalledTimes(1)
-    expect(String(prodFetch.mock.calls[0][0])).toBe('/api/daily-picks')
+    expect(prodFetch).toHaveBeenCalledTimes(2)
+    expect(String(prodFetch.mock.calls[0][0])).toBe(
+      '/data/daily_picks.json?v=build-prod-1&d=2026-12-30',
+    )
+    expect(String(prodFetch.mock.calls[1][0])).toBe('/api/daily-picks')
 
     // Same strict block if /api/daily-picks unexpectedly returns text/html on *.pages.dev
     clearSessionCache()
@@ -1309,7 +1580,10 @@ describe('Frontend dailyPicks service caching, localhost-only fallback & non-loc
       }),
     ).rejects.toThrow()
 
-    expect(htmlFetch).toHaveBeenCalledTimes(1)
-    expect(String(htmlFetch.mock.calls[0][0])).toBe('/api/daily-picks')
+    expect(htmlFetch).toHaveBeenCalledTimes(2)
+    expect(String(htmlFetch.mock.calls[0][0])).toBe(
+      '/data/daily_picks.json?v=build-prod-2&d=2026-12-30',
+    )
+    expect(String(htmlFetch.mock.calls[1][0])).toBe('/api/daily-picks')
   })
 })

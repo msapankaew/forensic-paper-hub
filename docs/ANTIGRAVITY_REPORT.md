@@ -1,55 +1,55 @@
 # Antigravity Verification & Release Report — Forensic Paper Hub (Forensic Lab, SUT)
 
-- **Timestamp (Asia/Bangkok)**: `2026-12-30 17:30:37 +0700`
+- **Timestamp (Asia/Bangkok)**: `2026-12-30 21:08:11 +0700`
 - **Branch**: `main`
-- **Base Commit**: `cd4fbc4`
-- **Production Build ID**: `20261230102646-cd4fbc4`
-- **Workflow Preservation**: `.github/workflows/sync-drive-report.yml` preserved untouched; `public/_headers`, `dist/version.json`, and `useVersionCheck` preserved; no mutable `public/version.json` tracked in git.
+- **Base Commit**: `e7256a5`
+- **Production Build ID**: `20261230140633-e7256a5`
+- **Workflow Preservation**: `.github/workflows/sync-drive-report.yml` preserved **untouched**; verified it already scopes `on.push` with `paths: ['docs/ANTIGRAVITY_REPORT.md']`, so nightly commits touching only `public/data/daily_picks.json` will **not** trigger Google Drive report syncs.
+- **Design & Cache Integrity**: Forensic Yellow & Black theme, minimal Fingerprint header (0 `ศูนย์ช่วย...`, 0 `<footer>`), `>= 16px` body / `>= 18px` card titles, native mobile scroll-capture compatibility, Google-style free-text search (0 auto-fetch), `public/_headers`, `dist/version.json`, and `useVersionCheck` all preserved.
 
 ---
 
-## 1. Root Cause Confirmed & Permanent Fix (Thai Daily Picks Off-Topic Noise & 3+2 Composition)
+## 1. Automated Nightly Pre-Generation & Instant Static-First Architecture
 
-### Confirmed Production Root Cause (`Commit cd4fbc4`)
-Live verification of `https://forensic-paper-hub.pages.dev` confirmed HTTP 429 was resolved, but exposed a critical relevance defect in **เปเปอร์ไทยแนะนำ (5)**:
-- All 5 Thai daily picks were off-topic English biology/engineering papers (**4 fungal taxonomy papers from `Mycosphere`** and **1 `Lignocellulosic Biomass` paper from `Applied Science and Engineering Progress`**), all mislabeled with the fallback `นิติวิทยาศาสตร์` track.
-- The prior TH query `search=forensic OR DNA OR toxicology` matched fungal DNA phylogeny in high-citation Thailand-registered mycology journals (`Mycosphere`), and `src/utils/dailyRanking.ts` had neither a strict forensic-relevance gate nor a Thai-language ThaiJO quota.
+1. **Shared Nightly Generator (`scripts/generate-daily-picks.ts` & `npm run generate:daily-picks`)**:
+   - Directly imports single-source-of-truth modules (`src/utils/dailyRanking.ts`, `src/data/thaijoDailyPool.ts`, `src/data/dailyPicksFallback.ts`, `public/data/scimago_forensic.json`, `public/data/tci_journals.json`) via `tsx` with zero duplicated scoring logic.
+   - Computes `Asia/Bangkok` date (`YYYY-MM-DD` and Thai Buddhist Era `dateTH`).
+   - Enforces the exact 3 zero-boolean-operator OpenAlex queries (`0` `OR`/`AND`/`NOT` terms), strictly sequential fetching (`250ms` polite gap, 1 retry with `1000ms` backoff on HTTP 429/503), and `User-Agent: ForensicPaperHub/1.0 (SUT Forensic Lab)`.
+   - Reads `OPENALEX_API_KEY` and optional `OPENALEX_MAILTO` from environment variables only, scrubs secrets from error output, and blocks writing if any key pattern appears in serialized JSON.
+   - Produces deterministic formatted JSON at `public/data/daily_picks.json` (`{ dateISO, dateTH, generatedAt, source, enPapers, thPapers }`) with **5 curated EN forensic papers + 5 curated TH forensic papers (3 Thai-script ThaiJO + 2 other Thai forensic)** gated by `isForensicRelevant()`. Tags `source: 'static'` when live OpenAlex succeeds, or `source: 'fallback'` when fallback pools are used (such as unauthenticated local runs).
+   - Initial `public/data/daily_picks.json` generated for `2026-12-30` (`30 ธ.ค. 2569`, `5` EN + `5` TH: `3` Thai-script ThaiJO + `2` other Thai forensic; local unauthenticated environment returned HTTP 429 so initial snapshot is tagged `source: 'fallback'` until the first GitHub Actions run with `secrets.OPENALEX_API_KEY`).
 
-### Permanent Fixes Implemented
+2. **GitHub Actions Nightly Workflow (`.github/workflows/update-daily-picks.yml`)**:
+   - **Triggers**: `schedule` (`cron: '1 17 * * *'` = **00:01 Asia/Bangkok** daily) and `workflow_dispatch`.
+   - **Permissions & Concurrency**: `contents: write`, `group: update-daily-picks`, `cancel-in-progress: false`.
+   - **Pipeline**: `actions/checkout@v4` (`fetch-depth: 1`) → `actions/setup-node@v4` (Node 20 + npm cache) → `npm ci` → `npm run generate:daily-picks` (with `OPENALEX_API_KEY` & `OPENALEX_MAILTO` secrets) → strict JSON/3+2/anti-noise/secret-leak validation → conditional commit & push of **ONLY** `public/data/daily_picks.json` using `git pull --rebase origin main` and message `chore(daily-picks): update daily curated picks for <dateISO>`.
+   - **`sync-drive-report.yml` `paths` Filter Audit**: Confirmed `.github/workflows/sync-drive-report.yml` has `paths: ['docs/ANTIGRAVITY_REPORT.md']` under `on.push.branches: [main]`, preventing nightly `daily_picks.json` commits from spamming Google Drive.
 
-1. **Strict Forensic Relevance Gate & Anti-Noise Filter (`src/utils/dailyRanking.ts`)**:
-   - Added pure `isForensicRelevant(work, scimagoIndex?)` and `hasThaiScript(text)` (`/[ก-๙]/`), applied inside `rankDailyCandidates()` **before** scoring or track assignment so irrelevant papers are rejected outright and never receive a misleading fallback track label.
-   - **Hard Noise Exclusions** (unless title explicitly contains `forensic`, `นิติวิทยา`, `นิติเวช`, or `อาชญาวิทยา`): rejects `Mycosphere`, `fungal`, `fungi`, `mycology`, `phylogenomics`, `Sordariomycetes`, `novel species`, `lignocellulosic`, `biomass`, `bioproducts`, `botany`, `agronomy`, `crop`, `aquaculture`, and `fishery`.
-   - **Required Forensic Signal**: passes only papers in core forensic/criminology/toxicology journals (`2408-2430`, `0857-264X`, `2985-2595`, or SCImago `isCoreForensic: true`) OR whose title, abstract, or topics contain explicit forensic, legal-medicine, toxicology, or crime-evidence terms in English or Thai.
-
-2. **Exact "3 Thai-Language (ThaiJO/TCI) + 2 Other Interesting Thai Forensic" Composition (`src/utils/dailyRanking.ts`, `src/data/thaijoDailyPool.ts`, `src/data/dailyPicksFallback.ts`, `functions/api/daily-picks.ts`, `src/services/dailyPicks.ts`, `src/components/DailyPicksTab.tsx`)**:
-   - Added `selectThaiDailyPicks()` guaranteeing **5 forensic-relevant Thai picks** structured deterministically by `Asia/Bangkok` date (zero `Math.random()`):
-     - **Slots 1–3 (`langBucket: 'th-thaijo'`)**: Thai-language (`hasThaiScript(title)`) forensic articles from ThaiJO/TCI, merging live OpenAlex ThaiJO ISSN hits with the live-verified **23-article Thai-language ThaiJO database** (`src/data/thaijoDailyPool.ts`), deduplicated strictly by ID, DOI, URL, and title, tagged `ภาษาไทย · ThaiJO · TCI กลุ่ม 1/2`, with direct `เปิดบทความ ThaiJO` links.
-     - **Slots 4–5 (`langBucket: 'th-other'`)**: 2 other interesting forensic-relevant Thai papers from live OpenAlex (`search=forensic` + `authorships.institutions.country_code:TH`), excluding slots 1–3, falling back to **8 live-verified Thai-authored Q1–Q2 forensic papers** (`DAILY_PICKS_FALLBACK_TH_OTHER_WORKS`) only if live OpenAlex fails or returns `< 2`, tagged `งานวิจัยไทย · Q1/Q2` or `วารสารไทย · TCI กลุ่ม 1/2`.
-   - Added subtle mix subtitle under `เปเปอร์ไทยแนะนำ (5)` in `DailyPicksTab.tsx`: `ภาษาไทยจาก ThaiJO 3 เรื่อง · งานวิจัยไทยน่าสนใจ 2 เรื่อง`.
-
-3. **Zero Boolean Operators on Every Upstream OpenAlex Call + `dp-v3` Edge Cache (`functions/api/daily-picks.ts`, `src/utils/dailyRanking.ts`)**:
-   - Bumped `CACHE_VERSION` from `'dp-v2'` to **`'dp-v3'`** so Cloudflare Edge immediately invalidates cached off-topic fungal picks and serves the new 3+2 forensic picks.
-   - Retained sequential fetching (`250ms` gap, `maxInFlight = 1`, 1 retry with `1000ms` backoff on HTTP 429/503) and upgraded all 3 upstream queries to **0 boolean operators**:
-
-   | Pool | `search=` Parameter | Boolean Ops (`OR`/`AND`/`NOT`) | `filter=` Scope | Sort |
-   | :--- | :--- | :---: | :--- | :--- |
-   | **EN Core-ISSN Pool** | *(omitted — filter-only)* | **0** | `primary_location.source.issn:<32 core issn_l>,type:article|review,is_retracted:false,from_publication_date:2021-01-01` | `cited_by_count:desc` |
-   | **TH ThaiJO ISSN Pool** | *(omitted — filter-only)* | **0** | `primary_location.source.issn:2408-2430|3057-1286|0857-264X|2985-2595|0125-152X|2730-2008,type:article|review,is_retracted:false,from_publication_date:2018-01-01` | `publication_date:desc` |
-   | **TH Other Forensic Pool** | `forensic` | **0** | `authorships.institutions.country_code:TH,type:article|review,is_retracted:false,from_publication_date:2020-01-01` | `cited_by_count:desc` |
+3. **Instant Static-First Frontend Loading (`src/types/paper.ts`, `src/services/dailyPicks.ts`, `src/components/DailyPicksTab.tsx`)**:
+   - Extended `DailyPicksSource` to `'static' | 'live' | 'fallback'` and added optional `generatedAt` to `DailyPicksResponse`.
+   - **Fast Path (Default Load)**:
+     1. Checks build-and-date-scoped `sessionStorage` cache.
+     2. Fetches `/data/daily_picks.json?v=${encodeURIComponent(APP_BUILD_ID)}&d=${todayBangkokISO}` with `{ cache: 'no-cache' }`.
+     3. When valid (`enPapers.length > 0 && thPapers.length > 0`), `dateISO === todayBangkokISO`, and `source !== 'fallback'`, returns immediately with **0 calls to `/api/daily-picks`** (`< 0.1s` Cloudflare CDN load).
+   - **Automatic Fallback & Resilience**:
+     - If `daily_picks.json` is missing, stale (`dateISO !== todayBangkokISO`), or `source === 'fallback'`, OR when the user triggers Refresh (`forceRefresh: true`), automatically calls `/api/daily-picks` (preserving the localhost-only direct OpenAlex guard).
+     - If `/api/daily-picks` fails while a valid stale/fallback `daily_picks.json` was loaded, gracefully returns that snapshot instead of showing a red error state.
+   - `DailyPicksTab.tsx` treats both `source === 'static'` and `source === 'live'` as healthy (no banner) and displays the calm amber notice only when `source === 'fallback'`.
 
 ---
 
 ## 2. Modified & Added Files
 
+- `scripts/generate-daily-picks.ts` *(new — shared nightly generator)*
+- `public/data/daily_picks.json` *(new — initial generated static snapshot)*
+- `.github/workflows/update-daily-picks.yml` *(new — 00:01 Asia/Bangkok scheduled workflow)*
+- `package.json` & `package-lock.json` *(added `generate:daily-picks` script & `tsx` devDependency)*
 - `src/types/paper.ts`
-- `src/utils/dailyRanking.ts`
-- `src/data/thaijoDailyPool.ts` *(new — 23 live-verified Thai-language ThaiJO forensic articles)*
-- `src/data/dailyPicksFallback.ts`
-- `functions/api/daily-picks.ts`
 - `src/services/dailyPicks.ts`
 - `src/components/DailyPicksTab.tsx`
+- `scripts/qa_audit.py`
 - `src/__tests__/dailyPicks.test.ts`
+- `src/__tests__/uiDeclutter.test.tsx`
 - `docs/ANTIGRAVITY_REPORT.md`
 
 ---
@@ -58,53 +58,26 @@ Live verification of `https://forensic-paper-hub.pages.dev` confirmed HTTP 429 w
 
 | Gate | Command / Scope | Status | Details |
 | :--- | :--- | :---: | :--- |
-| **Lint** | `npm run lint` (`oxlint`) | **PASS** | `0 warnings, 0 errors` across 44 files (116 rules) |
+| **Lint** | `npm run lint` (`oxlint`) | **PASS** | `0 warnings, 0 errors` across 45 files (116 rules) |
 | **TypeScript (Root)** | `npx tsc --noEmit` | **PASS** | `0 errors` |
 | **TypeScript (App + Functions)** | `npx tsc -p tsconfig.app.json --noEmit` | **PASS** | `0 errors` (covers `src/` + `functions/`) |
-| **Production Build** | `npm run build` | **PASS** | Built in `840ms`; emitted `dist/_headers`, `dist/version.json` (`20261230102646-cd4fbc4`), JS bundle `117.80 kB` gzip |
-| **Cloudflare Functions Bundle** | Vite SSR/ESM bundle check on `functions/api/daily-picks.ts` & `functions/api/openalex.ts` | **PASS** | Both Pages Functions bundle cleanly with `0` errors |
-| **Unit Tests** | `npm run test` (Vitest) | **PASS** | **76 / 76 passed** across 7 test files (`dailyPicks`: 19, `core`: 18, `searchEngine`: 13, `uiDeclutter`: 8, `openalex`: 8, `proxy`: 5, `cacheVersion`: 5) — explicitly verifies rejection of `Mycosphere` & `Lignocellulosic Biomass`, exact 3 Thai-script ThaiJO + 2 other Thai forensic picks from `selectThaiDailyPicks()`, deterministic daily rotation with zero `Math.random()`, `0` boolean operators on all 3 upstream URLs, and `dp-v3` cache key |
-| **Live ThaiJO Article Audit** | Python live verifier on `src/data/thaijoDailyPool.ts` | **PASS** | **23 / 23 articles verified live** (`HTTP 200` on official `tci-thaijo.org` portals + live HTML `<title>` & OJS Thai title metadata match; full table below) |
-| **Live Fallback DOI Audit** | Python live verifier on `src/data/dailyPicksFallback.ts` | **PASS** | **20 / 20 DOIs verified live** via `doi.org/api/handles` (`responseCode=1`; 12 EN Q1–Q2 + 8 Thai-authored Q1–Q2 forensic papers) |
-| **Data, Security & Build Audit** | `python3 scripts/qa_audit.py` | **PASS** | **5 / 5 suites passed** (`0` issues; zero secrets or `VITE_OPENALEX_API_KEY`) |
+| **Production Build** | `npm run build` | **PASS** | Built in `521ms`; emitted `dist/_headers`, `dist/version.json` (`20261230140633-e7256a5`), `dist/data/daily_picks.json`, JS bundle `117.98 kB` gzip |
+| **Cloudflare Functions Bundle** | `npx rolldown functions/api/daily-picks.ts functions/api/openalex.ts --format esm` | **PASS** | Bundled cleanly in `139ms` (`daily-picks.js` `159.06 kB`, `openalex.js` `6.69 kB`, `0` errors) |
+| **Nightly Generator Run** | `npm run generate:daily-picks` + live-mock `source='static'` smoke test | **PASS** | Generated valid `public/data/daily_picks.json` (`5` EN + `5` TH: `3` Thai-script ThaiJO + `2` other Thai forensic); live-mock smoke confirmed `source='static'`, Bangkok rollover (`2026-12-31`), 3 sequential calls, `0` leaked secrets |
+| **Unit Tests** | `npm run test` (Vitest) | **PASS** | **81 / 81 passed** across 7 test files (`dailyPicks`: 23, `core`: 18, `searchEngine`: 13, `uiDeclutter`: 9, `openalex`: 8, `cacheVersion`: 5, `proxy`: 5) — verifies static-first fast path (`0` `/api/daily-picks` calls), stale-date fallback, API-failure snapshot resilience, `forceRefresh`, and healthy `source='static'` UI rendering |
+| **Data, Snapshot & Security Audit** | `python3 scripts/qa_audit.py` | **PASS** | **6 / 6 suites passed** (including new `Daily Curated Picks Static Snapshot` & `dist/data/daily_picks.json` artifact checks; `0` noise, `0` leaked secrets) |
 | **Live OpenAlex ISSN Audit** | `python3 scripts/verify_issns.py --strict` | **PASS** | **61 / 61 journals verified live** (`SCImago 32/32`, `TCI 29/29`, `diffs=0`, `unmatched=0`) |
-| **Playwright E2E (`1440x900`)** | `vite preview` + real `handleDailyPicks()` output with injected `Mycosphere` noise | **PASS** | 5 EN + 5 TH rendered (`3` Thai-script titles with `เปิดบทความ ThaiJO` + `2` Q1 Thai forensic papers; `0` Mycosphere/biomass noise; subtitle verified); `footer=0`, `body=16px`, `title=19px`, `overflow=0px`, `0` console/page errors |
-| **Playwright E2E (`390x844` touch)** | `vite preview` + touch `.tap()` + real `handleDailyPicks()` output | **PASS** | All 3+2 Thai forensic & filter checks passed; `footer=0`, `body=16px`, `title=18px`, `overflow=0px`, `0` console/page errors |
-| **Playwright E2E (`360x800` touch)** | `vite preview` + touch `.tap()` + real `handleDailyPicks()` output | **PASS** | All 3+2 Thai forensic & filter checks passed; `footer=0`, `body=16px`, `title=18px`, `overflow=0px`, `0` console/page errors |
+| **Playwright E2E (`1440x900`)** | `vite preview` + static `daily_picks.json` matching today's Bangkok date | **PASS** | `5` EN + `5` TH (`3` Thai-script ThaiJO), `staticCalls=1`, **`apiDailyCalls=0`**, **`apiOpenAlexCalls=0`**, `footer=0`, Fingerprint header, `body=16px`, `title=19px`, `overflow=0px`, `0` console/page errors |
+| **Playwright E2E (`390x844` touch)** | `vite preview` + touch `.tap()` + static `daily_picks.json` | **PASS** | `5` EN + `5` TH (`3` Thai-script ThaiJO), `staticCalls=1`, **`apiDailyCalls=0`**, **`apiOpenAlexCalls=0`**, `footer=0`, `body=16px`, `title=18px`, `overflow=0px`, `0` console/page errors |
+| **Playwright E2E (`360x800` touch)** | `vite preview` + touch `.tap()` + static `daily_picks.json` | **PASS** | `5` EN + `5` TH (`3` Thai-script ThaiJO), `staticCalls=1`, **`apiDailyCalls=0`**, **`apiOpenAlexCalls=0`**, `footer=0`, `body=16px`, `title=18px`, `overflow=0px`, `0` console/page errors |
 
 ---
 
-## 4. Live ThaiJO Article Verification Table (`src/data/thaijoDailyPool.ts` — 23/23 Verified HTTP 200)
+## 4. Operations & Secret Checklist (No Secrets Stored in Repo)
 
-| # | Year | Journal | Thai Title | Live URL | HTTP | Live HTML `<title>` Verified |
-| :-: | :-: | :--- | :--- | :--- | :-: | :--- |
-| 1 | 2026 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | การตรวจสอบความถูกต้องของวิธีวิเคราะห์ปริมาณ 11-นอร์-เดลตา-9-เตตราไฮโดรแคนนาบินอล-9-คาร์บอกซิลิก แอซิด ในปัสสาวะ สำหรับงานตรวจพิสูจน์ด้านนิติวิทยาศาสตร์ โดยเทคนิคลิควิดโครมาโทกราฟี-แมสสเปกโตรเมตรี | https://so02.tci-thaijo.org/index.php/forensic/article/view/283069 | `200` | PASS (`การตรวจสอบความถูกต้องของวิธีวิเคราะห์ปริมาณ 11-นอร์-เดลตา-9-เตตราไฮโด...`) |
-| 2 | 2026 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | การจำแนกรุ่นอาวุธปืนพกกึ่งอัตโนมัติขนาด 9x19 มิลลิเมตร จากลักษณะจำแนกกลุ่มบนจานท้ายปลอกกระสุนปืนโดยการวิเคราะห์ภาพและแบบจำลองต้นไม้ตัดสินใจเชิงกฎ | https://so02.tci-thaijo.org/index.php/forensic/article/view/285266 | `200` | PASS (`การจำแนกรุ่นอาวุธปืนพกกึ่งอัตโนมัติขนาด 9x19 มิลลิเมตร จากลักษณะจำแนก...`) |
-| 3 | 2026 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | แนวทางการเก็บพยานหลักฐานอิเล็กทรอนิกส์ประเภทคลาวด์ดิจิทัล | https://so02.tci-thaijo.org/index.php/forensic/article/view/280988 | `200` | PASS (`แนวทางการเก็บพยานหลักฐานอิเล็กทรอนิกส์ประเภทคลาวด์ดิจิทัล \| วารสารวิช...`) |
-| 4 | 2026 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | การบริหารองค์ความรู้สำหรับงานชันสูตรพลิกศพ: การทบทวนวรรณกรรมเชิงระบบ และนัยต่อการพัฒนาเจ้าพนักงานตรวจหลักฐานทางคดีของไทย | https://so02.tci-thaijo.org/index.php/forensic/article/view/289126 | `200` | PASS (`การบริหารองค์ความรู้สำหรับงานชันสูตรพลิกศพ: การทบทวนวรรณกรรมเชิงระบบ ...`) |
-| 5 | 2026 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | การวิเคราะห์ร่องรอยทางเข้าของปืนกึ่งออโตเมติกขนาด 9 มม. รุ่นกล็อก 19 เมื่อทะลุผ่านโลหะที่มุมแตกต่างกัน | https://so02.tci-thaijo.org/index.php/forensic/article/view/276376 | `200` | PASS (`การวิเคราะห์ร่องรอยทางเข้าของปืนกึ่งออโตเมติกขนาด 9 มม. รุ่นกล็อก 19 ...`) |
-| 6 | 2026 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | การค้นคืนภาพระบุศพนิรนามที่รายงานจากภาพถ่ายบัตรประชาชนโดยใช้การจดจำใบหน้า | https://so02.tci-thaijo.org/index.php/forensic/article/view/281219 | `200` | PASS (`การค้นคืนภาพระบุศพนิรนามที่รายงานจากภาพถ่ายบัตรประชาชนโดยใช้การจดจำใบ...`) |
-| 7 | 2026 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | การศึกษาการคงอยู่ของรอยลายนิ้วมือแฝงบนถุงพลาสติกดำด้วยโรดามีน-6จี | https://so02.tci-thaijo.org/index.php/forensic/article/view/279492 | `200` | PASS (`การศึกษาการคงอยู่ของรอยลายนิ้วมือแฝงบนถุงพลาสติกดำด้วยโรดามีน-6จี \| ว...`) |
-| 8 | 2025 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | ภาพรวมการพัฒนาวิธีในการตรวจหาลายนิ้วมือในทางนิติวิทยาศาสตร์ | https://so02.tci-thaijo.org/index.php/forensic/article/view/271292 | `200` | PASS (`ภาพรวมการพัฒนาวิธีในการตรวจหาลายนิ้วมือในทางนิติวิทยาศาสตร์ \| วารสารว...`) |
-| 9 | 2025 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | การตรวจพิสูจน์พันธุกรรมสำหรับใช้ติดตามและตรวจสอบแหล่งที่มาของสัตว์ป่าของกลาง | https://so02.tci-thaijo.org/index.php/forensic/article/view/272923 | `200` | PASS (`การตรวจพิสูจน์พันธุกรรมสำหรับใช้ติดตามและตรวจสอบแหล่งที่มาของสัตว์ป่า...`) |
-| 10 | 2025 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | การประยุกต์ใช้คลื่นเทระเฮิรตซ์ในงานนิติวิทยาศาสตร์: ความก้าวหน้า ความท้าทาย และแนวโน้มในอนาคต | https://so02.tci-thaijo.org/index.php/forensic/article/view/272166 | `200` | PASS (`การประยุกต์ใช้คลื่นเทระเฮิรตซ์ในงานนิติวิทยาศาสตร์: ความก้าวหน้า ความ...`) |
-| 11 | 2025 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | การศึกษาปริมาณธาตุองค์ประกอบและสัณฐานของอนุภาคเขม่าดินปืนอาวุธปืนยาวที่เกิดจากการเหนี่ยวไกด้วยนิ้วเท้าโดยเทคนิคกล้องจุลทรรศน์อิเล็กตรอนแบบส่องกราด | https://so02.tci-thaijo.org/index.php/forensic/article/view/271403 | `200` | PASS (`การศึกษาปริมาณธาตุองค์ประกอบและสัณฐานของอนุภาคเขม่าดินปืนอาวุธปืนยาวท...`) |
-| 12 | 2024 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | การได้มาซึ่งพยานหลักฐานทางนิติวิทยาศาสตร์ในชั้นสอบสวนในความผิดเกี่ยวกับเพศ | https://so02.tci-thaijo.org/index.php/forensic/article/view/268812 | `200` | PASS (`การได้มาซึ่งพยานหลักฐานทางนิติวิทยาศาสตร์ในชั้นสอบสวนในความผิดเกี่ยวก...`) |
-| 13 | 2020 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | แนวทางการนำไมโครไบโอมมาใช้ในงานด้านนิติวิทยาศาสตร์ | https://so02.tci-thaijo.org/index.php/forensic/article/view/240216 | `200` | PASS (`แนวทางการนำไมโครไบโอมมาใช้ในงานด้านนิติวิทยาศาสตร์ \| วารสารวิชาการอาช...`) |
-| 14 | 2020 | วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ | การปรากฏขึ้นของลายนิ้วมือแฝงบนแผ่นโลหะอลูมิเนียมที่ระยะเวลาต่างกัน โดยวิธีปัดผงฝุ่นดำ | https://so02.tci-thaijo.org/index.php/forensic/article/view/187555 | `200` | PASS (`การปรากฏขึ้นของลายนิ้วมือแฝงบนแผ่นโลหะอลูมิเนียมที่ระยะเวลาต่างกัน โด...`) |
-| 15 | 2026 | วารสารกรมวิทยาศาสตร์การแพทย์ | การพัฒนาวิธีสกัดดีเอ็นเอจากกระดาษซับเลือดแห้งเพื่อการตรวจทางพันธุกรรม | https://he02.tci-thaijo.org/index.php/dmsc/article/view/280051 | `200` | PASS (`การพัฒนาวิธีสกัดดีเอ็นเอจากกระดาษซับเลือดแห้งเพื่อการตรวจทางพันธุกรรม...`) |
-| 16 | 2026 | วารสารกรมวิทยาศาสตร์การแพทย์ | การพัฒนาห้องปฏิบัติการการตรวจวัตถุพยานในคดีความผิดทางเพศ: กรณีศึกษาศูนย์วิทยาศาสตร์การแพทย์ที่ 10 อุบลราชธานี | https://he02.tci-thaijo.org/index.php/dmsc/article/view/278652 | `200` | PASS (`การพัฒนาห้องปฏิบัติการการตรวจวัตถุพยานในคดีความผิดทางเพศ: กรณีศึกษาศู...`) |
-| 17 | 2025 | วารสารกรมวิทยาศาสตร์การแพทย์ | การเก็บรักษาดีเอ็นเอและอาร์เอ็นเอ เพื่อการวินิจฉัยทางชีวโมเลกุล | https://he02.tci-thaijo.org/index.php/dmsc/article/view/273305 | `200` | PASS (`การเก็บรักษาดีเอ็นเอและอาร์เอ็นเอ เพื่อการวินิจฉัยทางชีวโมเลกุล: การเ...`) |
-| 18 | 2025 | วารสารพิษวิทยาไทย | การศึกษาการก่อกลายพันธุ์ของสารสกัดกึ่งสังเคราะห์จากกระท่อม (7-Hydroxymitragynine) โดยใช้แบคทีเรีย Salmonella typhimurium และ Escherichia coli (WP2 uvrA) ด้วยวิธีทดสอบเอมส์ | https://li01.tci-thaijo.org/index.php/ThaiJToxicol/article/view/268224 | `200` | PASS (`Mutagenicity Study of Semi-Synthetic 7-Hydroxymitragynine from Mitrag...`) |
-| 19 | 2026 | วารสารกระบวนการยุติธรรม | การศึกษาผลสัมฤทธิ์การตรวจสารพันธุกรรม (DNA) เพื่อพิสูจน์ความเป็นคนไทย ตามหลักสายโลหิตในพื้นที่จังหวัดระนอง | https://so04.tci-thaijo.org/index.php/JTJS/article/view/283430 | `200` | PASS (`การศึกษาผลสัมฤทธิ์การตรวจสารพันธุกรรม (DNA) เพื่อพิสูจน์ความเป็นคนไทย...`) |
-| 20 | 2026 | วารสารกระบวนการยุติธรรม | ประโยชน์ของการจำลองใบหน้าบุคคลจากกะโหลกศีรษะแบบยิ้มเห็นฟันต่อการช่วยจดจำใบหน้าในงานพิสูจน์ศพนิรนามที่เป็นโครงกระดูก | https://so04.tci-thaijo.org/index.php/JTJS/article/view/283625 | `200` | PASS (`ประโยชน์ของการจำลองใบหน้าบุคคลจากกะโหลกศีรษะแบบยิ้มเห็นฟันต่อการช่วยจ...`) |
-| 21 | 2026 | วารสารกระบวนการยุติธรรม | ความสำคัญของการถ่ายภาพในงานนิติมานุษยวิทยา: จากศพนิรนามสู่การไขปริศนาซากโครงกระดูก | https://so04.tci-thaijo.org/index.php/JTJS/article/view/285230 | `200` | PASS (`ความสำคัญของการถ่ายภาพในงานนิติมานุษยวิทยา: จากศพนิรนามสู่การไขปริศนา...`) |
-| 22 | 2026 | วารสารกระบวนการยุติธรรม | การใช้ระบบภูมิศาสตร์สารสนเทศเพื่องานด้านนิติวิทยาศาสตร์และการป้องกันอาชญากรรม | https://so04.tci-thaijo.org/index.php/JTJS/article/view/282091 | `200` | PASS (`การใช้ระบบภูมิศาสตร์สารสนเทศเพื่องานด้านนิติวิทยาศาสตร์และการป้องกันอ...`) |
-| 23 | 2026 | วารสารกระบวนการยุติธรรม | บทบาทของพนักงานสืบสวนสอบสวนในการให้ความสำคัญและใช้ประโยชน์พยานหลักฐานทางนิติวิทยาศาสตร์ในคดีอาญาเกี่ยวกับชีวิต ร่างกายและเพศ | https://so04.tci-thaijo.org/index.php/JTJS/article/view/284401 | `200` | PASS (`บทบาทของพนักงานสืบสวนสอบสวนในการให้ความสำคัญและใช้ประโยชน์พยานหลักฐาน...`) |
-
----
-
-## 5. Security & Deployment Notes
-- **Cloudflare Pages Build Settings**: `npm run build` → output directory `dist`; Functions directory `functions/` (serves `/api/daily-picks` with `dp-v3` cache key and `/api/openalex`).
-- **Environment Secrets**: Server-side Cloudflare Pages Secret `OPENALEX_API_KEY` (and optional `OPENALEX_MAILTO`) only; zero client-side API keys.
-- **Security Confirmation**: Zero secrets, tokens, API keys, webhooks, or personal emails exist in repository source files or this report.
+- **GitHub Repository Secrets** (Settings → Secrets and variables → Actions):
+  - `OPENALEX_API_KEY` *(recommended so the 00:01 Asia/Bangkok workflow fetches live OpenAlex picks and writes `source: "static"`)*
+  - `OPENALEX_MAILTO` *(optional polite-pool contact email)*
+- **Cloudflare Pages**:
+  - Serves `dist/data/daily_picks.json` directly from Cloudflare CDN (`/data/*` has `Cache-Control: no-cache, must-revalidate` in `public/_headers`), while `/api/daily-picks` remains active as automatic fallback during the brief midnight refresh window or manual Refresh.
+- **Security Confirmation**: Zero secrets, tokens, API keys, webhooks, or personal emails exist in repository source files, `public/data/daily_picks.json`, or this report.

@@ -23,12 +23,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCIMAGO_JSON = ROOT / "public" / "data" / "scimago_forensic.json"
 TCI_JSON = ROOT / "public" / "data" / "tci_journals.json"
+DAILY_PICKS_JSON = ROOT / "public" / "data" / "daily_picks.json"
 SRC_DIR = ROOT / "src"
 CONVERTER_SCRIPT = ROOT / "scripts" / "convert_scimago_csv.py"
 
 ISSN_REGEX = re.compile(r"^[0-9]{7}[0-9X]$")
+DATE_ISO_REGEX = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+THAI_SCRIPT_REGEX = re.compile(r"[ก-๙]")
+NOISE_REGEX = re.compile(
+    r"\b(mycosphere|lignocellulosic|sordariomycetes|biomass)\b",
+    re.IGNORECASE,
+)
+SECRET_LEAK_REGEX = re.compile(
+    r"(api_key=|OPENALEX_API_KEY|VITE_OPENALEX_API_KEY|AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,})"
+)
 VALID_QUARTILES = {"Q1", "Q2", "Q3", "Q4"}
 VALID_TCI_TIERS = {"TCI กลุ่ม 1", "TCI กลุ่ม 2"}
+VALID_DAILY_PICKS_SOURCES = {"static", "fallback"}
 
 FORBIDDEN_SRC_PATTERNS = [
     ("dangerouslySetInnerHTML", re.compile(r"dangerouslySetInnerHTML")),
@@ -259,8 +270,120 @@ def audit_converter_script() -> list[str]:
     return errors
 
 
+def audit_daily_picks_snapshot() -> list[str]:
+    """Verify public/data/daily_picks.json exists, is valid, has 5 EN + 5 TH (3 ThaiJO Thai-script + 2 other), 0 noise, and 0 leaked secrets."""
+    errors: list[str] = []
+    if not DAILY_PICKS_JSON.is_file():
+        return [f"Missing file: {DAILY_PICKS_JSON}"]
+
+    raw = DAILY_PICKS_JSON.read_text(encoding="utf-8")
+
+    # Secret leak scan on raw file text
+    for match in SECRET_LEAK_REGEX.finditer(raw):
+        errors.append(
+            f"daily_picks.json contains forbidden secret/key pattern: {match.group(0)[:24]}"
+        )
+
+    try:
+        data = json.loads(raw)
+    except Exception as exc:
+        return errors + [f"daily_picks.json is not valid JSON: {exc}"]
+
+    if not isinstance(data, dict):
+        return errors + ["daily_picks.json root must be a JSON object"]
+
+    date_iso = data.get("dateISO")
+    if not isinstance(date_iso, str) or not DATE_ISO_REGEX.match(date_iso):
+        errors.append(f"daily_picks.json invalid dateISO: {date_iso!r}")
+
+    date_th = data.get("dateTH")
+    if not isinstance(date_th, str) or not date_th.strip():
+        errors.append("daily_picks.json missing non-empty dateTH")
+
+    generated_at = data.get("generatedAt")
+    if not isinstance(generated_at, str) or not generated_at.strip():
+        errors.append("daily_picks.json missing non-empty generatedAt")
+
+    source = data.get("source")
+    if source not in VALID_DAILY_PICKS_SOURCES:
+        errors.append(
+            f"daily_picks.json invalid source {source!r} (expected one of {sorted(VALID_DAILY_PICKS_SOURCES)})"
+        )
+
+    en_papers = data.get("enPapers")
+    th_papers = data.get("thPapers")
+
+    if not isinstance(en_papers, list) or len(en_papers) != 5:
+        errors.append(
+            f"daily_picks.json must contain exactly 5 enPapers (found {len(en_papers) if isinstance(en_papers, list) else type(en_papers).__name__})"
+        )
+        en_papers = []
+
+    if not isinstance(th_papers, list) or len(th_papers) != 5:
+        errors.append(
+            f"daily_picks.json must contain exactly 5 thPapers (found {len(th_papers) if isinstance(th_papers, list) else type(th_papers).__name__})"
+        )
+        th_papers = []
+
+    # Verify first 3 TH papers have Thai script + tci-thaijo.org URL
+    for idx, paper in enumerate(th_papers[:3]):
+        title = paper.get("title") if isinstance(paper, dict) else ""
+        url = paper.get("resolvedUrl") if isinstance(paper, dict) else ""
+        bucket = paper.get("langBucket") if isinstance(paper, dict) else ""
+        if not isinstance(title, str) or not THAI_SCRIPT_REGEX.search(title):
+            errors.append(
+                f"daily_picks.json thPapers[{idx}] must have a Thai-script title (got {title!r})"
+            )
+        if not isinstance(url, str) or "tci-thaijo.org" not in url:
+            errors.append(
+                f"daily_picks.json thPapers[{idx}] must link to tci-thaijo.org (got {url!r})"
+            )
+        if bucket != "th-thaijo":
+            errors.append(
+                f"daily_picks.json thPapers[{idx}] expected langBucket='th-thaijo' (got {bucket!r})"
+            )
+
+    for idx, paper in enumerate(th_papers[3:5], start=3):
+        bucket = paper.get("langBucket") if isinstance(paper, dict) else ""
+        if bucket != "th-other":
+            errors.append(
+                f"daily_picks.json thPapers[{idx}] expected langBucket='th-other' (got {bucket!r})"
+            )
+
+    # Anti-noise & link hygiene across all 10 picks
+    for pool_name, pool_list in (("enPapers", en_papers), ("thPapers", th_papers)):
+        seen_ids: set[str] = set()
+        for idx, paper in enumerate(pool_list):
+            if not isinstance(paper, dict):
+                errors.append(f"daily_picks.json {pool_name}[{idx}] must be an object")
+                continue
+            pid = paper.get("id")
+            title = paper.get("title") or ""
+            journal = paper.get("journalName") or ""
+            abstract = paper.get("abstractText") or ""
+            url = paper.get("resolvedUrl") or ""
+            if not isinstance(pid, str) or not pid.strip():
+                errors.append(f"daily_picks.json {pool_name}[{idx}] missing id")
+            elif pid in seen_ids:
+                errors.append(f"daily_picks.json {pool_name}[{idx}] duplicate id: {pid}")
+            else:
+                seen_ids.add(pid)
+            if not isinstance(url, str) or not url.startswith("https://"):
+                errors.append(
+                    f"daily_picks.json {pool_name}[{idx}] invalid resolvedUrl: {url!r}"
+                )
+            haystack = f"{title} {journal} {abstract}"
+            noise_match = NOISE_REGEX.search(haystack)
+            if noise_match:
+                errors.append(
+                    f"daily_picks.json {pool_name}[{idx}] contains off-topic noise '{noise_match.group(0)}' in {title!r}"
+                )
+
+    return errors
+
+
 def audit_build_artifacts() -> list[str]:
-    """Verify dist/_headers and dist/version.json when a production build exists."""
+    """Verify dist/_headers, dist/version.json, and dist/data/daily_picks.json when a production build exists."""
     errors: list[str] = []
     dist_dir = ROOT / "dist"
     if not dist_dir.is_dir():
@@ -292,6 +415,10 @@ def audit_build_artifacts() -> list[str]:
                     f"dist/version.json must contain a non-empty string 'buildId' (got {build_id!r})"
                 )
 
+    dist_daily_picks = dist_dir / "data" / "daily_picks.json"
+    if not dist_daily_picks.is_file():
+        errors.append("Missing build artifact: dist/data/daily_picks.json")
+
     return errors
 
 
@@ -299,9 +426,10 @@ def main() -> int:
     checks = [
         ("SCImago Q1-Q4 Dataset", audit_scimago_dataset),
         ("TCI Journals Dataset", audit_tci_dataset),
+        ("Daily Curated Picks Static Snapshot", audit_daily_picks_snapshot),
         ("Source Security Scan", audit_source_security),
         ("SCImago CSV Converter Dry-Run", audit_converter_script),
-        ("Build Artifacts (dist/_headers & dist/version.json)", audit_build_artifacts),
+        ("Build Artifacts (dist/_headers, dist/version.json & dist/data/daily_picks.json)", audit_build_artifacts),
     ]
 
     all_errors: list[str] = []

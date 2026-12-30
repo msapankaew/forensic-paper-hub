@@ -459,16 +459,20 @@ describe('KeywordSearchBar Google-style free-text input, IME guard & PaperCard T
   })
 
   it('DailyPicksTab omits static (10)/(5) counts while loading and renders calm amber fallback notice with refresh button when source is fallback', async () => {
-    let resolveFirstFetch: ((res: Response) => void) | null = null
-    const fetchMock = vi
-      .fn()
-      .mockImplementationOnce(
-        () =>
-          new Promise<Response>((resolve) => {
-            resolveFirstFetch = resolve
-          }),
-      )
-      .mockResolvedValueOnce(
+    let resolveApiFallbackFetch: ((res: Response) => void) | null = null
+    let apiCallCount = 0
+    const fetchMock = vi.fn().mockImplementation((inputUrl: RequestInfo | URL) => {
+      const urlStr = String(inputUrl)
+      if (urlStr.startsWith('/data/daily_picks.json')) {
+        return Promise.resolve(new Response('Not Found', { status: 404 }))
+      }
+      apiCallCount += 1
+      if (apiCallCount === 1) {
+        return new Promise<Response>((resolve) => {
+          resolveApiFallbackFetch = resolve
+        })
+      }
+      return Promise.resolve(
         new Response(
           JSON.stringify({
             dateISO: '2026-12-30',
@@ -504,6 +508,7 @@ describe('KeywordSearchBar Google-style free-text input, IME guard & PaperCard T
           { status: 200, headers: { 'Content-Type': 'application/json' } },
         ),
       )
+    })
     vi.stubGlobal('fetch', fetchMock)
 
     await act(async () => {
@@ -523,9 +528,9 @@ describe('KeywordSearchBar Google-style free-text input, IME guard & PaperCard T
     expect(container.querySelector('[data-testid="daily-filter-th"]')?.textContent).toBe('ไทย')
     expect(container.querySelector('[data-testid="daily-picks-fallback-notice"]')).toBeNull()
 
-    // Resolve first fetch with fallback response (2 EN + 1 TH = 3 total)
+    // Resolve first /api/daily-picks fetch with fallback response (2 EN + 1 TH = 3 total)
     await act(async () => {
-      resolveFirstFetch?.(
+      resolveApiFallbackFetch?.(
         new Response(
           JSON.stringify({
             dateISO: '2026-12-30',
@@ -627,8 +632,97 @@ describe('KeywordSearchBar Google-style free-text input, IME guard & PaperCard T
     })
 
     // After refresh loads live data, fallback notice disappears and counts update to (1)/(1)/(0)
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(apiCallCount).toBe(2)
     expect(container.querySelector('[data-testid="daily-picks-fallback-notice"]')).toBeNull()
     expect(container.querySelector('[data-testid="daily-filter-all"]')?.textContent).toBe('ทั้งหมด (1)')
+  })
+
+  it('DailyPicksTab treats source="static" as a healthy state with zero warning banner and zero /api/daily-picks calls', async () => {
+    const todayISO = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
+    const requestedUrls: string[] = []
+    const fetchMock = vi.fn().mockImplementation((inputUrl: RequestInfo | URL) => {
+      const urlStr = String(inputUrl)
+      requestedUrls.push(urlStr)
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            dateISO: todayISO,
+            dateTH: '30 ธ.ค. 2569',
+            generatedAt: new Date().toISOString(),
+            source: 'static',
+            enPapers: [
+              {
+                id: 'W-STATIC-EN-1',
+                title: 'Static EN Forensic Paper',
+                authors: ['Author A'],
+                publicationYear: 2025,
+                publicationDate: '2025-05-01',
+                journalName: 'Forensic Science International: Genetics',
+                issns: ['18724973'],
+                issnL: '18724973',
+                citedByCount: 15,
+                isOpenAccess: true,
+                doi: 'https://doi.org/10.1016/j.fsigen.2025.001',
+                resolvedUrl: 'https://doi.org/10.1016/j.fsigen.2025.001',
+                abstractText: 'Touch DNA study',
+                scimagoMatch: null,
+                tciMatch: null,
+                type: 'article',
+                interestScore: 110,
+                highlightReason: 'Q1 · งานวิจัยใหม่',
+                matchedKeyword: 'touch DNA',
+                trackId: 'touch-dna',
+                trackLabel: 'Touch DNA',
+              },
+            ],
+            thPapers: [
+              {
+                id: 'W-STATIC-TH-1',
+                title: 'การตรวจพิสูจน์ลายนิ้วมือแฝงทางนิติวิทยาศาสตร์',
+                authors: ['ผู้วิจัย ทดสอบ'],
+                publicationYear: 2026,
+                publicationDate: '2026-01-01',
+                journalName: 'วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์',
+                issns: ['24082430'],
+                issnL: '24082430',
+                citedByCount: 2,
+                isOpenAccess: true,
+                doi: null,
+                resolvedUrl: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/271292',
+                abstractText: 'ลายนิ้วมือแฝง',
+                scimagoMatch: null,
+                tciMatch: null,
+                type: 'article',
+                interestScore: 100,
+                highlightReason: 'ภาษาไทย · ThaiJO · TCI กลุ่ม 1',
+                matchedKeyword: 'ลายนิ้วมือแฝง',
+                trackId: 'touch-dna',
+                trackLabel: 'Touch DNA',
+                langBucket: 'th-thaijo',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    await act(async () => {
+      root.render(
+        <DailyPicksTab
+          scimagoDataset={null}
+          scimagoIndex={new Map()}
+          tciIndex={new Map()}
+          onExploreKeyword={vi.fn()}
+        />,
+      )
+    })
+
+    expect(requestedUrls).toHaveLength(1)
+    expect(requestedUrls[0]).toContain('/data/daily_picks.json')
+    expect(requestedUrls.some((u) => u.includes('/api/daily-picks'))).toBe(false)
+    expect(container.querySelector('[data-testid="daily-picks-fallback-notice"]')).toBeNull()
+    expect(container.querySelector('[data-testid="daily-filter-all"]')?.textContent).toBe('ทั้งหมด (2)')
   })
 })

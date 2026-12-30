@@ -1,0 +1,474 @@
+{
+  "dateISO": "2026-12-30",
+  "dateTH": "30 ธ.ค. 2569",
+  "generatedAt": "2026-12-30T14:03:36.076Z",
+  "source": "fallback",
+  "enPapers": [
+    {
+      "id": "https://openalex.org/fallback-en-fsigen-2023-102870",
+      "title": "Recent advances in Forensic DNA Phenotyping of appearance, ancestry and age",
+      "authors": [
+        "Manfred Kayser",
+        "Wojciech Branicki",
+        "Walther Parson",
+        "Christopher Phillips"
+      ],
+      "publicationYear": 2023,
+      "publicationDate": "2023-07-01",
+      "journalName": "Forensic Science International: Genetics",
+      "issns": [
+        "18724973",
+        "18780326"
+      ],
+      "issnL": "18724973",
+      "citedByCount": 140,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1016/j.fsigen.2023.102870",
+      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2023.102870",
+      "abstractText": "Forensic DNA phenotyping predicts externally visible appearance traits, biogeographical ancestry, and biological age directly from crime scene biological evidence using massively parallel sequencing and epigenetic markers.",
+      "scimagoMatch": {
+        "title": "Forensic Science International: Genetics",
+        "issns": [
+          "18724973",
+          "18780326"
+        ],
+        "quartile": "Q1",
+        "categories": "Genetics; Pathology and Forensic Medicine",
+        "isCoreForensic": true,
+        "issn_l": "18724973"
+      },
+      "tciMatch": null,
+      "type": "review",
+      "biblio": {
+        "volume": "65",
+        "issue": null,
+        "firstPage": "102870",
+        "lastPage": null
+      },
+      "interestScore": 123,
+      "highlightReason": "Q1 · Review",
+      "matchedKeyword": "forensic",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/fallback-en-fsigen-2024-103002",
+      "title": "Assessing the consistency of shedder status under various experimental conditions",
+      "authors": [
+        "Linda Jansson",
+        "Cecilia Siti",
+        "Ronny Hedell",
+        "Christina Forsberg",
+        "Ricky Ansell"
+      ],
+      "publicationYear": 2024,
+      "publicationDate": "2024-03-01",
+      "journalName": "Forensic Science International: Genetics",
+      "issns": [
+        "18724973",
+        "18780326"
+      ],
+      "issnL": "18724973",
+      "citedByCount": 24,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1016/j.fsigen.2023.103002",
+      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2023.103002",
+      "abstractText": "Shedder status is defined as the propensity of an individual to leave DNA behind on touched items or surfaces and has been suggested as one of the major factors influencing DNA transfer. This study assessed the consistency of shedder status across repeated measurements and varying experimental conditions.",
+      "scimagoMatch": {
+        "title": "Forensic Science International: Genetics",
+        "issns": [
+          "18724973",
+          "18780326"
+        ],
+        "quartile": "Q1",
+        "categories": "Genetics; Pathology and Forensic Medicine",
+        "isCoreForensic": true,
+        "issn_l": "18724973"
+      },
+      "tciMatch": null,
+      "type": "article",
+      "biblio": {
+        "volume": "69",
+        "issue": null,
+        "firstPage": "103002",
+        "lastPage": null
+      },
+      "interestScore": 120,
+      "highlightReason": "Q1 · อ้างอิงไวในงานใหม่",
+      "matchedKeyword": "shedder status",
+      "trackId": "shedder-status",
+      "trackLabel": "Shedder Status"
+    },
+    {
+      "id": "https://openalex.org/fallback-en-fsigen-2020-102253",
+      "title": "The double-swab technique versus single swabs for human DNA recovery from various surfaces",
+      "authors": [
+        "Johannes Hedman",
+        "Linda Jansson",
+        "Y. Akel",
+        "N. Wallmark",
+        "R. Gutierrez Liljestrand"
+      ],
+      "publicationYear": 2020,
+      "publicationDate": "2020-05-01",
+      "journalName": "Forensic Science International: Genetics",
+      "issns": [
+        "18724973",
+        "18780326"
+      ],
+      "issnL": "18724973",
+      "citedByCount": 58,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1016/j.fsigen.2020.102253",
+      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2020.102253",
+      "abstractText": "Most crime scene DNA evidence is collected using cotton swabs. This study evaluates the double-swab technique versus single wet cotton swabs for human DNA recovery across non-porous and porous forensic surfaces.",
+      "scimagoMatch": {
+        "title": "Forensic Science International: Genetics",
+        "issns": [
+          "18724973",
+          "18780326"
+        ],
+        "quartile": "Q1",
+        "categories": "Genetics; Pathology and Forensic Medicine",
+        "isCoreForensic": true,
+        "issn_l": "18724973"
+      },
+      "tciMatch": null,
+      "type": "article",
+      "biblio": {
+        "volume": "46",
+        "issue": null,
+        "firstPage": "102253",
+        "lastPage": null
+      },
+      "interestScore": 102,
+      "highlightReason": "Q1 · อ้างอิงสูง",
+      "matchedKeyword": "DNA recovery",
+      "trackId": "direct-pcr-collection",
+      "trackLabel": "Direct PCR / Collection"
+    },
+    {
+      "id": "https://openalex.org/fallback-en-scijus-2022-08002",
+      "title": "Guiding proposition setting in forensic DNA interpretation",
+      "authors": [
+        "John Buckleton",
+        "Todd Kalafut",
+        "James Curran"
+      ],
+      "publicationYear": 2022,
+      "publicationDate": "2022-09-01",
+      "journalName": "Science & Justice",
+      "issns": [
+        "13550306",
+        "18764452"
+      ],
+      "issnL": "13550306",
+      "citedByCount": 26,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1016/j.scijus.2022.08.002",
+      "resolvedUrl": "https://doi.org/10.1016/j.scijus.2022.08.002",
+      "abstractText": "Conditioning profiles improve the ability of probabilistic genotyping systems to differentiate true from false donors in complex forensic DNA mixtures. This paper outlines practical guidance for proposition setting in casework.",
+      "scimagoMatch": {
+        "title": "Science & Justice",
+        "issns": [
+          "13550306",
+          "18764452"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine; Law",
+        "isCoreForensic": true,
+        "issn_l": "13550306"
+      },
+      "tciMatch": null,
+      "type": "article",
+      "biblio": {
+        "volume": "62",
+        "issue": "5",
+        "firstPage": "540",
+        "lastPage": "546"
+      },
+      "interestScore": 98,
+      "highlightReason": "Q1 · อ้างอิงสูง",
+      "matchedKeyword": "forensic",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/fallback-en-forsciint-2022-111101",
+      "title": "Touch DNA recovery from unfired and fired cartridges: Comparison of swabbing, tape lifting and soaking",
+      "authors": [
+        "E. Prasad",
+        "C. Hitchcock",
+        "J. Raymond",
+        "A. Cole",
+        "Mark Barash"
+      ],
+      "publicationYear": 2022,
+      "publicationDate": "2022-01-01",
+      "journalName": "Forensic Science International",
+      "issns": [
+        "03790738",
+        "18726283"
+      ],
+      "issnL": "03790738",
+      "citedByCount": 34,
+      "isOpenAccess": false,
+      "doi": "https://doi.org/10.1016/j.forsciint.2021.111101",
+      "resolvedUrl": "https://doi.org/10.1016/j.forsciint.2021.111101",
+      "abstractText": "Brass cartridge cases are challenging metallic exhibits for touch DNA recovery. Swabbing, tape-lift collection, and soaking methods were compared on unfired and fired cartridge cases to evaluate DNA recovery rates and STR profile quality.",
+      "scimagoMatch": {
+        "title": "Forensic Science International",
+        "issns": [
+          "03790738",
+          "18726283"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine; Law",
+        "isCoreForensic": true,
+        "issn_l": "03790738"
+      },
+      "tciMatch": null,
+      "type": "article",
+      "biblio": {
+        "volume": "330",
+        "issue": null,
+        "firstPage": "111101",
+        "lastPage": null
+      },
+      "interestScore": 96,
+      "highlightReason": "Q1 · อ้างอิงสูง",
+      "matchedKeyword": "double swab",
+      "trackId": "direct-pcr-collection",
+      "trackLabel": "Direct PCR / Collection"
+    }
+  ],
+  "thPapers": [
+    {
+      "id": "https://openalex.org/thaijo-jtjs-283625",
+      "title": "ประโยชน์ของการจำลองใบหน้าบุคคลจากกะโหลกศีรษะแบบยิ้มเห็นฟันต่อการช่วยจดจำใบหน้าในงานพิสูจน์ศพนิรนามที่เป็นโครงกระดูก",
+      "authors": [
+        "นันโท ศาสตร์ประสิทธิ์"
+      ],
+      "publicationYear": 2026,
+      "publicationDate": "2026-08-19",
+      "journalName": "วารสารกระบวนการยุติธรรม (Journal of Thai Justice System)",
+      "issns": [
+        "29852595",
+        "29852609"
+      ],
+      "issnL": "29852595",
+      "citedByCount": 2,
+      "isOpenAccess": true,
+      "doi": null,
+      "resolvedUrl": "https://so04.tci-thaijo.org/index.php/JTJS/article/view/283625",
+      "abstractText": "งานที่ท้าทายอย่างมากในการติดตามคนหายและศพนิรนามคือการพิสูจน์ศพนิรนามที่มีการเปลี่ยนแปลง สภาพจนกลายเป็นโครงกระดูกแล้ว แม้ว่าจะสามารถเก็บข้อมูลทางชีวภาพจากตัวศพไปตรวจตามขั้นตอนทางวิทยาศาสตร์ เช่น การตรวจหาสารพันธุกรรมได้แล้วก็ตาม แต่หากยังไม่สามารถเทียบข้อมูลได้ว่าตรงกับบุคคล ใด จำเป็นต้องมีการติดตามหาในขั้นตอนต่อไป ข้อมูลเบื้องต้นที่สามารถนำมาใช้ในการช่วยติดตามได้อย่างมีประสิทธิภาพคือภาพใบหน้า...",
+      "scimagoMatch": null,
+      "tciMatch": {
+        "title": "Journal of Thai Justice System (วารสารกระบวนการยุติธรรม)",
+        "issns": [
+          "29852595",
+          "29852609"
+        ],
+        "tier": "TCI กลุ่ม 2",
+        "issn_l": "29852595"
+      },
+      "type": "article",
+      "biblio": {
+        "volume": "19",
+        "issue": "2",
+        "firstPage": "113",
+        "lastPage": "128"
+      },
+      "interestScore": 92,
+      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 2",
+      "matchedKeyword": "นิติเวชศาสตร์",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics",
+      "langBucket": "th-thaijo"
+    },
+    {
+      "id": "https://openalex.org/thaijo-dmsc-278652",
+      "title": "การพัฒนาห้องปฏิบัติการการตรวจวัตถุพยานในคดีความผิดทางเพศ: กรณีศึกษาศูนย์วิทยาศาสตร์การแพทย์ที่ 10 อุบลราชธานี",
+      "authors": [
+        "จันทร์ฉาย คำแสน"
+      ],
+      "publicationYear": 2026,
+      "publicationDate": "2026-06-30",
+      "journalName": "วารสารกรมวิทยาศาสตร์การแพทย์ (Bulletin of the Department of Medical Sciences)",
+      "issns": [
+        "30571286",
+        "30571308"
+      ],
+      "issnL": "30571286",
+      "citedByCount": 2,
+      "isOpenAccess": true,
+      "doi": null,
+      "resolvedUrl": "https://he02.tci-thaijo.org/index.php/dmsc/article/view/278652",
+      "abstractText": "การพัฒนาห้องปฏิบัติการการตรวจวัตถุพยานในคดีความผิดทางเพศ: กรณีศึกษาศูนย์วิทยาศาสตร์การแพทย์ที่ 10 อุบลราชธานี (ศวก. ที่ 10 อุบลราชธานี) มีวัตถุประสงค์เพื่อสร้างเครือข่ายห้องปฏิบัติการและพัฒนาสู่การขอการรับรองคุณภาพ ขั้นตอนการพัฒนา ประกอบด้วย 1) สร้างเครือข่ายห้องปฏิบัติการโดยถ่ายทอดเทคโนโลยีการตรวจวัตถุพยานในคดีความผิดทางเพศ 2 รายการ คือ...",
+      "scimagoMatch": null,
+      "tciMatch": {
+        "title": "Bulletin of the Department of Medical Sciences (วารสารกรมวิทยาศาสตร์การแพทย์)",
+        "issns": [
+          "30571286",
+          "30571308"
+        ],
+        "tier": "TCI กลุ่ม 2",
+        "issn_l": "30571286"
+      },
+      "type": "article",
+      "biblio": {
+        "volume": "68",
+        "issue": "2",
+        "firstPage": "472",
+        "lastPage": "484"
+      },
+      "interestScore": 92,
+      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 2",
+      "matchedKeyword": "นิติวิทยาศาสตร์",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics",
+      "langBucket": "th-thaijo"
+    },
+    {
+      "id": "https://openalex.org/thaijo-jtjs-284401",
+      "title": "บทบาทของพนักงานสืบสวนสอบสวนในการให้ความสำคัญและใช้ประโยชน์พยานหลักฐานทางนิติวิทยาศาสตร์ในคดีอาญาเกี่ยวกับชีวิต ร่างกายและเพศ",
+      "authors": [
+        "ศิริธรรม จิตต์งาม",
+        "ศิริรัตน์ ชูสกุลเกรียง",
+        "ศุภชัย ศุภลักษณ์นารี"
+      ],
+      "publicationYear": 2026,
+      "publicationDate": "2026-04-21",
+      "journalName": "วารสารกระบวนการยุติธรรม (Journal of Thai Justice System)",
+      "issns": [
+        "29852595",
+        "29852609"
+      ],
+      "issnL": "29852595",
+      "citedByCount": 2,
+      "isOpenAccess": true,
+      "doi": null,
+      "resolvedUrl": "https://so04.tci-thaijo.org/index.php/JTJS/article/view/284401",
+      "abstractText": "บทความวิชาการนี้มีวัตถุประสงค์เพื่อศึกษาระดับการให้ความสำคัญและการใช้ประโยชน์พยานหลักฐานทางนิติวิทยาศาสตร์ในคดีอาญาเกี่ยวกับชีวิต ร่างกายและเพศ ของพนักงานสืบสวนสอบสวนในสังกัดตำรวจภูธรภาค 7 โดยมุ่งเน้นการพิจารณาเชิงวิเคราะห์ถึงระดับความเข้าใจ การตัดสินใจและการปฏิบัติงานของพนักงานสืบสวนสอบสวน ที่ส่งผลต่อประสิทธิภาพในการรวบรวม วิเคราะห์ และนำเสนอพยานหลักฐานทางนิติวิทยาศาสตร์ในกระบวนการยุติธรรมทางอาญา...",
+      "scimagoMatch": null,
+      "tciMatch": {
+        "title": "Journal of Thai Justice System (วารสารกระบวนการยุติธรรม)",
+        "issns": [
+          "29852595",
+          "29852609"
+        ],
+        "tier": "TCI กลุ่ม 2",
+        "issn_l": "29852595"
+      },
+      "type": "article",
+      "biblio": {
+        "volume": "19",
+        "issue": "1",
+        "firstPage": "123",
+        "lastPage": "138"
+      },
+      "interestScore": 92,
+      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 2",
+      "matchedKeyword": "พยานหลักฐานทางนิติวิทยาศาสตร์",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics",
+      "langBucket": "th-thaijo"
+    },
+    {
+      "id": "https://openalex.org/fallback-thbf-fsigen-2026-103529",
+      "title": "Genetic analysis and in silico prediction of CACNA1S and RYR1 variants of sudden unexplained nocturnal death syndrome in Thai population",
+      "authors": [
+        "Ashfaque Ahmed Kanhar",
+        "Aummarin Chaloemthanetphong",
+        "Kiattawee Choowongkomon",
+        "Wikanda Worrapitirungsi",
+        "Kornkiat Vongpaisarnsin"
+      ],
+      "publicationYear": 2026,
+      "publicationDate": "2026-09-01",
+      "journalName": "Forensic Science International: Genetics",
+      "issns": [
+        "18724973",
+        "18780326"
+      ],
+      "issnL": "18724973",
+      "citedByCount": 2,
+      "isOpenAccess": false,
+      "doi": "https://doi.org/10.1016/j.fsigen.2026.103529",
+      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2026.103529",
+      "abstractText": "Forensic genetics and molecular autopsy investigation of CACNA1S and RYR1 gene variants associated with sudden unexplained nocturnal death syndrome (SUNDS) in the Thai population.",
+      "scimagoMatch": {
+        "title": "Forensic Science International: Genetics",
+        "issns": [
+          "18724973",
+          "18780326"
+        ],
+        "quartile": "Q1",
+        "categories": "Genetics; Pathology and Forensic Medicine",
+        "isCoreForensic": true,
+        "issn_l": "18724973"
+      },
+      "tciMatch": null,
+      "type": "article",
+      "biblio": {
+        "volume": "85",
+        "issue": null,
+        "firstPage": "103529",
+        "lastPage": null
+      },
+      "interestScore": 99,
+      "highlightReason": "งานวิจัยไทย · Q1 · งานวิจัยใหม่",
+      "matchedKeyword": "นิติวิทยาศาสตร์",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics",
+      "langBucket": "th-other"
+    },
+    {
+      "id": "https://openalex.org/fallback-thbf-forsciint-2021-110631",
+      "title": "A minimal number CpGs of ELOVL2 gene for a chronological age estimation using pyrosequencing",
+      "authors": [
+        "Poonyapat Sukawutthiya",
+        "Tikumphorn Sathirapatya",
+        "Kornkiat Vongpaisarnsin"
+      ],
+      "publicationYear": 2021,
+      "publicationDate": "2021-01-01",
+      "journalName": "Forensic Science International",
+      "issns": [
+        "03790738",
+        "18726283"
+      ],
+      "issnL": "03790738",
+      "citedByCount": 30,
+      "isOpenAccess": false,
+      "doi": "https://doi.org/10.1016/j.forsciint.2020.110631",
+      "resolvedUrl": "https://doi.org/10.1016/j.forsciint.2020.110631",
+      "abstractText": "Chronological age estimation using DNA methylation of the ELOVL2 gene via pyrosequencing provides a forensic genetics biomarker for human identification from fresh and postmortem blood samples in Thailand.",
+      "scimagoMatch": {
+        "title": "Forensic Science International",
+        "issns": [
+          "03790738",
+          "18726283"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine; Law",
+        "isCoreForensic": true,
+        "issn_l": "03790738"
+      },
+      "tciMatch": null,
+      "type": "article",
+      "biblio": {
+        "volume": "318",
+        "issue": null,
+        "firstPage": "110631",
+        "lastPage": null
+      },
+      "interestScore": 89,
+      "highlightReason": "งานวิจัยไทย · Q1 · อ้างอิงสูง",
+      "matchedKeyword": "นิติวิทยาศาสตร์",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics",
+      "langBucket": "th-other"
+    }
+  ]
+}

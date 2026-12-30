@@ -57,6 +57,7 @@ export function DailyPicksTab({
           scimagoIndex: datasetRefs.current.scimagoIndex,
           tciIndex: datasetRefs.current.tciIndex,
           signal: controller.signal,
+          forceRefresh: isManualRetry,
           bypassCache: isManualRetry,
         })
         if (!active) {
