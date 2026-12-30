@@ -2,20 +2,21 @@
  * Cloudflare Pages Function: /api/daily-picks
  *
  * Returns 5 curated English forensic papers + 5 curated Thai forensic papers
- * selected by the strictly non-random Interest Scoring Algorithm, rotating
- * deterministically each day in Asia/Bangkok time.
+ * (exact 3 Thai-language ThaiJO forensic articles + 2 other interesting Thai forensic papers)
+ * selected by the strictly non-random Interest Scoring Algorithm and strict forensic-relevance
+ * gate, rotating deterministically each day in Asia/Bangkok time.
  *
  * Rate-limit & reliability invariants:
- * - Zero heavy boolean queries: EN is filter-only by the 32 core forensic journal issn_l
- *   values (0 boolean operators); TH journal & TH backfill use `forensic OR DNA OR toxicology`
- *   (2 OR operators, well under OpenAlex's 5-operator search-cluster cap).
+ * - ZERO boolean operators on EVERY upstream OpenAlex request (0 OR/AND/NOT across all 3 pools):
+ *   1) EN: filter-only by the 32 core forensic journal issn_l values (0 boolean ops).
+ *   2) TH ThaiJO: filter-only by Thailand forensic/medical/toxicology/justice ISSNs (0 boolean ops).
+ *   3) TH Other: single-term `search=forensic` + `authorships.institutions.country_code:TH` (0 boolean ops).
  * - Strictly sequential upstream fetching (~250ms polite gap, NEVER Promise.all) with
  *   1 automatic retry (1000ms backoff) on transient HTTP 429 / 503.
  * - Live HTTP 200 responses are cached at the Cloudflare Edge for 24 hours
- *   (`Cache-Control: public, max-age=86400`, `source: 'live'`).
- * - If live OpenAlex still fails on either or both sides, serves deterministic
- *   `selectDailyCuratedPicks()` over the live-verified fallback pool with `source: 'fallback'`
- *   and 5-minute TTL (`Cache-Control: public, max-age=300`) so students never hit a dead error card.
+ *   (`Cache-Control: public, max-age=86400`, `source: 'live'`, cache key version `dp-v3`).
+ * - If live OpenAlex fails on either or both sides, serves deterministic fallback picks over
+ *   the live-verified pools with `source: 'fallback'` and 5-minute TTL (`max-age=300`).
  * - GET-only (returns HTTP 405 for non-GET); reads `OPENALEX_API_KEY` and optional
  *   `OPENALEX_MAILTO` server-side only; cache keys and responses never contain secrets.
  */
@@ -24,9 +25,9 @@ import scimagoRaw from '../../public/data/scimago_forensic.json'
 import tciRaw from '../../public/data/tci_journals.json'
 import {
   DAILY_PICKS_FALLBACK_EN_WORKS,
-  DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS,
-  DAILY_PICKS_FALLBACK_TH_WORKS,
+  DAILY_PICKS_FALLBACK_TH_OTHER_WORKS,
 } from '../../src/data/dailyPicksFallback'
+import { THAIJO_DAILY_POOL } from '../../src/data/thaijoDailyPool'
 import type {
   DailyPicksResponse,
   DailyPicksSource,
@@ -37,13 +38,14 @@ import type {
 } from '../../src/types/paper'
 import {
   buildEnDailyPicksQueryParams,
-  buildThBackfillDailyPicksQueryParams,
-  buildThJournalDailyPicksQueryParams,
+  buildThOtherForensicDailyPicksQueryParams,
+  buildThThaijoDailyPicksQueryParams,
   extractYearFromDateISO,
   formatThaiDateFromISO,
   getBangkokDateISO,
-  isEligibleDailyWork,
+  rankDailyCandidates,
   selectDailyCuratedPicks,
+  selectThaiDailyPicks,
 } from '../../src/utils/dailyRanking'
 import { buildScimagoIndex, buildTciIndex } from '../../src/utils/issn'
 import type {
@@ -55,11 +57,10 @@ import type {
 const OPENALEX_UPSTREAM_WORKS_URL = 'https://api.openalex.org/works'
 export const LIVE_CACHE_TTL_SECONDS = 86_400 // 24 hours
 export const FALLBACK_CACHE_TTL_SECONDS = 300 // 5 minutes
-export const CACHE_VERSION = 'dp-v2'
+export const CACHE_VERSION = 'dp-v3'
 export const SEQUENTIAL_GAP_MS = 250
 export const RETRY_BACKOFF_MS = 1000
 export const DAILY_PICKS_USER_AGENT = 'ForensicPaperHub/1.0 (SUT Forensic Lab)'
-const THAI_BACKFILL_THRESHOLD = 10
 const TRANSIENT_RETRY_STATUSES = new Set([429, 503])
 
 const SCIMAGO_DATASET = scimagoRaw as ScimagoDataset
@@ -267,7 +268,8 @@ export async function handleDailyPicks(
   }
 
   const enParams = buildEnDailyPicksQueryParams(currentYear, SCIMAGO_DATASET)
-  const thJournalParams = buildThJournalDailyPicksQueryParams(currentYear)
+  const thThaijoParams = buildThThaijoDailyPicksQueryParams()
+  const thOtherParams = buildThOtherForensicDailyPicksQueryParams()
 
   // 1. Fetch EN pool sequentially first (filter-only, 0 boolean operators)
   let enWorks: OpenAlexWork[] = []
@@ -285,43 +287,42 @@ export async function handleDailyPicks(
     enLiveSucceeded = false
   }
 
-  // Polite gap before TH journal pool request
+  // Polite gap before TH ThaiJO ISSN pool request
   await sleepImpl(sequentialGapMs)
 
-  // 2. Fetch TH journal pool sequentially (2 OR operators max)
-  let thJournalWorks: OpenAlexWork[] = []
-  let thJournalSucceeded = false
+  // 2. Fetch live OpenAlex ThaiJO ISSN pool sequentially (filter-only, 0 boolean operators)
+  let thThaijoLiveWorks: OpenAlexWork[] = []
+  let thThaijoLiveSucceeded = false
   try {
-    thJournalWorks = await fetchOpenAlexPoolWithRetry(
-      thJournalParams,
+    thThaijoLiveWorks = await fetchOpenAlexPoolWithRetry(
+      thThaijoParams,
       env,
       fetchImpl,
       sleepImpl,
       retryBackoffMs,
     )
-    thJournalSucceeded = true
+    thThaijoLiveSucceeded = true
   } catch {
-    thJournalSucceeded = false
+    thThaijoLiveSucceeded = false
   }
 
-  // 3. Optional TH backfill sequentially ONLY if TH journal succeeded and eligible count < 10
-  let thBackfillWorks: OpenAlexWork[] = []
-  const eligibleThJournalCount = thJournalWorks.filter(isEligibleDailyWork).length
-  if (thJournalSucceeded && eligibleThJournalCount < THAI_BACKFILL_THRESHOLD) {
-    await sleepImpl(sequentialGapMs)
-    const thBackfillParams = buildThBackfillDailyPicksQueryParams(currentYear)
-    try {
-      thBackfillWorks = await fetchOpenAlexPoolWithRetry(
-        thBackfillParams,
-        env,
-        fetchImpl,
-        sleepImpl,
-        retryBackoffMs,
-      )
-    } catch {
-      // Keep any live TH journal candidates we already received; fallback fills any remaining gap below
-      thBackfillWorks = []
-    }
+  // Polite gap before TH Other Forensic pool request
+  await sleepImpl(sequentialGapMs)
+
+  // 3. Fetch live OpenAlex TH forensic pool sequentially (`search=forensic`, 0 boolean operators)
+  let thOtherLiveWorks: OpenAlexWork[] = []
+  let thOtherLiveSucceeded = false
+  try {
+    thOtherLiveWorks = await fetchOpenAlexPoolWithRetry(
+      thOtherParams,
+      env,
+      fetchImpl,
+      sleepImpl,
+      retryBackoffMs,
+    )
+    thOtherLiveSucceeded = true
+  } catch {
+    thOtherLiveSucceeded = false
   }
 
   // Score & rotate live EN picks, or fall back cleanly to the live-verified EN fallback pool
@@ -347,44 +348,29 @@ export async function handleDailyPicks(
     })
   }
 
-  // Score & rotate live TH picks, or fall back cleanly to the live-verified TH fallback pool
-  let thUsedFallback = false
-  let thPapers = thJournalSucceeded
-    ? selectDailyCuratedPicks(thJournalWorks, {
-        dateISO,
+  // Compose exact 3 Thai-Language (ThaiJO) + 2 Other Interesting Thai Forensic picks
+  const liveOtherRelevantCount = thOtherLiveSucceeded
+    ? rankDailyCandidates(thOtherLiveWorks, {
         pool: 'th',
-        count: 5,
+        currentYear,
         scimagoIndex: SCIMAGO_INDEX,
         tciIndex: TCI_INDEX,
-        backfillWorks: thBackfillWorks,
-      })
-    : []
+        langBucket: 'th-other',
+      }).length
+    : 0
 
-  if (thPapers.length === 0) {
-    thUsedFallback = true
-    thPapers = selectDailyCuratedPicks(DAILY_PICKS_FALLBACK_TH_WORKS, {
-      dateISO,
-      pool: 'th',
-      count: 5,
-      scimagoIndex: SCIMAGO_INDEX,
-      tciIndex: TCI_INDEX,
-      backfillWorks: DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS,
-    })
-  } else if (thPapers.length < 5) {
-    // Supplement partial live TH picks with verified fallback pool so students always see 5 TH picks
-    thUsedFallback = true
-    thPapers = selectDailyCuratedPicks(
-      [...thJournalWorks, ...DAILY_PICKS_FALLBACK_TH_WORKS],
-      {
-        dateISO,
-        pool: 'th',
-        count: 5,
-        scimagoIndex: SCIMAGO_INDEX,
-        tciIndex: TCI_INDEX,
-        backfillWorks: [...thBackfillWorks, ...DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS],
-      },
-    )
-  }
+  const thUsedFallback =
+    !thThaijoLiveSucceeded || !thOtherLiveSucceeded || liveOtherRelevantCount < 2
+
+  const thPapers = selectThaiDailyPicks({
+    dateISO,
+    scimagoIndex: SCIMAGO_INDEX,
+    tciIndex: TCI_INDEX,
+    thaijoLiveWorks: thThaijoLiveSucceeded ? thThaijoLiveWorks : [],
+    thaijoCuratedPool: THAIJO_DAILY_POOL,
+    otherThaiLiveWorks: thOtherLiveSucceeded ? thOtherLiveWorks : [],
+    otherThaiFallbackPool: DAILY_PICKS_FALLBACK_TH_OTHER_WORKS,
+  })
 
   const usedFallback = enUsedFallback || thUsedFallback
   const source: DailyPicksSource = usedFallback ? 'fallback' : 'live'

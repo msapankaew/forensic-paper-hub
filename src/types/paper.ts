@@ -87,6 +87,9 @@ export interface OpenAlexWork {
   primary_location?: OpenAlexPrimaryLocation | null
   authorships?: OpenAlexAuthorship[] | null
   abstract_inverted_index?: Record<string, number[]> | null
+  topics?: Array<{
+    display_name?: string | null
+  }> | null
   biblio?: {
     volume?: string | null
     issue?: string | null
@@ -159,6 +162,8 @@ export type ForensicTrackId =
   | 'transfer-persistence'
   | 'forensic-genetics'
 
+export type ThaiDailyLangBucket = 'th-thaijo' | 'th-other'
+
 export interface DailyPick extends PaperItem {
   publicationDate: string | null
   interestScore: number
@@ -166,6 +171,7 @@ export interface DailyPick extends PaperItem {
   matchedKeyword: string
   trackId: ForensicTrackId
   trackLabel: string
+  langBucket?: ThaiDailyLangBucket
   isThaiAffiliatedBackfill?: boolean
 }
 

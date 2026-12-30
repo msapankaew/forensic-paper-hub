@@ -1,8 +1,8 @@
 import {
   DAILY_PICKS_FALLBACK_EN_WORKS,
-  DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS,
-  DAILY_PICKS_FALLBACK_TH_WORKS,
+  DAILY_PICKS_FALLBACK_TH_OTHER_WORKS,
 } from '../data/dailyPicksFallback'
+import { THAIJO_DAILY_POOL } from '../data/thaijoDailyPool'
 import type {
   DailyPicksResponse,
   OpenAlexResponse,
@@ -13,13 +13,14 @@ import type {
 } from '../types/paper'
 import {
   buildEnDailyPicksQueryParams,
-  buildThBackfillDailyPicksQueryParams,
-  buildThJournalDailyPicksQueryParams,
+  buildThOtherForensicDailyPicksQueryParams,
+  buildThThaijoDailyPicksQueryParams,
   extractYearFromDateISO,
   formatThaiDateFromISO,
   getBangkokDateISO,
-  isEligibleDailyWork,
+  rankDailyCandidates,
   selectDailyCuratedPicks,
+  selectThaiDailyPicks,
 } from '../utils/dailyRanking'
 import { isLocalhostHostname } from '../utils/url'
 import { APP_BUILD_ID } from '../utils/version'
@@ -29,7 +30,6 @@ import { OPENALEX_DIRECT_ENDPOINT, OpenAlexError } from './openalex'
 export const DAILY_PICKS_ENDPOINT = '/api/daily-picks'
 export const DAILY_PICKS_CLIENT_CACHE_TTL_MS = 6 * 60 * 60 * 1000 // 6 hours (live data)
 export const DAILY_PICKS_FALLBACK_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes (fallback data)
-const THAI_BACKFILL_THRESHOLD = 10
 const LOCAL_SEQUENTIAL_GAP_MS = 250
 
 export interface FetchDailyPicksOptions {
@@ -140,9 +140,9 @@ async function fetchDirectPool(
 
 /**
  * Localhost-only fallback for `vite preview` (without Cloudflare Wrangler).
- * Fetches EN, TH journal, and optional TH backfill strictly sequentially (never Promise.all)
- * using the same compact <= 2 OR query builders, and degrades cleanly to the verified
- * real-paper fallback pool if live OpenAlex rate-limits the local IP.
+ * Fetches EN, TH ThaiJO ISSN, and TH Other Forensic pools strictly sequentially
+ * (never Promise.all) using 0-boolean-operator queries, and composes the exact
+ * 3 Thai-Language (ThaiJO) + 2 Other Thai Forensic picks.
  */
 async function fetchDailyPicksLocalhostFallback(
   dateISO: string,
@@ -151,7 +151,8 @@ async function fetchDailyPicksLocalhostFallback(
   const sleepImpl = options.sleepImpl ?? defaultSleep
   const currentYear = extractYearFromDateISO(dateISO)
   const enParams = buildEnDailyPicksQueryParams(currentYear, options.scimagoDataset)
-  const thJournalParams = buildThJournalDailyPicksQueryParams(currentYear)
+  const thThaijoParams = buildThThaijoDailyPicksQueryParams()
+  const thOtherParams = buildThOtherForensicDailyPicksQueryParams()
 
   let enWorks: OpenAlexWork[] = []
   let enLiveSucceeded = false
@@ -167,32 +168,30 @@ async function fetchDailyPicksLocalhostFallback(
 
   await sleepImpl(LOCAL_SEQUENTIAL_GAP_MS)
 
-  let thJournalWorks: OpenAlexWork[] = []
-  let thJournalSucceeded = false
+  let thThaijoLiveWorks: OpenAlexWork[] = []
+  let thThaijoLiveSucceeded = false
   try {
-    thJournalWorks = await fetchDirectPool(thJournalParams, options.signal)
-    thJournalSucceeded = true
+    thThaijoLiveWorks = await fetchDirectPool(thThaijoParams, options.signal)
+    thThaijoLiveSucceeded = true
   } catch (err) {
     if (isAbortError(err)) {
       throw err
     }
-    thJournalSucceeded = false
+    thThaijoLiveSucceeded = false
   }
 
-  const eligibleThJournalCount = thJournalWorks.filter(isEligibleDailyWork).length
-  let thBackfillWorks: OpenAlexWork[] = []
+  await sleepImpl(LOCAL_SEQUENTIAL_GAP_MS)
 
-  if (thJournalSucceeded && eligibleThJournalCount < THAI_BACKFILL_THRESHOLD) {
-    await sleepImpl(LOCAL_SEQUENTIAL_GAP_MS)
-    const thBackfillParams = buildThBackfillDailyPicksQueryParams(currentYear)
-    try {
-      thBackfillWorks = await fetchDirectPool(thBackfillParams, options.signal)
-    } catch (err) {
-      if (isAbortError(err)) {
-        throw err
-      }
-      thBackfillWorks = []
+  let thOtherLiveWorks: OpenAlexWork[] = []
+  let thOtherLiveSucceeded = false
+  try {
+    thOtherLiveWorks = await fetchDirectPool(thOtherParams, options.signal)
+    thOtherLiveSucceeded = true
+  } catch (err) {
+    if (isAbortError(err)) {
+      throw err
     }
+    thOtherLiveSucceeded = false
   }
 
   let enUsedFallback = false
@@ -217,42 +216,28 @@ async function fetchDailyPicksLocalhostFallback(
     })
   }
 
-  let thUsedFallback = false
-  let thPapers = thJournalSucceeded
-    ? selectDailyCuratedPicks(thJournalWorks, {
-        dateISO,
+  const liveOtherRelevantCount = thOtherLiveSucceeded
+    ? rankDailyCandidates(thOtherLiveWorks, {
         pool: 'th',
-        count: 5,
+        currentYear,
         scimagoIndex: options.scimagoIndex,
         tciIndex: options.tciIndex,
-        backfillWorks: thBackfillWorks,
-      })
-    : []
+        langBucket: 'th-other',
+      }).length
+    : 0
 
-  if (thPapers.length === 0) {
-    thUsedFallback = true
-    thPapers = selectDailyCuratedPicks(DAILY_PICKS_FALLBACK_TH_WORKS, {
-      dateISO,
-      pool: 'th',
-      count: 5,
-      scimagoIndex: options.scimagoIndex,
-      tciIndex: options.tciIndex,
-      backfillWorks: DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS,
-    })
-  } else if (thPapers.length < 5) {
-    thUsedFallback = true
-    thPapers = selectDailyCuratedPicks(
-      [...thJournalWorks, ...DAILY_PICKS_FALLBACK_TH_WORKS],
-      {
-        dateISO,
-        pool: 'th',
-        count: 5,
-        scimagoIndex: options.scimagoIndex,
-        tciIndex: options.tciIndex,
-        backfillWorks: [...thBackfillWorks, ...DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS],
-      },
-    )
-  }
+  const thUsedFallback =
+    !thThaijoLiveSucceeded || !thOtherLiveSucceeded || liveOtherRelevantCount < 2
+
+  const thPapers = selectThaiDailyPicks({
+    dateISO,
+    scimagoIndex: options.scimagoIndex,
+    tciIndex: options.tciIndex,
+    thaijoLiveWorks: thThaijoLiveSucceeded ? thThaijoLiveWorks : [],
+    thaijoCuratedPool: THAIJO_DAILY_POOL,
+    otherThaiLiveWorks: thOtherLiveSucceeded ? thOtherLiveWorks : [],
+    otherThaiFallbackPool: DAILY_PICKS_FALLBACK_TH_OTHER_WORKS,
+  })
 
   return {
     dateISO,

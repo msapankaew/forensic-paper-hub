@@ -7,6 +7,7 @@ import type {
   ScimagoDataset,
   ScimagoJournal,
   TciJournal,
+  ThaiDailyLangBucket,
 } from '../types/paper'
 import { reconstructAbstract } from './abstract'
 import {
@@ -198,6 +199,8 @@ export const FORENSIC_TRACK_DEFINITIONS: ForensicTrackDefinition[] = [
       { pattern: 'ดีเอ็นเอสัมผัส', enKeyword: 'touch DNA', thKeyword: 'ดีเอ็นเอสัมผัส' },
       { pattern: 'ดีเอ็นเอปริมาณน้อย', enKeyword: 'trace DNA', thKeyword: 'ดีเอ็นเอปริมาณน้อย' },
       { pattern: 'รอยลายนิ้วมือแฝง', enKeyword: 'fingermark', thKeyword: 'รอยลายนิ้วมือแฝง' },
+      { pattern: 'ลายนิ้วมือแฝง', enKeyword: 'fingermark', thKeyword: 'ลายนิ้วมือแฝง' },
+      { pattern: 'ลายนิ้วมือ', enKeyword: 'fingerprint', thKeyword: 'รอยลายนิ้วมือแฝง' },
     ],
   },
   {
@@ -220,11 +223,24 @@ export const FORENSIC_TRACK_DEFINITIONS: ForensicTrackDefinition[] = [
       { pattern: 'forensic toxicology', enKeyword: 'forensic toxicology', thKeyword: 'นิติพิษวิทยา' },
       { pattern: 'toxicology', enKeyword: 'forensic toxicology', thKeyword: 'นิติพิษวิทยา' },
       { pattern: 'forensic genetics', enKeyword: 'STR profiling', thKeyword: 'นิติพันธุศาสตร์' },
+      { pattern: 'เขม่าดินปืน', enKeyword: 'gunshot residue', thKeyword: 'เขม่าดินปืน' },
+      { pattern: 'อาวุธปืน', enKeyword: 'ballistics', thKeyword: 'อาวุธปืน' },
+      { pattern: 'ปลอกกระสุน', enKeyword: 'ballistics', thKeyword: 'อาวุธปืน' },
+      { pattern: 'พยานหลักฐานอิเล็กทรอนิกส์', enKeyword: 'digital forensics', thKeyword: 'พยานหลักฐานอิเล็กทรอนิกส์' },
+      { pattern: 'คลาวด์ดิจิทัล', enKeyword: 'digital forensics', thKeyword: 'พยานหลักฐานอิเล็กทรอนิกส์' },
+      { pattern: 'ชันสูตร', enKeyword: 'autopsy', thKeyword: 'นิติเวชศาสตร์' },
+      { pattern: 'ศพนิรนาม', enKeyword: 'forensic anthropology', thKeyword: 'นิติเวชศาสตร์' },
       { pattern: 'นิติพันธุศาสตร์', enKeyword: 'STR profiling', thKeyword: 'นิติพันธุศาสตร์' },
       { pattern: 'นิติพิษวิทยา', enKeyword: 'forensic toxicology', thKeyword: 'นิติพิษวิทยา' },
+      { pattern: 'พิษวิทยา', enKeyword: 'forensic toxicology', thKeyword: 'นิติพิษวิทยา' },
+      { pattern: 'ยาเสพติด', enKeyword: 'forensic toxicology', thKeyword: 'นิติพิษวิทยา' },
+      { pattern: 'กระท่อม', enKeyword: 'forensic toxicology', thKeyword: 'นิติพิษวิทยา' },
+      { pattern: 'กัญชา', enKeyword: 'forensic toxicology', thKeyword: 'นิติพิษวิทยา' },
       { pattern: 'นิติเวชศาสตร์', enKeyword: 'forensic', thKeyword: 'นิติเวชศาสตร์' },
       { pattern: 'นิติวิทยาศาสตร์สัตว์ป่า', enKeyword: 'wildlife forensic', thKeyword: 'นิติวิทยาศาสตร์สัตว์ป่า' },
+      { pattern: 'สัตว์ป่าของกลาง', enKeyword: 'wildlife forensic', thKeyword: 'นิติวิทยาศาสตร์สัตว์ป่า' },
       { pattern: 'การตรวจพิสูจน์บุคคล', enKeyword: 'STR profiling', thKeyword: 'การตรวจพิสูจน์บุคคล' },
+      { pattern: 'พยานหลักฐาน', enKeyword: 'forensic evidence', thKeyword: 'พยานหลักฐานทางนิติวิทยาศาสตร์' },
       { pattern: 'นิติวิทยาศาสตร์', enKeyword: 'forensic', thKeyword: 'นิติวิทยาศาสตร์' },
       { pattern: 'forensic', enKeyword: 'forensic', thKeyword: 'นิติวิทยาศาสตร์' },
     ],
@@ -247,8 +263,140 @@ export const DAILY_PICKS_OPENALEX_SELECT = [
   'primary_location',
   'authorships',
   'abstract_inverted_index',
+  'topics',
   'biblio',
 ].join(',')
+
+const THAI_SCRIPT_RE = /[ก-๙]/
+
+/**
+ * Returns true if the provided string contains at least one Thai script character (`ก-๙`).
+ */
+export function hasThaiScript(text: string | null | undefined): boolean {
+  return typeof text === 'string' && THAI_SCRIPT_RE.test(text)
+}
+
+/**
+ * Core Thai & international forensic/criminology/toxicology normalized ISSNs
+ * recognized even when `scimagoIndex` is not supplied to `isForensicRelevant()`.
+ */
+const CORE_FORENSIC_JOURNAL_ISSNS = new Set<string>([
+  // Thai core forensic / toxicology / justice journals
+  '24082430',
+  '26730588',
+  '0857264X',
+  '26976307',
+  '29852595',
+  '29852609',
+  // Major SCImago core forensic journals
+  '18724973',
+  '18780326',
+  '03790738',
+  '18726283',
+  '00443433',
+  '09379827',
+  '14371596',
+  '00221198',
+  '15564029',
+  '13550306',
+  '18764452',
+  '1547769X',
+  '15562891',
+  '2589871X',
+  '1752928X',
+  '18787487',
+  '20961790',
+  '24711411',
+  '13446223',
+  '18734162',
+  '25739468',
+  '00258024',
+  '20421818',
+  '2090536X',
+  '01957910',
+  '12218618',
+  '24681709',
+  '01464760',
+  '19452403',
+  '19427603',
+  '19427611',
+  '18608965',
+  '18608973',
+])
+
+const EXPLICIT_FORENSIC_TITLE_OVERRIDE_RE =
+  /\bforensic\w*\b|นิติวิทยา|นิติเวช|อาชญาวิทยา/i
+
+const HARD_NOISE_EXCLUSION_RE =
+  /\b(mycosphere|fungal|fungi|mycolog\w*|phylogenom\w*|sordariomycetes|novel\s+species|lignocellulosic|biomass|bioproducts?|botany|botanical|agronomy|crops?|cropping|aquaculture|fisher(?:y|ies))\b/i
+
+const FORENSIC_SIGNAL_EN_RE =
+  /\b(forensic\w*|criminolog\w*|criminalistics|postmortem|post-mortem|autopsy|crime\s+scene|fingermarks?|fingerprints?|touch\s+dna|trace\s+dna|shedder|latent\s+dna|bloodstain\w*|ballistic\w*|gunshot\s+residue|homicide|toxicolog\w*|str\s+typing|str\s+profiling|y-str|x-str|dna\s+profiling|legal\s+medicine|medicolegal|medico-legal|questioned\s+document\w*|sexual\s+assault\s+evidence|human\s+identification)\b/i
+
+const FORENSIC_SIGNAL_TH_RE =
+  /(นิติวิทยา|นิติเวช|อาชญาวิทยา|พิษวิทยา|รอยลายนิ้วมือ|ลายนิ้วมือแฝง|ลายนิ้วมือ|ดีเอ็นเอสัมผัส|ดีเอ็นเอแฝง|พยานหลักฐาน|วัตถุพยาน|สถานที่เกิดเหตุ|ที่เกิดเหตุ|คราบเลือด|ชันสูตร|ตรวจพิสูจน์|ยาเสพติด|สารเสพติด|สารพิษ|เขม่าดินปืน|อาวุธปืน|ปลอกกระสุน|นิติพันธุศาสตร์|นิติพิษวิทยา|ศพนิรนาม|สัตว์ป่าของกลาง|สกัดดีเอ็นเอจากกระดาษซับเลือด|เก็บรักษาดีเอ็นเอ)/
+
+/**
+ * Strict, pure forensic-relevance gate & anti-noise filter.
+ * Rejects non-forensic biology/mycology/agriculture/biomass noise (e.g. Mycosphere,
+ * Lignocellulosic Biomass) before scoring and requires either a core forensic/criminology/
+ * toxicology journal ISSN or an explicit forensic/legal-medicine/crime-evidence signal
+ * in the title, abstract, or topics.
+ */
+export function isForensicRelevant(
+  work: OpenAlexWork,
+  scimagoIndex?: Map<string, ScimagoJournal>,
+): boolean {
+  if (!work) {
+    return false
+  }
+
+  const title = (work.title || work.display_name || '').trim()
+  if (!title) {
+    return false
+  }
+
+  const abstractText = reconstructAbstract(work.abstract_inverted_index) ?? ''
+  const source = work.primary_location?.source
+  const journalName = source?.display_name?.trim() ?? ''
+  const topicsText = (work.topics ?? [])
+    .map((topic) => topic?.display_name?.trim() ?? '')
+    .filter(Boolean)
+    .join(' ')
+
+  const combinedText = `${title} ${journalName} ${abstractText} ${topicsText}`
+
+  // 1. Hard exclusions for mycology/agriculture/biomass noise unless title explicitly names forensic/criminology
+  if (!EXPLICIT_FORENSIC_TITLE_OVERRIDE_RE.test(title)) {
+    if (HARD_NOISE_EXCLUSION_RE.test(combinedText)) {
+      return false
+    }
+  }
+
+  // 2. Core forensic/criminology/toxicology journal check (ThaiJO + SCImago)
+  const rawIssns = source?.issn ?? []
+  const issnL = source?.issn_l ?? null
+  const normalizedCandidates = [issnL, ...rawIssns]
+    .map((value) => normalizeIssn(value))
+    .filter((value): value is string => value !== null)
+
+  for (const issn of normalizedCandidates) {
+    if (CORE_FORENSIC_JOURNAL_ISSNS.has(issn)) {
+      return true
+    }
+  }
+
+  if (scimagoIndex) {
+    const scimagoMatch = matchScimagoJournal(rawIssns, issnL, scimagoIndex)
+    if (scimagoMatch?.isCoreForensic) {
+      return true
+    }
+  }
+
+  // 3. Explicit forensic / legal-medicine / crime-evidence signal in title, abstract, or topics
+  const contentText = `${title} ${abstractText} ${topicsText}`
+  return FORENSIC_SIGNAL_EN_RE.test(contentText) || FORENSIC_SIGNAL_TH_RE.test(contentText)
+}
 
 /**
  * Returns today's calendar date in Asia/Bangkok (UTC+07:00, no DST) as YYYY-MM-DD.
@@ -311,6 +459,25 @@ export function normalizeDoi(doi?: string | null): string | null {
     .replace(/^doi:\s*/i, '')
     .trim()
     .toLowerCase()
+  return cleaned.length > 0 ? cleaned : null
+}
+
+function normalizeUrlForDedup(url?: string | null): string | null {
+  if (!url || typeof url !== 'string') {
+    return null
+  }
+  const cleaned = url.trim().toLowerCase().replace(/\/+$/, '')
+  return cleaned.length > 0 ? cleaned : null
+}
+
+function normalizeTitleForDedup(title?: string | null): string | null {
+  if (!title || typeof title !== 'string') {
+    return null
+  }
+  const cleaned = title
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
   return cleaned.length > 0 ? cleaned : null
 }
 
@@ -491,11 +658,62 @@ export function buildHighlightReason(
     'scimagoMatch' | 'tciMatch' | 'resolvedUrl' | 'isOpenAccess' | 'type'
   >,
   breakdown: DailyScoreBreakdown,
-  options: { pool: DailyPool; isThaiAffiliatedBackfill?: boolean },
+  options: {
+    pool: DailyPool
+    isThaiAffiliatedBackfill?: boolean
+    langBucket?: ThaiDailyLangBucket
+  },
 ): string {
   const parts: string[] = []
   const isThaiJo = isThaiJoUrl(paper.resolvedUrl)
   const isReview = paper.type?.trim().toLowerCase() === 'review'
+
+  if (options.langBucket === 'th-thaijo') {
+    parts.push('ภาษาไทย')
+    parts.push('ThaiJO')
+    if (paper.tciMatch) {
+      parts.push(paper.tciMatch.tier)
+    } else if (isReview) {
+      parts.push('Review')
+    }
+    return parts.slice(0, 3).join(' · ')
+  }
+
+  if (options.langBucket === 'th-other') {
+    if (paper.scimagoMatch) {
+      parts.push('งานวิจัยไทย')
+      parts.push(paper.scimagoMatch.quartile)
+      if (breakdown.velocity >= 15) {
+        parts.push('อ้างอิงสูง')
+      } else if (breakdown.recency >= 16) {
+        parts.push('งานวิจัยใหม่')
+      } else if (isReview) {
+        parts.push('Review')
+      }
+      return parts.slice(0, 3).join(' · ')
+    }
+    if (paper.tciMatch) {
+      parts.push('วารสารไทย')
+      parts.push(paper.tciMatch.tier)
+      if (breakdown.velocity >= 15) {
+        parts.push('อ้างอิงสูง')
+      } else if (isReview) {
+        parts.push('Review')
+      }
+      return parts.slice(0, 3).join(' · ')
+    }
+    parts.push('งานวิจัยไทย')
+    if (breakdown.velocity >= 12) {
+      parts.push('อ้างอิงสูง')
+    } else if (breakdown.recency >= 16) {
+      parts.push('งานวิจัยใหม่')
+    } else if (paper.isOpenAccess) {
+      parts.push('Open Access')
+    } else {
+      parts.push('นิติวิทยาศาสตร์')
+    }
+    return parts.slice(0, 3).join(' · ')
+  }
 
   if (options.isThaiAffiliatedBackfill) {
     parts.push('นักวิจัยไทย')
@@ -544,6 +762,7 @@ function mapWorkToDailyPick(
     scimagoIndex: Map<string, ScimagoJournal>
     tciIndex: Map<string, TciJournal>
     isThaiAffiliatedBackfill?: boolean
+    langBucket?: ThaiDailyLangBucket
   },
 ): DailyPick {
   const authors = (work.authorships ?? [])
@@ -604,6 +823,7 @@ function mapWorkToDailyPick(
     {
       pool: options.pool,
       isThaiAffiliatedBackfill: options.isThaiAffiliatedBackfill,
+      langBucket: options.langBucket,
     },
   )
 
@@ -637,6 +857,7 @@ function mapWorkToDailyPick(
     matchedKeyword: classification.matchedKeyword,
     trackId: classification.trackId,
     trackLabel: classification.trackLabel,
+    ...(options.langBucket ? { langBucket: options.langBucket } : {}),
     ...(options.isThaiAffiliatedBackfill ? { isThaiAffiliatedBackfill: true } : {}),
   }
 }
@@ -657,8 +878,9 @@ export function compareDailyPicks(a: DailyPick, b: DailyPick): number {
 }
 
 /**
- * Filters eligible works, scores them, deduplicates strictly by OpenAlex work ID and
- * normalized DOI (retaining the highest-ranked entry), and returns a strictly sorted array.
+ * Filters eligible & forensic-relevant works, scores them, deduplicates strictly by
+ * OpenAlex work ID, normalized DOI, normalized URL, and normalized title (retaining the
+ * highest-ranked entry), and returns a strictly sorted array.
  */
 export function rankDailyCandidates(
   works: OpenAlexWork[],
@@ -668,8 +890,12 @@ export function rankDailyCandidates(
     scimagoIndex: Map<string, ScimagoJournal>
     tciIndex: Map<string, TciJournal>
     isThaiAffiliatedBackfill?: boolean
+    langBucket?: ThaiDailyLangBucket
+    requireThaiTitle?: boolean
     excludeIds?: Set<string>
     excludeDois?: Set<string>
+    excludeUrls?: Set<string>
+    excludeTitles?: Set<string>
   },
 ): DailyPick[] {
   const scored: DailyPick[] = []
@@ -678,14 +904,36 @@ export function rankDailyCandidates(
     if (!isEligibleDailyWork(work)) {
       continue
     }
+    if (!isForensicRelevant(work, options.scimagoIndex)) {
+      continue
+    }
+    const rawTitle = (work.title || work.display_name || '').trim()
+    if (options.requireThaiTitle && !hasThaiScript(rawTitle)) {
+      continue
+    }
+
     const idKey = work.id.trim().toLowerCase()
     const doiKey = normalizeDoi(work.doi)
+    const resolvedUrl = resolvePaperUrl(
+      work.doi,
+      work.primary_location?.landing_page_url ?? work.open_access?.oa_url,
+    )
+    const urlKey = normalizeUrlForDedup(resolvedUrl)
+    const titleKey = normalizeTitleForDedup(rawTitle)
+
     if (options.excludeIds?.has(idKey)) {
       continue
     }
     if (doiKey && options.excludeDois?.has(doiKey)) {
       continue
     }
+    if (urlKey && options.excludeUrls?.has(urlKey)) {
+      continue
+    }
+    if (titleKey && options.excludeTitles?.has(titleKey)) {
+      continue
+    }
+
     scored.push(mapWorkToDailyPick(work, options))
   }
 
@@ -694,20 +942,38 @@ export function rankDailyCandidates(
 
   const seenIds = new Set<string>()
   const seenDois = new Set<string>()
+  const seenUrls = new Set<string>()
+  const seenTitles = new Set<string>()
   const deduped: DailyPick[] = []
 
   for (const pick of scored) {
     const idKey = pick.id.trim().toLowerCase()
     const doiKey = normalizeDoi(pick.doi)
+    const urlKey = normalizeUrlForDedup(pick.resolvedUrl)
+    const titleKey = normalizeTitleForDedup(pick.title)
+
     if (seenIds.has(idKey)) {
       continue
     }
     if (doiKey && seenDois.has(doiKey)) {
       continue
     }
+    if (urlKey && seenUrls.has(urlKey)) {
+      continue
+    }
+    if (titleKey && seenTitles.has(titleKey)) {
+      continue
+    }
+
     seenIds.add(idKey)
     if (doiKey) {
       seenDois.add(doiKey)
+    }
+    if (urlKey) {
+      seenUrls.add(urlKey)
+    }
+    if (titleKey) {
+      seenTitles.add(titleKey)
     }
     deduped.push(pick)
   }
@@ -840,10 +1106,20 @@ export function selectDailyCuratedPicks(
     primarySelected.map((p) => p.id.trim().toLowerCase()),
   )
   const excludeDois = new Set<string>()
+  const excludeUrls = new Set<string>()
+  const excludeTitles = new Set<string>()
   for (const p of primarySelected) {
     const normDoi = normalizeDoi(p.doi)
     if (normDoi) {
       excludeDois.add(normDoi)
+    }
+    const normUrl = normalizeUrlForDedup(p.resolvedUrl)
+    if (normUrl) {
+      excludeUrls.add(normUrl)
+    }
+    const normTitle = normalizeTitleForDedup(p.title)
+    if (normTitle) {
+      excludeTitles.add(normTitle)
     }
   }
 
@@ -855,6 +1131,8 @@ export function selectDailyCuratedPicks(
     isThaiAffiliatedBackfill: true,
     excludeIds,
     excludeDois,
+    excludeUrls,
+    excludeTitles,
   })
 
   const remaining = count - primarySelected.length
@@ -868,13 +1146,147 @@ export function selectDailyCuratedPicks(
   return [...primarySelected, ...backfillSelected]
 }
 
+export interface SelectThaiDailyPicksOptions {
+  dateISO: string
+  scimagoIndex: Map<string, ScimagoJournal>
+  tciIndex: Map<string, TciJournal>
+  thaijoLiveWorks?: OpenAlexWork[]
+  thaijoCuratedPool: OpenAlexWork[]
+  otherThaiLiveWorks?: OpenAlexWork[]
+  otherThaiFallbackPool?: OpenAlexWork[]
+  thaijoCount?: number
+  otherCount?: number
+  maxPoolSize?: number
+}
+
+/**
+ * Selects the exact 3+2 Thai Daily Curated Picks composition deterministically by Bangkok date:
+ *   - First 3 slots (`langBucket: 'th-thaijo'`): Thai-script forensic papers from ThaiJO / TCI
+ *     (merging live OpenAlex Thai-script hits with the live-verified ThaiJO database).
+ *   - Next 2 slots (`langBucket: 'th-other'`): Other interesting forensic-relevant Thai papers
+ *     (prioritizing live OpenAlex TH forensic hits, falling back to verified Thai-authored
+ *     forensic papers only if live returns < 2).
+ */
+export function selectThaiDailyPicks(options: SelectThaiDailyPicksOptions): DailyPick[] {
+  const thaijoCount = options.thaijoCount ?? 3
+  const otherCount = options.otherCount ?? 2
+  const maxPoolSize = options.maxPoolSize ?? 25
+  const currentYear = extractYearFromDateISO(options.dateISO)
+
+  // 1. First 3 Slots: Thai-language ThaiJO forensic papers (strictly Thai-script title + forensic relevant)
+  const mergedThaijoCandidates: OpenAlexWork[] = [
+    ...(options.thaijoLiveWorks ?? []),
+    ...options.thaijoCuratedPool,
+  ]
+
+  const rankedThaijo = rankDailyCandidates(mergedThaijoCandidates, {
+    pool: 'th',
+    currentYear,
+    scimagoIndex: options.scimagoIndex,
+    tciIndex: options.tciIndex,
+    langBucket: 'th-thaijo',
+    requireThaiTitle: true,
+  })
+
+  const selectedThaijo = selectRotatedCohort(
+    rankedThaijo,
+    options.dateISO,
+    thaijoCount,
+    maxPoolSize,
+  )
+
+  // Build strict exclusion sets so slots 4-5 never duplicate slots 1-3
+  const excludeIds = new Set<string>()
+  const excludeDois = new Set<string>()
+  const excludeUrls = new Set<string>()
+  const excludeTitles = new Set<string>()
+
+  const recordExcluded = (pick: DailyPick) => {
+    excludeIds.add(pick.id.trim().toLowerCase())
+    const normDoi = normalizeDoi(pick.doi)
+    if (normDoi) {
+      excludeDois.add(normDoi)
+    }
+    const normUrl = normalizeUrlForDedup(pick.resolvedUrl)
+    if (normUrl) {
+      excludeUrls.add(normUrl)
+    }
+    const normTitle = normalizeTitleForDedup(pick.title)
+    if (normTitle) {
+      excludeTitles.add(normTitle)
+    }
+  }
+
+  for (const pick of selectedThaijo) {
+    recordExcluded(pick)
+  }
+
+  // 2. Next 2 Slots: Other interesting Thai forensic papers (live first, verified fallback only if < 2)
+  const rankedOtherLive = rankDailyCandidates(options.otherThaiLiveWorks ?? [], {
+    pool: 'th',
+    currentYear,
+    scimagoIndex: options.scimagoIndex,
+    tciIndex: options.tciIndex,
+    langBucket: 'th-other',
+    excludeIds,
+    excludeDois,
+    excludeUrls,
+    excludeTitles,
+  })
+
+  let selectedOther: DailyPick[] = []
+  if (rankedOtherLive.length >= otherCount) {
+    selectedOther = selectRotatedCohort(
+      rankedOtherLive,
+      options.dateISO,
+      otherCount,
+      maxPoolSize,
+    )
+  } else {
+    selectedOther = [...rankedOtherLive]
+    for (const pick of selectedOther) {
+      recordExcluded(pick)
+    }
+    const remainingOther = otherCount - selectedOther.length
+    if (remainingOther > 0 && options.otherThaiFallbackPool?.length) {
+      const rankedOtherFallback = rankDailyCandidates(options.otherThaiFallbackPool, {
+        pool: 'th',
+        currentYear,
+        scimagoIndex: options.scimagoIndex,
+        tciIndex: options.tciIndex,
+        langBucket: 'th-other',
+        excludeIds,
+        excludeDois,
+        excludeUrls,
+        excludeTitles,
+      })
+      const rotatedFallback = selectRotatedCohort(
+        rankedOtherFallback,
+        options.dateISO,
+        remainingOther,
+        maxPoolSize,
+      )
+      selectedOther = [...selectedOther, ...rotatedFallback]
+    }
+  }
+
+  return [...selectedThaijo, ...selectedOther]
+}
+
 export const MAX_DAILY_PICKS_BOOLEAN_OPERATORS = 3
-export const COMPACT_THAI_DAILY_SEARCH = 'forensic OR DNA OR toxicology'
+export const THAIJO_DAILY_ISSNS = [
+  '2408-2430',
+  '3057-1286',
+  '0857-264X',
+  '2985-2595',
+  '0125-152X',
+  '2730-2008',
+] as const
 
 /**
  * Counts boolean operators (`OR`/`AND`/`NOT`) in an OpenAlex `search=` expression.
  * OpenAlex rate-limits search-cluster queries with > 5 boolean operators; Daily Picks
- * enforces <= 3 (0 for EN core-ISSN filter-only, 2 for TH compact queries).
+ * enforces <= 3 (in fact, all upstream queries now use 0 boolean operators).
  */
 export function countSearchBooleanOperators(search: string | null | undefined): number {
   if (!search || typeof search !== 'string') {
@@ -887,6 +1299,7 @@ export function countSearchBooleanOperators(search: string | null | undefined): 
 /**
  * Shared OpenAlex query builders for the Daily Curated Picks candidate pools
  * (used by both the Cloudflare Pages Function and localhost-only vite-preview fallback).
+ * ALL query builders use 0 boolean operators (zero 429 search-cluster risk).
  */
 export function buildEnDailyPicksQueryParams(
   currentYear: number,
@@ -920,19 +1333,41 @@ export function buildEnDailyPicksQueryParams(
   return params
 }
 
-export function buildThJournalDailyPicksQueryParams(currentYear: number): URLSearchParams {
+/**
+ * Live OpenAlex ThaiJO query filtered directly by Thailand forensic / medical-science /
+ * toxicology / justice ThaiJO ISSNs (NO `search=` parameter -> 0 boolean operators).
+ */
+export function buildThThaijoDailyPicksQueryParams(): URLSearchParams {
   const params = new URLSearchParams()
-  const fromYear = Math.max(1900, currentYear - 7)
-
-  // Compact 3-term query (exactly 2 OR operators, well under OpenAlex's 5-operator cap)
-  params.set('search', COMPACT_THAI_DAILY_SEARCH)
   params.set(
     'filter',
     [
-      'primary_location.source.country_code:TH',
+      `primary_location.source.issn:${THAIJO_DAILY_ISSNS.join('|')}`,
       'type:article|review',
       'is_retracted:false',
-      `from_publication_date:${fromYear}-01-01`,
+      'from_publication_date:2018-01-01',
+    ].join(','),
+  )
+  params.set('sort', 'publication_date:desc')
+  params.set('per-page', '50')
+  params.set('select', DAILY_PICKS_OPENALEX_SELECT)
+  return params
+}
+
+/**
+ * Live OpenAlex Thai forensic query for the 2 "other interesting Thai forensic" slots.
+ * Uses single-term `search=forensic` (0 boolean operators -> zero search-cluster 429 risk).
+ */
+export function buildThOtherForensicDailyPicksQueryParams(): URLSearchParams {
+  const params = new URLSearchParams()
+  params.set('search', 'forensic')
+  params.set(
+    'filter',
+    [
+      'authorships.institutions.country_code:TH',
+      'type:article|review',
+      'is_retracted:false',
+      'from_publication_date:2020-01-01',
     ].join(','),
   )
   params.set('sort', 'cited_by_count:desc')
@@ -941,23 +1376,10 @@ export function buildThJournalDailyPicksQueryParams(currentYear: number): URLSea
   return params
 }
 
-export function buildThBackfillDailyPicksQueryParams(currentYear: number): URLSearchParams {
-  const params = new URLSearchParams()
-  const fromYear = Math.max(1900, currentYear - 5)
+export function buildThJournalDailyPicksQueryParams(): URLSearchParams {
+  return buildThThaijoDailyPicksQueryParams()
+}
 
-  // Compact 3-term query (exactly 2 OR operators, well under OpenAlex's 5-operator cap)
-  params.set('search', COMPACT_THAI_DAILY_SEARCH)
-  params.set(
-    'filter',
-    [
-      'authorships.institutions.country_code:TH',
-      'type:article|review',
-      'is_retracted:false',
-      `from_publication_date:${fromYear}-01-01`,
-    ].join(','),
-  )
-  params.set('sort', 'cited_by_count:desc')
-  params.set('per-page', '50')
-  params.set('select', DAILY_PICKS_OPENALEX_SELECT)
-  return params
+export function buildThBackfillDailyPicksQueryParams(): URLSearchParams {
+  return buildThOtherForensicDailyPicksQueryParams()
 }

@@ -1,4 +1,5 @@
 import type { OpenAlexWork } from '../types/paper'
+import { THAIJO_DAILY_POOL } from './thaijoDailyPool'
 
 /**
  * Converts a plain abstract string into OpenAlex's `abstract_inverted_index` shape
@@ -425,328 +426,197 @@ export const DAILY_PICKS_FALLBACK_EN_WORKS: OpenAlexWork[] = [
 ]
 
 /**
- * Live-verified Thai TCI / ThaiJO forensic science fallback pool (10 real ThaiJO articles).
- * Every URL was verified live via HTTP 200 against official `tci-thaijo.org` OJS portals
- * (`so02.tci-thaijo.org`, `he02.tci-thaijo.org`, `li01.tci-thaijo.org`) — NEVER fabricated.
+ * Live-verified Thai-language ThaiJO forensic article database (23 authentic articles).
+ * Every title, author list, date, and `https://*.tci-thaijo.org/...` URL is verified live
+ * via HTTP 200 against official ThaiJO OJS portals in `src/data/thaijoDailyPool.ts`.
  */
-export const DAILY_PICKS_FALLBACK_TH_WORKS: OpenAlexWork[] = [
-  {
-    id: 'https://openalex.org/fallback-th-thaijo-jcfs-283069',
-    doi: null,
-    title:
-      'Method Validation for Determination of 11-nor-Δ9-tetrahydrocannabinol-9-carboxylic acid in Urine for Forensic Drug Testing by Liquid Chromatography-Mass Spectrometry',
-    publication_year: 2026,
-    publication_date: '2026-12-16',
-    type: 'article',
-    is_retracted: false,
-    cited_by_count: 2,
-    open_access: {
-      is_oa: true,
-      oa_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/283069',
-    },
-    primary_location: {
-      landing_page_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/283069',
-      source: {
-        display_name: 'Journal of Criminology and Forensic Science',
-        issn_l: '2408-2430',
-        issn: ['2408-2430', '2673-0588'],
-        country_code: 'TH',
-      },
-    },
-    authorships: [
-      { author: { display_name: 'ชุลีพร จันทรเสนา' } },
-      { author: { display_name: 'วรัญญู นาเชียงใต้' } },
-      { author: { display_name: 'อัจจิมา ทองบ่อ' } },
-    ],
-    abstract_inverted_index: toInvertedIndex(
-      'การตรวจสอบความถูกต้องของวิธีวิเคราะห์ปริมาณ 11-nor-Δ9-THC-COOH ในปัสสาวะสำหรับงานตรวจพิสูจน์ด้านนิติพิษวิทยาและนิติวิทยาศาสตร์ โดยเทคนิค Liquid Chromatography-Mass Spectrometry (LC-MS)',
-    ),
-  },
-  {
-    id: 'https://openalex.org/fallback-th-thaijo-jcfs-271292',
-    doi: null,
-    title: 'An Overview of the Development in Forensic Fingerprint Detection',
-    publication_year: 2025,
-    publication_date: '2025-06-02',
-    type: 'review',
-    is_retracted: false,
-    cited_by_count: 4,
-    open_access: {
-      is_oa: true,
-      oa_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/271292',
-    },
-    primary_location: {
-      landing_page_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/271292',
-      source: {
-        display_name: 'Journal of Criminology and Forensic Science',
-        issn_l: '2408-2430',
-        issn: ['2408-2430', '2673-0588'],
-        country_code: 'TH',
-      },
-    },
-    authorships: [{ author: { display_name: 'สุนทรต์ ชูลักษณ์' } }],
-    abstract_inverted_index: toInvertedIndex(
-      'ภาพรวมการพัฒนาวิธีตรวจหารอยลายนิ้วมือแฝงในงานนิติวิทยาศาสตร์ ครอบคลุมเทคนิคทางเคมี ฟลูออเรสเซนต์ และการตรวจพิสูจน์วัตถุพยานจากที่เกิดเหตุ (Fingerprint detection remains an indispensable tool in forensic investigations.)',
-    ),
-  },
-  {
-    id: 'https://openalex.org/fallback-th-thaijo-jcfs-272923',
-    doi: null,
-    title:
-      'Genetic Investigation for Tracing and Verifying the Origins of Confiscated Wildlife',
-    publication_year: 2025,
-    publication_date: '2025-06-02',
-    type: 'article',
-    is_retracted: false,
-    cited_by_count: 3,
-    open_access: {
-      is_oa: true,
-      oa_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/272923',
-    },
-    primary_location: {
-      landing_page_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/272923',
-      source: {
-        display_name: 'Journal of Criminology and Forensic Science',
-        issn_l: '2408-2430',
-        issn: ['2408-2430', '2673-0588'],
-        country_code: 'TH',
-      },
-    },
-    authorships: [
-      { author: { display_name: 'กิติชยา เพ็ญชาติ' } },
-      { author: { display_name: 'ศิริรัตน์ ชูสกุลเกรียง' } },
-      { author: { display_name: 'ณัฐพจน์ วาฤทธิ์' } },
-    ],
-    abstract_inverted_index: toInvertedIndex(
-      'การตรวจพิสูจน์นิติพันธุศาสตร์และนิติวิทยาศาสตร์สัตว์ป่า (wildlife forensic science) เพื่อติดตามและตรวจสอบแหล่งที่มาของสัตว์ป่าของกลางด้วยเครื่องหมายดีเอ็นเอและ DNA barcoding',
-    ),
-  },
-  {
-    id: 'https://openalex.org/fallback-th-thaijo-dmsc-273305',
-    doi: null,
-    title: 'Preservation of DNA and RNA for Molecular Biological Diagnosis',
-    publication_year: 2025,
-    publication_date: '2025-09-24',
-    type: 'review',
-    is_retracted: false,
-    cited_by_count: 3,
-    open_access: {
-      is_oa: true,
-      oa_url: 'https://he02.tci-thaijo.org/index.php/dmsc/article/view/273305',
-    },
-    primary_location: {
-      landing_page_url: 'https://he02.tci-thaijo.org/index.php/dmsc/article/view/273305',
-      source: {
-        display_name: 'Bulletin of the Department of Medical Sciences',
-        issn_l: '3057-1286',
-        issn: ['3057-1286', '3057-1308'],
-        country_code: 'TH',
-      },
-    },
-    authorships: [
-      { author: { display_name: 'กิ่งกาญจน์ รักษ์มณี' } },
-      { author: { display_name: 'ตรีวัฒน์ วัฒนะโชคชัย' } },
-    ],
-    abstract_inverted_index: toInvertedIndex(
-      'การเก็บรักษาดีเอ็นเอและอาร์เอ็นเอเพื่อป้องกันการเสื่อมสลายจากอุณหภูมิ ความชื้น และรังสียูวี สำหรับการสกัดดีเอ็นเอและการตรวจวิเคราะห์ทางชีวโมเลกุลและนิติพันธุศาสตร์',
-    ),
-  },
-  {
-    id: 'https://openalex.org/fallback-th-thaijo-toxicol-268224',
-    doi: null,
-    title:
-      'Mutagenicity Study of Semi-Synthetic 7-Hydroxymitragynine from Mitragyna speciosa Using Salmonella typhimurium and Escherichia coli (WP2 uvrA) by the Ames Test',
-    publication_year: 2025,
-    publication_date: '2025-09-05',
-    type: 'article',
-    is_retracted: false,
-    cited_by_count: 2,
-    open_access: {
-      is_oa: true,
-      oa_url: 'https://li01.tci-thaijo.org/index.php/ThaiJToxicol/article/view/268224',
-    },
-    primary_location: {
-      landing_page_url: 'https://li01.tci-thaijo.org/index.php/ThaiJToxicol/article/view/268224',
-      source: {
-        display_name: 'Thai Journal of Toxicology',
-        issn_l: '0857-264X',
-        issn: ['0857-264X', '2697-6307'],
-        country_code: 'TH',
-      },
-    },
-    authorships: [
-      { author: { display_name: 'Sutjarit Aunkat' } },
-      { author: { display_name: 'Praw Suppajariyawat' } },
-      { author: { display_name: 'Wijittra Sudhong' } },
-      { author: { display_name: 'Padtaya Sirinantananon' } },
-      { author: { display_name: 'Weerachai Pipatrattanaseree' } },
-    ],
-    abstract_inverted_index: toInvertedIndex(
-      'การศึกษาความเป็นพิษทางพันธุกรรมและการก่อกลายพันธุ์ของสารสกัดกึ่งสังเคราะห์จากกระท่อม (7-Hydroxymitragynine) ในงานพิษวิทยาและนิติพิษวิทยาด้วยวิธี Ames test',
-    ),
-  },
-  {
-    id: 'https://openalex.org/fallback-th-thaijo-jcfs-272166',
-    doi: null,
-    title:
-      'Applications of Terahertz Waves in Forensic Science: Advancements, Challenges, and Future Prospects',
-    publication_year: 2025,
-    publication_date: '2025-06-02',
-    type: 'review',
-    is_retracted: false,
-    cited_by_count: 3,
-    open_access: {
-      is_oa: true,
-      oa_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/272166',
-    },
-    primary_location: {
-      landing_page_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/272166',
-      source: {
-        display_name: 'Journal of Criminology and Forensic Science',
-        issn_l: '2408-2430',
-        issn: ['2408-2430', '2673-0588'],
-        country_code: 'TH',
-      },
-    },
-    authorships: [
-      { author: { display_name: 'กัณฑ์เอนก โภคากรเงิน' } },
-      { author: { display_name: 'พัฒน์ศรัญย์ เลาหไพบูลย์' } },
-      { author: { display_name: 'อรณิชา คงวุฒิ' } },
-    ],
-    abstract_inverted_index: toInvertedIndex(
-      'การประยุกต์ใช้คลื่นเทระเฮิรตซ์ในงานนิติวิทยาศาสตร์และการตรวจพิสูจน์วัตถุพยานแบบไม่ทำลายตัวอย่าง ครอบคลุมหลักการตรวจวิเคราะห์ ความท้าทาย และแนวโน้มในอนาคต',
-    ),
-  },
-  {
-    id: 'https://openalex.org/fallback-th-thaijo-jcfs-271403',
-    doi: null,
-    title:
-      'A Study of Elemental Composition and Morphology of Gunshot Residue Particles Caused by Shotguns Triggered by Big Toe Using SEM/EDX',
-    publication_year: 2025,
-    publication_date: '2025-05-07',
-    type: 'article',
-    is_retracted: false,
-    cited_by_count: 2,
-    open_access: {
-      is_oa: true,
-      oa_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/271403',
-    },
-    primary_location: {
-      landing_page_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/271403',
-      source: {
-        display_name: 'Journal of Criminology and Forensic Science',
-        issn_l: '2408-2430',
-        issn: ['2408-2430', '2673-0588'],
-        country_code: 'TH',
-      },
-    },
-    authorships: [
-      { author: { display_name: 'วฉัตรชนก ธรรมกาย' } },
-      { author: { display_name: 'ธิติ มหาเจริญ' } },
-    ],
-    abstract_inverted_index: toInvertedIndex(
-      'การศึกษาปริมาณธาตุองค์ประกอบและสัณฐานของอนุภาคเขม่าดินปืนในงานตรวจพิสูจน์วัตถุพยานทางนิติวิทยาศาสตร์ด้วยกล้องจุลทรรศน์อิเล็กตรอนแบบส่องกราด SEM/EDX',
-    ),
-  },
-  {
-    id: 'https://openalex.org/fallback-th-thaijo-jcfs-268812',
-    doi: null,
-    title: 'Acquisition of Forensic Evidence at the Police Investigation Stage of Sexual Offenses',
-    publication_year: 2024,
-    publication_date: '2024-12-19',
-    type: 'article',
-    is_retracted: false,
-    cited_by_count: 4,
-    open_access: {
-      is_oa: true,
-      oa_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/268812',
-    },
-    primary_location: {
-      landing_page_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/268812',
-      source: {
-        display_name: 'Journal of Criminology and Forensic Science',
-        issn_l: '2408-2430',
-        issn: ['2408-2430', '2673-0588'],
-        country_code: 'TH',
-      },
-    },
-    authorships: [
-      { author: { display_name: 'สุญาดา บุณยเกียรติ' } },
-      { author: { display_name: 'วรธัช วิชชุวาณิชย์' } },
-    ],
-    abstract_inverted_index: toInvertedIndex(
-      'การศึกษาปัญหา อุปสรรค และแนวทางการเก็บรวบรวมวัตถุพยานชีวภาพและพยานหลักฐานทางนิติวิทยาศาสตร์ในชั้นสอบสวนสำหรับคดีความผิดเกี่ยวกับเพศ',
-    ),
-  },
-  {
-    id: 'https://openalex.org/fallback-th-thaijo-jcfs-240216',
-    doi: null,
-    title: 'Guidelines of Microbiome Utilization for Forensic Science',
-    publication_year: 2020,
-    publication_date: '2020-12-28',
-    type: 'review',
-    is_retracted: false,
-    cited_by_count: 6,
-    open_access: {
-      is_oa: true,
-      oa_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/240216',
-    },
-    primary_location: {
-      landing_page_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/240216',
-      source: {
-        display_name: 'Journal of Criminology and Forensic Science',
-        issn_l: '2408-2430',
-        issn: ['2408-2430', '2673-0588'],
-        country_code: 'TH',
-      },
-    },
-    authorships: [
-      { author: { display_name: 'รวีโรจน์ จันทร์สุขโข' } },
-      { author: { display_name: 'ธิติ มหาเจริญ' } },
-    ],
-    abstract_inverted_index: toInvertedIndex(
-      'แนวทางการนำไมโครไบโอมมาใช้ในงานด้านนิติวิทยาศาสตร์เพื่อการตรวจพิสูจน์บุคคล วัตถุพยานชีวภาพ และการประเมินระยะเวลาหลังการเสียชีวิต',
-    ),
-  },
-  {
-    id: 'https://openalex.org/fallback-th-thaijo-jcfs-187555',
-    doi: null,
-    title:
-      'The Appearance of Latent Fingerprints at Different Periods on Aluminum Metal Plates Using Black Powder Dusting',
-    publication_year: 2020,
-    publication_date: '2020-06-22',
-    type: 'article',
-    is_retracted: false,
-    cited_by_count: 5,
-    open_access: {
-      is_oa: true,
-      oa_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/187555',
-    },
-    primary_location: {
-      landing_page_url: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/187555',
-      source: {
-        display_name: 'Journal of Criminology and Forensic Science',
-        issn_l: '2408-2430',
-        issn: ['2408-2430', '2673-0588'],
-        country_code: 'TH',
-      },
-    },
-    authorships: [
-      { author: { display_name: 'ดารณี เละยะกุล' } },
-      { author: { display_name: 'ณิช วงศ์ส่องจ้า' } },
-      { author: { display_name: 'ณรงค์ กุลนิเทศ' } },
-    ],
-    abstract_inverted_index: toInvertedIndex(
-      'การปรากฏขึ้นของรอยลายนิ้วมือแฝงบนแผ่นโลหะอะลูมิเนียมที่ระยะเวลาต่างกันโดยวิธีปัดผงฝุ่นดำ เพื่อประเมินการคงอยู่ของรอยลายนิ้วมือแฝงในงานนิติวิทยาศาสตร์',
-    ),
-  },
-]
+export const DAILY_PICKS_FALLBACK_TH_WORKS: OpenAlexWork[] = THAIJO_DAILY_POOL
 
 /**
- * Live-verified Thai-affiliated international forensic DNA papers (3 real Q1-Q2 papers).
- * Used as secondary TH backfill whenever needed. Every DOI was verified live via doi.org.
+ * Live-verified Thai-authored international forensic science papers (8 real Q1-Q2 papers).
+ * Used as fallback for the 2 "other interesting Thai forensic" slots whenever live OpenAlex
+ * fails or returns fewer than 2 eligible forensic-relevant papers.
+ * Every DOI was verified live via https://doi.org/api/handles/<doi> (responseCode=1).
  */
 export const DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS: OpenAlexWork[] = [
+  {
+    id: 'https://openalex.org/fallback-thbf-ijlm-2026-04093',
+    doi: 'https://doi.org/10.1007/s00414-026-04093-5',
+    title:
+      'Comparison of DNA recovery efficiency between variable cross-sectional biodegradable PLA fiber swab and conventional swabs on surface materials for forensic DNA trace evidence collection',
+    publication_year: 2026,
+    publication_date: '2026-11-27',
+    type: 'article',
+    is_retracted: false,
+    cited_by_count: 3,
+    open_access: {
+      is_oa: false,
+      oa_url: null,
+    },
+    primary_location: {
+      landing_page_url: 'https://doi.org/10.1007/s00414-026-04093-5',
+      source: {
+        display_name: 'International Journal of Legal Medicine',
+        issn_l: '0044-3433',
+        issn: ['0937-9827', '1437-1596'],
+      },
+    },
+    authorships: [
+      {
+        author: { display_name: 'Chairat Manasatienkij' },
+        institutions: [{ display_name: 'Thailand', country_code: 'TH' }],
+      },
+      { author: { display_name: 'Aungkana Nimnual' } },
+      { author: { display_name: 'Apirat Laobuthee' } },
+      { author: { display_name: 'Kankavee Sukthavorn' } },
+    ],
+    abstract_inverted_index: toInvertedIndex(
+      'Evaluates locally fabricated biodegradable polylactic acid (PLA) fiber swabs against conventional swabs for forensic DNA trace evidence collection and DNA recovery efficiency on crime-scene surface materials.',
+    ),
+  },
+  {
+    id: 'https://openalex.org/fallback-thbf-ijlm-2026-04097',
+    doi: 'https://doi.org/10.1007/s00414-026-04097-1',
+    title:
+      'Paper instead of freezer: a comparative study of GHB stability in postmortem blood stored on FTA cards at room temperature versus frozen sodium fluoride tubes',
+    publication_year: 2026,
+    publication_date: '2026-12-03',
+    type: 'article',
+    is_retracted: false,
+    cited_by_count: 2,
+    open_access: {
+      is_oa: false,
+      oa_url: null,
+    },
+    primary_location: {
+      landing_page_url: 'https://doi.org/10.1007/s00414-026-04097-1',
+      source: {
+        display_name: 'International Journal of Legal Medicine',
+        issn_l: '0044-3433',
+        issn: ['0937-9827', '1437-1596'],
+      },
+    },
+    authorships: [
+      {
+        author: { display_name: 'Supakit Vareeudomsub' },
+        institutions: [{ display_name: 'Thailand', country_code: 'TH' }],
+      },
+      { author: { display_name: 'Apinya Tubtimrattana' } },
+      { author: { display_name: 'Phisitphong Piyapanyamongkhon' } },
+      { author: { display_name: 'Parath Thirati' } },
+    ],
+    abstract_inverted_index: toInvertedIndex(
+      'Compares forensic toxicology gamma-hydroxybutyric acid (GHB) stability in postmortem blood stored on FTA cards at room temperature versus frozen sodium fluoride tubes.',
+    ),
+  },
+  {
+    id: 'https://openalex.org/fallback-thbf-ijlm-2026-03707',
+    doi: 'https://doi.org/10.1007/s00414-025-03707-8',
+    title: 'Assessing direct FTA cards for human identification using Oxford nanopore sequencing',
+    publication_year: 2026,
+    publication_date: '2026-05-01',
+    type: 'article',
+    is_retracted: false,
+    cited_by_count: 4,
+    open_access: {
+      is_oa: false,
+      oa_url: null,
+    },
+    primary_location: {
+      landing_page_url: 'https://doi.org/10.1007/s00414-025-03707-8',
+      source: {
+        display_name: 'International Journal of Legal Medicine',
+        issn_l: '0044-3433',
+        issn: ['0937-9827', '1437-1596'],
+      },
+    },
+    authorships: [
+      {
+        author: { display_name: 'Tikumphorn Sathirapatya' },
+        institutions: [{ display_name: 'Chulalongkorn University', country_code: 'TH' }],
+      },
+      { author: { display_name: 'Wikanda Worrapitirungsi' } },
+      { author: { display_name: 'Poonyapat Sukawutthiya' } },
+      { author: { display_name: 'Hasnee Noh' } },
+      { author: { display_name: 'Kornkiat Vongpaisarnsin' } },
+    ],
+    abstract_inverted_index: toInvertedIndex(
+      'Evaluates direct PCR and portable Oxford Nanopore MinION massively parallel sequencing from FTA blood cards for rapid forensic genetics human identification in Thailand.',
+    ),
+    biblio: { volume: '140', issue: '3', first_page: '1327', last_page: '1337' },
+  },
+  {
+    id: 'https://openalex.org/fallback-thbf-jflm-2026-103138',
+    doi: 'https://doi.org/10.1016/j.jflm.2026.103138',
+    title:
+      'Artificial Intelligence (AI)-driven prototype for sex estimation from cranial Computed Tomography (CT) images: A multi-regional analysis of the orbits, mastoid process, and foramen magnum in a Thai population',
+    publication_year: 2026,
+    publication_date: '2026-05-01',
+    type: 'article',
+    is_retracted: false,
+    cited_by_count: 3,
+    open_access: {
+      is_oa: false,
+      oa_url: null,
+    },
+    primary_location: {
+      landing_page_url: 'https://doi.org/10.1016/j.jflm.2026.103138',
+      source: {
+        display_name: 'Journal of Forensic and Legal Medicine',
+        issn_l: '1752-928X',
+        issn: ['1752-928X', '1878-7487'],
+      },
+    },
+    authorships: [
+      {
+        author: { display_name: 'Kochakorn Phantawong' },
+        institutions: [{ display_name: 'Thailand', country_code: 'TH' }],
+      },
+      { author: { display_name: 'Chanyanut Rapatwongsathorn' } },
+      { author: { display_name: 'Sunisa Aobaom' } },
+    ],
+    abstract_inverted_index: toInvertedIndex(
+      'Develops and validates an artificial intelligence forensic anthropology prototype for sex estimation from cranial CT scans in a Thai population to support skeletal remains human identification.',
+    ),
+    biblio: { volume: '120', issue: null, first_page: '103138', last_page: null },
+  },
+  {
+    id: 'https://openalex.org/fallback-thbf-fsigen-2026-103529',
+    doi: 'https://doi.org/10.1016/j.fsigen.2026.103529',
+    title:
+      'Genetic analysis and in silico prediction of CACNA1S and RYR1 variants of sudden unexplained nocturnal death syndrome in Thai population',
+    publication_year: 2026,
+    publication_date: '2026-09-01',
+    type: 'article',
+    is_retracted: false,
+    cited_by_count: 2,
+    open_access: {
+      is_oa: false,
+      oa_url: null,
+    },
+    primary_location: {
+      landing_page_url: 'https://doi.org/10.1016/j.fsigen.2026.103529',
+      source: {
+        display_name: 'Forensic Science International: Genetics',
+        issn_l: '1872-4973',
+        issn: ['1872-4973', '1878-0326'],
+      },
+    },
+    authorships: [
+      { author: { display_name: 'Ashfaque Ahmed Kanhar' } },
+      { author: { display_name: 'Aummarin Chaloemthanetphong' } },
+      { author: { display_name: 'Kiattawee Choowongkomon' } },
+      { author: { display_name: 'Wikanda Worrapitirungsi' } },
+      {
+        author: { display_name: 'Kornkiat Vongpaisarnsin' },
+        institutions: [{ display_name: 'Chulalongkorn University', country_code: 'TH' }],
+      },
+    ],
+    abstract_inverted_index: toInvertedIndex(
+      'Forensic genetics and molecular autopsy investigation of CACNA1S and RYR1 gene variants associated with sudden unexplained nocturnal death syndrome (SUNDS) in the Thai population.',
+    ),
+    biblio: { volume: '85', issue: null, first_page: '103529', last_page: null },
+  },
   {
     id: 'https://openalex.org/fallback-thbf-forsciint-2025-112460',
     doi: 'https://doi.org/10.1016/j.forsciint.2025.112460',
@@ -849,3 +719,6 @@ export const DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS: OpenAlexWork[] = [
     biblio: { volume: '61', issue: '1', first_page: '34', last_page: '43' },
   },
 ]
+
+export const DAILY_PICKS_FALLBACK_TH_OTHER_WORKS: OpenAlexWork[] =
+  DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS

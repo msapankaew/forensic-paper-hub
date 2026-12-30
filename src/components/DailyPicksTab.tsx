@@ -256,13 +256,21 @@ export function DailyPicksTab({
 
           {showTh && (
             <div data-testid="daily-section-th" className="space-y-3.5">
-              <div className="flex items-center gap-2 px-1">
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-400 text-zinc-950">
-                  <BookMarked className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <h3 className="text-lg font-bold text-zinc-900">
-                  เปเปอร์ไทยแนะนำ ({thPapers.length})
-                </h3>
+              <div className="space-y-0.5 px-1">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-400 text-zinc-950">
+                    <BookMarked className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <h3 className="text-lg font-bold text-zinc-900">
+                    เปเปอร์ไทยแนะนำ ({thPapers.length})
+                  </h3>
+                </div>
+                <p
+                  data-testid="daily-section-th-subtitle"
+                  className="pl-9 text-sm text-zinc-600 leading-relaxed break-words"
+                >
+                  ภาษาไทยจาก ThaiJO 3 เรื่อง · งานวิจัยไทยน่าสนใจ 2 เรื่อง
+                </p>
               </div>
 
               {thPapers.length === 0 ? (

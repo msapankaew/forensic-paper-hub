@@ -11,8 +11,10 @@ import type { EdgeCacheLike } from '../../functions/api/openalex'
 import {
   DAILY_PICKS_FALLBACK_EN_WORKS,
   DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS,
+  DAILY_PICKS_FALLBACK_TH_OTHER_WORKS,
   DAILY_PICKS_FALLBACK_TH_WORKS,
 } from '../data/dailyPicksFallback'
+import { THAIJO_DAILY_POOL } from '../data/thaijoDailyPool'
 import { clearSessionCache } from '../services/cache'
 import { fetchDailyPicks } from '../services/dailyPicks'
 import type {
@@ -26,11 +28,15 @@ import {
   countSearchBooleanOperators,
   formatThaiDateFromISO,
   getBangkokDateISO,
+  hasThaiScript,
   isEligibleDailyWork,
+  isForensicRelevant,
   MAX_DAILY_PICKS_BOOLEAN_OPERATORS,
   rankDailyCandidates,
   scorePaperForDailyPick,
   selectDailyCuratedPicks,
+  selectThaiDailyPicks,
+  THAIJO_DAILY_ISSNS,
 } from '../utils/dailyRanking'
 import dailyRankingSource from '../utils/dailyRanking.ts?raw'
 import { buildScimagoIndex, buildTciIndex } from '../utils/issn'
@@ -464,6 +470,246 @@ describe('Non-random daily rotation, topic diversity & Thai 5-paper backfill', (
   })
 })
 
+describe('Strict Forensic Relevance Gate, Anti-Noise Filter & 3+2 Thai Composition', () => {
+  const mycosphereFungalWork = makeWork({
+    id: 'W-NOISE-MYCOSPHERE',
+    doi: 'https://doi.org/10.5943/mycosphere/14/1/1',
+    title: 'Phylogenomics and novel species of Sordariomycetes from northern Thailand using DNA sequences',
+    cited_by_count: 185,
+    primary_location: {
+      landing_page_url: 'https://mycosphere.org/paper/14/1/1',
+      source: {
+        display_name: 'Mycosphere',
+        issn_l: '2077-7019',
+        issn: ['2077-7019'],
+        country_code: 'TH',
+      },
+    },
+    abstract_inverted_index: {
+      Fungal: [0],
+      taxonomy: [1],
+      and: [2],
+      mycology: [3],
+      DNA: [4],
+      phylogeny: [5],
+      in: [6],
+      Thailand: [7],
+    },
+  })
+
+  const lignocellulosicBiomassWork = makeWork({
+    id: 'W-NOISE-BIOMASS',
+    doi: 'https://doi.org/10.14416/j.asep.2024.01.001',
+    title: 'Pretreatment of Lignocellulosic Biomass for Sustainable Bioproducts in Thailand',
+    cited_by_count: 92,
+    primary_location: {
+      landing_page_url: 'https://ph02.tci-thaijo.org/index.php/appsci/article/view/99999',
+      source: {
+        display_name: 'Applied Science and Engineering Progress',
+        issn_l: '2672-9156',
+        issn: ['2672-9156'],
+        country_code: 'TH',
+      },
+    },
+    abstract_inverted_index: {
+      Lignocellulosic: [0],
+      biomass: [1],
+      conversion: [2],
+      into: [3],
+      bioproducts: [4],
+      and: [5],
+      agronomy: [6],
+      residues: [7],
+    },
+  })
+
+  const aquacultureCropWork = makeWork({
+    id: 'W-NOISE-AGRI',
+    doi: 'https://doi.org/10.1000/agri.2025.1',
+    title: 'Aquaculture fishery yield improvement for tropical crop genetics',
+    cited_by_count: 60,
+    primary_location: {
+      landing_page_url: 'https://example.org/agri/1',
+      source: {
+        display_name: 'Journal of Tropical Agronomy',
+        issn_l: '9999-8888',
+        issn: ['9999-8888'],
+        country_code: 'TH',
+      },
+    },
+    abstract_inverted_index: {
+      Botany: [0],
+      agronomy: [1],
+      and: [2],
+      aquaculture: [3],
+      study: [4],
+    },
+  })
+
+  const genericNonForensicDnaWork = makeWork({
+    id: 'W-NOISE-GENERIC-DNA',
+    doi: 'https://doi.org/10.1000/bio.2025.2',
+    title: 'Mitochondrial DNA diversity of ornamental orchids in Southeast Asia',
+    cited_by_count: 44,
+    primary_location: {
+      landing_page_url: 'https://example.org/bio/2',
+      source: {
+        display_name: 'Thai Journal of Life Sciences',
+        issn_l: '8888-7777',
+        issn: ['8888-7777'],
+        country_code: 'TH',
+      },
+    },
+    abstract_inverted_index: {
+      Genetic: [0],
+      variation: [1],
+      of: [2],
+      ornamental: [3],
+      plants: [4],
+    },
+  })
+
+  const forensicMycologyOverrideWork = makeWork({
+    id: 'W-VALID-FORENSIC-MYCO',
+    doi: 'https://doi.org/10.1000/fmyco.2025.1',
+    title: 'Forensic mycology indicators for postmortem interval estimation',
+    cited_by_count: 12,
+    primary_location: {
+      landing_page_url: 'https://example.org/forensic-myco',
+      source: {
+        display_name: 'Journal of Tropical Medicine',
+        issn_l: '7777-6666',
+        issn: ['7777-6666'],
+        country_code: 'TH',
+      },
+    },
+    abstract_inverted_index: {
+      Fungal: [0],
+      colonization: [1],
+      on: [2],
+      postmortem: [3],
+      remains: [4],
+    },
+  })
+
+  it('rejects Mycosphere fungal papers, Lignocellulosic Biomass, agriculture/aquaculture, and generic non-forensic DNA papers via isForensicRelevant()', () => {
+    expect(isForensicRelevant(mycosphereFungalWork, MOCK_SCIMAGO_INDEX)).toBe(false)
+    expect(isForensicRelevant(lignocellulosicBiomassWork, MOCK_SCIMAGO_INDEX)).toBe(false)
+    expect(isForensicRelevant(aquacultureCropWork, MOCK_SCIMAGO_INDEX)).toBe(false)
+    expect(isForensicRelevant(genericNonForensicDnaWork, MOCK_SCIMAGO_INDEX)).toBe(false)
+
+    // Explicit forensic title override still passes
+    expect(isForensicRelevant(forensicMycologyOverrideWork, MOCK_SCIMAGO_INDEX)).toBe(true)
+
+    // Core forensic ThaiJO paper and forensic Thai-authored paper pass
+    expect(isForensicRelevant(THAIJO_DAILY_POOL[0], MOCK_SCIMAGO_INDEX)).toBe(true)
+    expect(isForensicRelevant(DAILY_PICKS_FALLBACK_TH_OTHER_WORKS[0], MOCK_SCIMAGO_INDEX)).toBe(
+      true,
+    )
+
+    // rankDailyCandidates rejects off-topic papers BEFORE scoring so they never receive a fallback track label
+    const ranked = rankDailyCandidates(
+      [
+        mycosphereFungalWork,
+        lignocellulosicBiomassWork,
+        aquacultureCropWork,
+        genericNonForensicDnaWork,
+        forensicMycologyOverrideWork,
+      ],
+      {
+        pool: 'th',
+        currentYear: 2026,
+        scimagoIndex: MOCK_SCIMAGO_INDEX,
+        tciIndex: MOCK_TCI_INDEX,
+      },
+    )
+    expect(ranked.map((p) => p.id)).toEqual(['W-VALID-FORENSIC-MYCO'])
+  })
+
+  it('detects Thai script accurately via hasThaiScript()', () => {
+    expect(hasThaiScript('การตรวจพิสูจน์ลายนิ้วมือแฝงด้วยผงฝุ่นดำ')).toBe(true)
+    expect(hasThaiScript('การวิเคราะห์ THC-COOH ในปัสสาวะด้วย LC-MS')).toBe(true)
+    expect(hasThaiScript('Forensic touch DNA recovery from glass')).toBe(false)
+    expect(hasThaiScript('')).toBe(false)
+    expect(hasThaiScript(null)).toBe(false)
+  })
+
+  it('selectThaiDailyPicks() ALWAYS returns 3 Thai-script ThaiJO forensic papers + 2 other interesting Thai forensic papers = 5 with deterministic rotation and zero Math.random()', () => {
+    const randomSpy = vi.spyOn(Math, 'random')
+
+    const liveNoisePlusValidOther: OpenAlexWork[] = [
+      mycosphereFungalWork,
+      lignocellulosicBiomassWork,
+      aquacultureCropWork,
+      ...DAILY_PICKS_FALLBACK_TH_OTHER_WORKS,
+    ]
+
+    const day1 = selectThaiDailyPicks({
+      dateISO: '2026-12-30',
+      scimagoIndex: MOCK_SCIMAGO_INDEX,
+      tciIndex: MOCK_TCI_INDEX,
+      thaijoLiveWorks: [mycosphereFungalWork, lignocellulosicBiomassWork],
+      thaijoCuratedPool: THAIJO_DAILY_POOL,
+      otherThaiLiveWorks: liveNoisePlusValidOther,
+      otherThaiFallbackPool: DAILY_PICKS_FALLBACK_TH_OTHER_WORKS,
+    })
+
+    const day1Repeat = selectThaiDailyPicks({
+      dateISO: '2026-12-30',
+      scimagoIndex: MOCK_SCIMAGO_INDEX,
+      tciIndex: MOCK_TCI_INDEX,
+      thaijoLiveWorks: [mycosphereFungalWork, lignocellulosicBiomassWork],
+      thaijoCuratedPool: THAIJO_DAILY_POOL,
+      otherThaiLiveWorks: liveNoisePlusValidOther,
+      otherThaiFallbackPool: DAILY_PICKS_FALLBACK_TH_OTHER_WORKS,
+    })
+
+    const day2 = selectThaiDailyPicks({
+      dateISO: '2026-12-31',
+      scimagoIndex: MOCK_SCIMAGO_INDEX,
+      tciIndex: MOCK_TCI_INDEX,
+      thaijoLiveWorks: [],
+      thaijoCuratedPool: THAIJO_DAILY_POOL,
+      otherThaiLiveWorks: liveNoisePlusValidOther,
+      otherThaiFallbackPool: DAILY_PICKS_FALLBACK_TH_OTHER_WORKS,
+    })
+
+    expect(randomSpy).not.toHaveBeenCalled()
+    expect(day1).toHaveLength(5)
+    expect(day1).toEqual(day1Repeat)
+    expect(day1.map((p) => p.id)).not.toEqual(day2.map((p) => p.id))
+
+    // Zero off-topic noise ever enters results
+    for (const pick of [...day1, ...day2]) {
+      expect(pick.journalName).not.toMatch(/Mycosphere/i)
+      expect(pick.title).not.toMatch(/Lignocellulosic|Sordariomycetes|Biomass/i)
+    }
+
+    // Exact 3 Thai-script ThaiJO picks in slots 0..2
+    const thaijoSlots = day1.slice(0, 3)
+    for (const pick of thaijoSlots) {
+      expect(pick.langBucket).toBe('th-thaijo')
+      expect(hasThaiScript(pick.title)).toBe(true)
+      expect(pick.resolvedUrl).toContain('tci-thaijo.org')
+      expect(pick.highlightReason).toContain('ภาษาไทย')
+      expect(pick.highlightReason).toContain('ThaiJO')
+    }
+
+    // Exact 2 other interesting Thai forensic picks in slots 3..4
+    const otherSlots = day1.slice(3, 5)
+    expect(otherSlots).toHaveLength(2)
+    for (const pick of otherSlots) {
+      expect(pick.langBucket).toBe('th-other')
+      expect(pick.highlightReason).toMatch(/งานวิจัยไทย|วารสารไทย/)
+    }
+
+    // Zero duplicates across all 5 slots
+    expect(new Set(day1.map((p) => p.id)).size).toBe(5)
+    expect(new Set(day1.map((p) => p.resolvedUrl)).size).toBe(5)
+    randomSpy.mockRestore()
+  })
+})
+
 describe('Cloudflare Pages Function /api/daily-picks', () => {
   const noopSleep = vi.fn(async () => undefined)
 
@@ -487,7 +733,7 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store')
   })
 
-  it('enforces <= 3 boolean operators on every upstream OpenAlex URL, fetches sequentially without concurrent bursts, uses dp-v2 cache with 24h TTL, and never leaks OPENALEX_API_KEY', async () => {
+  it('enforces 0 boolean operators on every upstream OpenAlex URL, fetches sequentially without concurrent bursts, uses dp-v3 cache with 24h TTL, returns 3+2 Thai forensic picks, and never leaks OPENALEX_API_KEY', async () => {
     const { cache, keys } = createMemoryEdgeCache()
     const pending: Promise<unknown>[] = []
     const secret = 'super-secret-daily-key-777'
@@ -503,12 +749,12 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
         cited_by_count: 20 - idx,
       }),
     )
-    const thResults = Array.from({ length: 2 }, (_, idx) =>
+    const thThaijoResults = Array.from({ length: 2 }, (_, idx) =>
       makeWork({
-        id: `W-API-TH-${idx + 1}`,
-        title: `งานวิจัยนิติวิทยาศาสตร์ไทย ${idx + 1}`,
+        id: `W-API-THAIJO-${idx + 1}`,
+        title: `งานวิจัยนิติวิทยาศาสตร์และลายนิ้วมือแฝง ${idx + 1}`,
         primary_location: {
-          landing_page_url: `https://so02.tci-thaijo.org/index.php/forensic/article/view/${idx + 1}`,
+          landing_page_url: `https://so02.tci-thaijo.org/index.php/forensic/article/view/${900001 + idx}`,
           source: {
             display_name: 'Journal of Criminology and Forensic Science',
             issn_l: '2408-2430',
@@ -518,13 +764,30 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
         },
       }),
     )
-    const thBackfillResults = Array.from({ length: 5 }, (_, idx) =>
+    const thOtherResults = [
+      // Inject Mycosphere noise to ensure API handler filters it out
       makeWork({
-        id: `W-API-THBF-${idx + 1}`,
-        title: `Forensic STR analysis by Thai researchers ${idx + 1}`,
-        cited_by_count: 15 - idx,
+        id: 'W-API-NOISE-MYCO',
+        title: 'Novel species of fungi in Mycosphere Thailand',
+        cited_by_count: 999,
+        primary_location: {
+          landing_page_url: 'https://mycosphere.org/999',
+          source: {
+            display_name: 'Mycosphere',
+            issn_l: '2077-7019',
+            issn: ['2077-7019'],
+            country_code: 'TH',
+          },
+        },
       }),
-    )
+      ...Array.from({ length: 5 }, (_, idx) =>
+        makeWork({
+          id: `W-API-THOTHER-${idx + 1}`,
+          title: `Forensic STR analysis by Thai researchers ${idx + 1}`,
+          cited_by_count: 15 - idx,
+        }),
+      ),
+    ]
 
     let inFlight = 0
     let maxInFlight = 0
@@ -542,15 +805,15 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
       const urlStr = String(inputUrl)
       try {
         if (urlStr.includes('authorships.institutions.country_code%3ATH')) {
-          callOrder.push('th-backfill')
-          return new Response(JSON.stringify({ meta: { count: 5 }, results: thBackfillResults }), {
+          callOrder.push('th-other')
+          return new Response(JSON.stringify({ meta: { count: 6 }, results: thOtherResults }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
           })
         }
-        if (urlStr.includes('primary_location.source.country_code%3ATH')) {
-          callOrder.push('th-journal')
-          return new Response(JSON.stringify({ meta: { count: 2 }, results: thResults }), {
+        if (urlStr.includes('2408-2430')) {
+          callOrder.push('th-thaijo')
+          return new Response(JSON.stringify({ meta: { count: 2 }, results: thThaijoResults }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
           })
@@ -589,15 +852,16 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
 
     // Strictly sequential: never more than 1 in-flight upstream call at a time
     expect(maxInFlight).toBe(1)
-    expect(callOrder).toEqual(['en', 'th-journal', 'th-backfill'])
+    expect(callOrder).toEqual(['en', 'th-thaijo', 'th-other'])
     expect(sleepDurations).toEqual([SEQUENTIAL_GAP_MS, SEQUENTIAL_GAP_MS])
 
-    // Every upstream OpenAlex URL strictly obeys <= 3 boolean operators (0 for EN filter-only, <= 2 for TH)
+    // Every upstream OpenAlex URL strictly has 0 boolean operators (well below MAX_DAILY_PICKS_BOOLEAN_OPERATORS)
     expect(fetchMock).toHaveBeenCalledTimes(3)
     const capturedUrls = fetchMock.mock.calls.map((call) => new URL(String(call[0])))
 
     for (const parsedUrl of capturedUrls) {
       const searchParam = parsedUrl.searchParams.get('search')
+      expect(countSearchBooleanOperators(searchParam)).toBe(0)
       expect(countSearchBooleanOperators(searchParam)).toBeLessThanOrEqual(
         MAX_DAILY_PICKS_BOOLEAN_OPERATORS,
       )
@@ -605,22 +869,29 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
       expect(parsedUrl.searchParams.get('select')).toBeTruthy()
     }
 
-    // EN pool MUST be filter-only (no search= param, 0 boolean operators) with core forensic ISSNs
+    // 1) EN pool: filter-only by 32 core forensic ISSNs (no search= param)
     expect(capturedUrls[0].searchParams.has('search')).toBe(false)
-    expect(countSearchBooleanOperators(capturedUrls[0].searchParams.get('search'))).toBe(0)
     expect(capturedUrls[0].searchParams.get('filter')).toContain('primary_location.source.issn:')
 
-    // TH journal & TH backfill pools MUST have <= 2 boolean operators
-    expect(countSearchBooleanOperators(capturedUrls[1].searchParams.get('search'))).toBeLessThanOrEqual(2)
-    expect(countSearchBooleanOperators(capturedUrls[2].searchParams.get('search'))).toBeLessThanOrEqual(2)
-    expect(capturedUrls[2].searchParams.get('filter')).toContain('from_publication_date:2021-01-01')
+    // 2) TH ThaiJO pool: filter-only by ThaiJO forensic/medical/toxicology/justice ISSNs (no search= param)
+    expect(capturedUrls[1].searchParams.has('search')).toBe(false)
+    const thThaijoFilter = capturedUrls[1].searchParams.get('filter') ?? ''
+    for (const issn of THAIJO_DAILY_ISSNS) {
+      expect(thThaijoFilter).toContain(issn)
+    }
+    expect(thThaijoFilter).toContain('from_publication_date:2018-01-01')
 
-    // Cache key is strictly keyed by Bangkok date and dp-v2 version, NEVER includes secrets
-    expect(CACHE_VERSION).toBe('dp-v2')
+    // 3) TH Other pool: single-term `search=forensic` (0 boolean operators) + country_code:TH
+    expect(capturedUrls[2].searchParams.get('search')).toBe('forensic')
+    expect(capturedUrls[2].searchParams.get('filter')).toContain('authorships.institutions.country_code:TH')
+    expect(capturedUrls[2].searchParams.get('filter')).toContain('from_publication_date:2020-01-01')
+
+    // Cache key is strictly keyed by Bangkok date and dp-v3 version, NEVER includes secrets
+    expect(CACHE_VERSION).toBe('dp-v3')
     expect(keys).toHaveLength(1)
     expect(keys[0]).toBe(buildDailyPicksCacheKeyUrl('2026-12-30'))
     expect(keys[0]).toContain('date=2026-12-30')
-    expect(keys[0]).toContain('_cv=dp-v2')
+    expect(keys[0]).toContain('_cv=dp-v3')
     expect(keys[0]).not.toContain(secret)
     expect(keys[0]).not.toContain('api_key')
     expect(keys[0]).not.toContain('mailto')
@@ -633,6 +904,12 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
     expect(parsed.source).toBe('live')
     expect(parsed.enPapers).toHaveLength(5)
     expect(parsed.thPapers).toHaveLength(5)
+
+    // Verify exact 3 Thai-script ThaiJO + 2 other interesting Thai forensic picks (zero Mycosphere)
+    expect(parsed.thPapers.slice(0, 3).every((p) => p.langBucket === 'th-thaijo')).toBe(true)
+    expect(parsed.thPapers.slice(0, 3).every((p) => hasThaiScript(p.title))).toBe(true)
+    expect(parsed.thPapers.slice(3, 5).every((p) => p.langBucket === 'th-other')).toBe(true)
+    expect(parsed.thPapers.some((p) => p.journalName === 'Mycosphere')).toBe(false)
 
     // Repeat request on same Bangkok date serves Edge Cache HIT with 0 new upstream calls
     const res2 = await handleDailyPicks(
@@ -662,12 +939,12 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
     const enResults = Array.from({ length: 6 }, (_, idx) =>
       makeWork({ id: `W-RETRY-EN-${idx + 1}`, title: `Touch DNA retry test ${idx + 1}` }),
     )
-    const thResults = Array.from({ length: 10 }, (_, idx) =>
+    const thThaijoResults = Array.from({ length: 4 }, (_, idx) =>
       makeWork({
-        id: `W-RETRY-TH-${idx + 1}`,
+        id: `W-RETRY-THAIJO-${idx + 1}`,
         title: `งานวิจัยนิติวิทยาศาสตร์ไทย ${idx + 1}`,
         primary_location: {
-          landing_page_url: `https://so02.tci-thaijo.org/index.php/forensic/article/view/${idx + 100}`,
+          landing_page_url: `https://so02.tci-thaijo.org/index.php/forensic/article/view/${910000 + idx}`,
           source: {
             display_name: 'Journal of Criminology and Forensic Science',
             issn_l: '2408-2430',
@@ -677,13 +954,28 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
         },
       }),
     )
+    const thOtherResults = Array.from({ length: 4 }, (_, idx) =>
+      makeWork({
+        id: `W-RETRY-THOTHER-${idx + 1}`,
+        title: `Forensic toxicology study in Thailand ${idx + 1}`,
+        cited_by_count: 10 - idx,
+      }),
+    )
 
     let enAttempt = 0
     const fetchMock = vi.fn().mockImplementation((inputUrl: RequestInfo | URL) => {
       const urlStr = String(inputUrl)
-      if (urlStr.includes('primary_location.source.country_code%3ATH')) {
+      if (urlStr.includes('authorships.institutions.country_code%3ATH')) {
         return Promise.resolve(
-          new Response(JSON.stringify({ meta: { count: 10 }, results: thResults }), {
+          new Response(JSON.stringify({ meta: { count: 4 }, results: thOtherResults }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      if (urlStr.includes('2408-2430')) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ meta: { count: 4 }, results: thThaijoResults }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
           }),
@@ -722,14 +1014,16 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
 
     expect(res.status).toBe(200)
     expect(res.headers.get('Cache-Control')).toBe('public, max-age=86400')
-    expect(sleepDurations).toEqual([RETRY_BACKOFF_MS, SEQUENTIAL_GAP_MS])
+    expect(sleepDurations).toEqual([RETRY_BACKOFF_MS, SEQUENTIAL_GAP_MS, SEQUENTIAL_GAP_MS])
     const body = (await res.json()) as DailyPicksResponse
     expect(body.source).toBe('live')
     expect(body.enPapers).toHaveLength(5)
     expect(body.thPapers).toHaveLength(5)
+    expect(body.thPapers.slice(0, 3).every((p) => p.langBucket === 'th-thaijo')).toBe(true)
+    expect(body.thPapers.slice(3, 5).every((p) => p.langBucket === 'th-other')).toBe(true)
   })
 
-  it('gracefully serves verified fallback pool with source="fallback" and max-age=300 on persistent HTTP 429 without leaking OPENALEX_API_KEY', async () => {
+  it('gracefully serves verified 3+2 fallback pool with source="fallback" and max-age=300 on persistent HTTP 429 without leaking OPENALEX_API_KEY', async () => {
     const { cache, keys } = createMemoryEdgeCache()
     const pending: Promise<unknown>[] = []
     const secret = 'secret-daily-error-leak-test'
@@ -774,7 +1068,12 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
     expect(parsed.source).toBe('fallback')
     expect(parsed.enPapers).toHaveLength(5)
     expect(parsed.thPapers).toHaveLength(5)
-    // Verify fallback picks are real verified papers with valid DOI/ThaiJO URLs
+    // Verify exact 3 Thai-script ThaiJO + 2 other Thai forensic picks even in fallback mode
+    expect(parsed.thPapers.slice(0, 3).every((p) => hasThaiScript(p.title))).toBe(true)
+    expect(parsed.thPapers.slice(0, 3).every((p) => p.resolvedUrl?.includes('tci-thaijo.org'))).toBe(
+      true,
+    )
+    expect(parsed.thPapers.slice(3, 5).every((p) => p.langBucket === 'th-other')).toBe(true)
     for (const p of [...parsed.enPapers, ...parsed.thPapers]) {
       expect(p.resolvedUrl).toMatch(/^https:\/\//)
     }
@@ -786,7 +1085,7 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
     )
     const fetchMock = vi.fn().mockImplementation((inputUrl: RequestInfo | URL) => {
       const urlStr = String(inputUrl)
-      if (urlStr.includes('country_code%3ATH')) {
+      if (urlStr.includes('country_code%3ATH') || urlStr.includes('2408-2430')) {
         return Promise.resolve(
           new Response(JSON.stringify({ error: 'Service Unavailable' }), {
             status: 503,
@@ -823,18 +1122,34 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
     expect(parsed.enPapers).toHaveLength(5)
     expect(parsed.enPapers[0].id).toMatch(/^W-PARTIAL-EN-/)
     expect(parsed.thPapers).toHaveLength(5)
-    expect(parsed.thPapers[0].resolvedUrl).toContain('tci-thaijo.org')
+    expect(parsed.thPapers.slice(0, 3).every((p) => hasThaiScript(p.title))).toBe(true)
+    expect(parsed.thPapers.slice(0, 3).every((p) => p.resolvedUrl?.includes('tci-thaijo.org'))).toBe(
+      true,
+    )
+    expect(parsed.thPapers.slice(3, 5).every((p) => p.langBucket === 'th-other')).toBe(true)
   })
 
-  it('serves verified fallback pool integrity (at least 8 EN + 8 TH eligible real papers)', () => {
+  it('verifies curated ThaiJO pool (>= 15 Thai-script forensic articles) and fallback pool integrity', () => {
+    expect(THAIJO_DAILY_POOL.length).toBeGreaterThanOrEqual(15)
     expect(DAILY_PICKS_FALLBACK_EN_WORKS.length).toBeGreaterThanOrEqual(8)
-    expect(DAILY_PICKS_FALLBACK_TH_WORKS.length).toBeGreaterThanOrEqual(8)
+    expect(DAILY_PICKS_FALLBACK_TH_WORKS.length).toBeGreaterThanOrEqual(15)
+    expect(DAILY_PICKS_FALLBACK_TH_OTHER_WORKS.length).toBeGreaterThanOrEqual(6)
+
+    for (const work of THAIJO_DAILY_POOL) {
+      expect(isEligibleDailyWork(work)).toBe(true)
+      expect(isForensicRelevant(work, MOCK_SCIMAGO_INDEX)).toBe(true)
+      expect(hasThaiScript(work.title)).toBe(true)
+      expect(work.primary_location?.landing_page_url).toMatch(
+        /^https:\/\/[a-z0-9.-]+\.tci-thaijo\.org\/index\.php\/.+\/article\/view\/\d+$/,
+      )
+    }
+
     for (const work of [
       ...DAILY_PICKS_FALLBACK_EN_WORKS,
-      ...DAILY_PICKS_FALLBACK_TH_WORKS,
       ...DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS,
     ]) {
       expect(isEligibleDailyWork(work)).toBe(true)
+      expect(isForensicRelevant(work, MOCK_SCIMAGO_INDEX)).toBe(true)
     }
   })
 })
