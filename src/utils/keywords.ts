@@ -4,8 +4,11 @@ export interface RecentSearchEntry {
   timestamp: number
 }
 
-const RECENT_STORAGE_PREFIX = 'fph_recent_searches_v2:'
-const LEGACY_RECENT_STORAGE_PREFIX = 'fph_recent_searches_v1:'
+export const RECENT_STORAGE_PREFIX = 'fph_recent_searches_v3:'
+const LEGACY_RECENT_STORAGE_PREFIXES = [
+  'fph_recent_searches_v2:',
+  'fph_recent_searches_v1:',
+] as const
 const MAX_RECENT_SEARCHES = 5
 
 function escapeRegExp(value: string): string {
@@ -181,70 +184,94 @@ function getLocalStorageSafe(): Storage | null {
   return null
 }
 
-function convertLegacyEntries(raw: string): RecentSearchEntry[] {
-  try {
-    const parsed = JSON.parse(raw) as Array<{
-      id?: string
-      tags?: Array<{ text?: string; exclude?: boolean }>
-      operator?: string
-      timestamp?: number
-    }>
-    if (!Array.isArray(parsed)) {
-      return []
-    }
-    const converted: RecentSearchEntry[] = []
-    for (const item of parsed) {
-      if (!item || typeof item.id !== 'string' || !Array.isArray(item.tags)) {
-        continue
-      }
-      const positives = item.tags
-        .filter((t) => t && !t.exclude && typeof t.text === 'string' && t.text.trim())
-        .map((t) => t.text!.trim())
-      if (positives.length === 0) {
-        continue
-      }
-      const query = positives.join(' ')
-      converted.push({
-        id: item.id,
-        query,
-        timestamp: typeof item.timestamp === 'number' ? item.timestamp : Date.now(),
-      })
-    }
-    return converted.slice(0, MAX_RECENT_SEARCHES)
-  } catch {
+/**
+ * Strictly sanitizes an unknown parsed payload into deduplicated, non-empty free-text query strings.
+ * Automatically discards any legacy non-string objects (e.g., `{ tags: [...], operator: 'AND' }`),
+ * nulls, numbers, or blank strings so storage reads/writes can never throw a TypeError.
+ */
+function sanitizeRecentQueryStrings(raw: unknown): string[] {
+  if (!Array.isArray(raw)) {
     return []
+  }
+
+  const seen = new Set<string>()
+  const clean: string[] = []
+  for (const item of raw) {
+    if (typeof item !== 'string') {
+      continue
+    }
+    const normalized = item.trim().replace(/\s+/g, ' ')
+    if (normalized.length === 0) {
+      continue
+    }
+    const key = normalized.toLowerCase()
+    if (seen.has(key)) {
+      continue
+    }
+    seen.add(key)
+    clean.push(normalized)
+    if (clean.length >= MAX_RECENT_SEARCHES) {
+      break
+    }
+  }
+  return clean
+}
+
+function toRecentEntries(queries: string[], timestamp: number = 0): RecentSearchEntry[] {
+  return queries.map((query, idx) => ({
+    id: query.toLowerCase(),
+    query,
+    timestamp: timestamp > 0 ? timestamp - idx : 0,
+  }))
+}
+
+function purgeLegacyRecentKeys(storage: Storage, tab: 'en' | 'th'): void {
+  for (const prefix of LEGACY_RECENT_STORAGE_PREFIXES) {
+    try {
+      storage.removeItem(`${prefix}${tab}`)
+    } catch {
+      // Ignore storage errors
+    }
   }
 }
 
 export function loadRecentSearches(tab: 'en' | 'th'): RecentSearchEntry[] {
-  const storage = getLocalStorageSafe()
-  if (!storage) {
-    return []
-  }
   try {
-    const raw = storage.getItem(`${RECENT_STORAGE_PREFIX}${tab}`)
-    if (raw) {
-      const parsed = JSON.parse(raw) as RecentSearchEntry[]
-      if (Array.isArray(parsed)) {
-        return parsed
-          .filter(
-            (item) =>
-              item &&
-              typeof item.id === 'string' &&
-              typeof item.query === 'string' &&
-              item.query.trim().length > 0,
-          )
-          .slice(0, MAX_RECENT_SEARCHES)
+    const storage = getLocalStorageSafe()
+    if (!storage) {
+      return []
+    }
+    const storageKey = `${RECENT_STORAGE_PREFIX}${tab}`
+    const raw = storage.getItem(storageKey)
+    if (!raw) {
+      return []
+    }
+
+    const parsed: unknown = JSON.parse(raw)
+    const clean = sanitizeRecentQueryStrings(parsed)
+
+    // Self-heal storage if corrupted or legacy non-string entries were discarded
+    if (!Array.isArray(parsed) || clean.length !== parsed.length) {
+      try {
+        if (clean.length > 0) {
+          storage.setItem(storageKey, JSON.stringify(clean))
+        } else {
+          storage.removeItem(storageKey)
+        }
+      } catch {
+        // Ignore storage write errors
       }
     }
 
-    // One-time graceful read from legacy v1 storage if present
-    const legacyRaw = storage.getItem(`${LEGACY_RECENT_STORAGE_PREFIX}${tab}`)
-    if (legacyRaw) {
-      return convertLegacyEntries(legacyRaw)
-    }
-    return []
+    return toRecentEntries(clean)
   } catch {
+    // Corrupted JSON or blocked storage: discard safely and never throw
+    try {
+      const storage = getLocalStorageSafe()
+      storage?.removeItem(`${RECENT_STORAGE_PREFIX}${tab}`)
+    } catch {
+      // Ignore cleanup errors
+    }
     return []
   }
 }
@@ -254,55 +281,68 @@ export function saveRecentSearch(
   query: string,
   now: number = Date.now(),
 ): RecentSearchEntry[] {
-  const cleaned = query.trim().replace(/\s+/g, ' ')
-  if (!cleaned) {
-    return loadRecentSearches(tab)
-  }
+  try {
+    const existingQueries = loadRecentSearches(tab)
+      .map((entry) => entry.query)
+      .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
 
-  const existing = loadRecentSearches(tab)
-  const key = cleaned.toLowerCase()
-  const deduped = existing.filter((entry) => entry.query.trim().toLowerCase() !== key)
-  const next: RecentSearchEntry[] = [
-    {
-      id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
-      query: cleaned,
-      timestamp: now,
-    },
-    ...deduped,
-  ].slice(0, MAX_RECENT_SEARCHES)
-
-  const storage = getLocalStorageSafe()
-  if (storage) {
-    try {
-      storage.setItem(`${RECENT_STORAGE_PREFIX}${tab}`, JSON.stringify(next))
-    } catch {
-      // Ignore storage errors
+    if (typeof query !== 'string') {
+      return toRecentEntries(existingQueries, now)
     }
+
+    const cleaned = query.trim().replace(/\s+/g, ' ')
+    if (!cleaned) {
+      return toRecentEntries(existingQueries, now)
+    }
+
+    const nextQueries = sanitizeRecentQueryStrings([cleaned, ...existingQueries])
+
+    const storage = getLocalStorageSafe()
+    if (storage) {
+      try {
+        storage.setItem(`${RECENT_STORAGE_PREFIX}${tab}`, JSON.stringify(nextQueries))
+        purgeLegacyRecentKeys(storage, tab)
+      } catch {
+        // Ignore storage quota/security errors
+      }
+    }
+    return toRecentEntries(nextQueries, now)
+  } catch {
+    return []
   }
-  return next
 }
 
 export function removeRecentSearch(tab: 'en' | 'th', id: string): RecentSearchEntry[] {
-  const next = loadRecentSearches(tab).filter((item) => item.id !== id)
-  const storage = getLocalStorageSafe()
-  if (storage) {
-    try {
-      storage.setItem(`${RECENT_STORAGE_PREFIX}${tab}`, JSON.stringify(next))
-    } catch {
-      // Ignore storage errors
+  try {
+    const targetKey = typeof id === 'string' ? id.toLowerCase() : ''
+    const nextQueries = sanitizeRecentQueryStrings(
+      loadRecentSearches(tab)
+        .filter((item) => item.id.toLowerCase() !== targetKey)
+        .map((item) => item.query),
+    )
+
+    const storage = getLocalStorageSafe()
+    if (storage) {
+      try {
+        storage.setItem(`${RECENT_STORAGE_PREFIX}${tab}`, JSON.stringify(nextQueries))
+      } catch {
+        // Ignore storage errors
+      }
     }
+    return toRecentEntries(nextQueries)
+  } catch {
+    return []
   }
-  return next
 }
 
 export function clearRecentSearches(tab: 'en' | 'th'): void {
-  const storage = getLocalStorageSafe()
-  if (storage) {
-    try {
+  try {
+    const storage = getLocalStorageSafe()
+    if (storage) {
       storage.removeItem(`${RECENT_STORAGE_PREFIX}${tab}`)
-      storage.removeItem(`${LEGACY_RECENT_STORAGE_PREFIX}${tab}`)
-    } catch {
-      // Ignore storage errors
+      purgeLegacyRecentKeys(storage, tab)
     }
+  } catch {
+    // Ignore storage errors
   }
 }

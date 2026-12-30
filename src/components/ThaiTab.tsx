@@ -201,10 +201,19 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
     if (!normalized) {
       return
     }
+    const isRepeatSubmit = hasSearched && submittedQuery === normalized
     setInputValue(normalized)
     setSubmittedQuery(normalized)
     setHasSearched(true)
-    setRecentSearches(saveRecentSearch('th', normalized))
+    setPage(1)
+    if (isRepeatSubmit) {
+      setRetryCounter((prev) => prev + 1)
+    }
+    try {
+      setRecentSearches(saveRecentSearch('th', normalized))
+    } catch {
+      // Never allow storage errors to abort search submission
+    }
   }
 
   const handleClearSearch = () => {

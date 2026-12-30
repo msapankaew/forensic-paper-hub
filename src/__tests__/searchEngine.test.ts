@@ -233,6 +233,7 @@ describe('Direct ThaiJO OJS search URL builder', () => {
 
 describe('Recent searches localStorage persistence (free-text)', () => {
   beforeEach(() => {
+    window.localStorage.clear()
     clearRecentSearches('en')
     clearRecentSearches('th')
   })
@@ -245,8 +246,84 @@ describe('Recent searches localStorage persistence (free-text)', () => {
     expect(loaded).toHaveLength(5)
     expect(loaded[0].query).toBe('shedder status query-6')
 
+    // Stored payload under v3 must be a strict array of non-empty strings
+    const rawStored = JSON.parse(
+      window.localStorage.getItem('fph_recent_searches_v3:en') ?? '[]',
+    ) as unknown[]
+    expect(rawStored.every((item) => typeof item === 'string' && item.trim().length > 0)).toBe(
+      true,
+    )
+
     const afterRemove = removeRecentSearch('en', loaded[0].id)
     expect(afterRemove).toHaveLength(4)
+  })
+
+  it('never crashes on legacy 21af8da tag-object entries or corrupted localStorage and sanitizes cleanly', () => {
+    const legacyTagObjects = JSON.stringify([
+      { tags: ['shedder'], operator: 'AND' },
+      {
+        id: 'legacy-1',
+        tags: [{ text: 'touch DNA', exclude: false }],
+        operator: 'AND',
+        timestamp: 123456,
+      },
+    ])
+
+    // Seed legacy v1, v2, and even corrupted v3 keys
+    window.localStorage.setItem('fph_recent_searches_v1:en', legacyTagObjects)
+    window.localStorage.setItem('fph_recent_searches_v2:en', legacyTagObjects)
+    window.localStorage.setItem(
+      'fph_recent_searches_v3:en',
+      JSON.stringify([
+        { tags: ['shedder'], operator: 'AND' },
+        null,
+        42,
+        '   ',
+        'valid existing query',
+      ]),
+    )
+
+    const loaded = loadRecentSearches('en')
+    expect(loaded.map((e) => e.query)).toEqual(['valid existing query'])
+
+    const saved = saveRecentSearch('en', 'shedder custom test', 2000)
+    expect(saved.map((e) => e.query)).toEqual([
+      'shedder custom test',
+      'valid existing query',
+    ])
+
+    // Legacy v1/v2 keys purged after save; v3 holds strictly clean strings
+    expect(window.localStorage.getItem('fph_recent_searches_v1:en')).toBeNull()
+    expect(window.localStorage.getItem('fph_recent_searches_v2:en')).toBeNull()
+    expect(JSON.parse(window.localStorage.getItem('fph_recent_searches_v3:en') ?? '[]')).toEqual([
+      'shedder custom test',
+      'valid existing query',
+    ])
+
+    // Corrupted non-JSON value on Thai tab also recovers without throwing
+    window.localStorage.setItem('fph_recent_searches_v3:th', '{not-valid-json')
+    expect(loadRecentSearches('th')).toEqual([])
+    const savedTh = saveRecentSearch('th', 'การตรวจคราบเลือด', 3000)
+    expect(savedTh.map((e) => e.query)).toEqual(['การตรวจคราบเลือด'])
+  })
+
+  it('never throws if localStorage throws QuotaExceededError or SecurityError', () => {
+    const getSpy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('SecurityError')
+    })
+    const setSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+
+    expect(() => loadRecentSearches('en')).not.toThrow()
+    expect(loadRecentSearches('en')).toEqual([])
+    expect(() => saveRecentSearch('en', 'custom forensic query')).not.toThrow()
+    expect(saveRecentSearch('en', 'custom forensic query').map((e) => e.query)).toEqual([
+      'custom forensic query',
+    ])
+
+    getSpy.mockRestore()
+    setSpy.mockRestore()
   })
 })
 

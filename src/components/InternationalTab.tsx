@@ -244,10 +244,19 @@ export function InternationalTab({
     if (!normalized) {
       return
     }
+    const isRepeatSubmit = hasSearched && submittedQuery === normalized
     setInputValue(normalized)
     setSubmittedQuery(normalized)
     setHasSearched(true)
-    setRecentSearches(saveRecentSearch('en', normalized))
+    setPage(1)
+    if (isRepeatSubmit) {
+      setRetryCounter((prev) => prev + 1)
+    }
+    try {
+      setRecentSearches(saveRecentSearch('en', normalized))
+    } catch {
+      // Never allow storage errors to abort search submission
+    }
   }
 
   const handleClearSearch = () => {
