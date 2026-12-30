@@ -158,6 +158,20 @@ describe('OpenAlex service proxy routing, fallback, caching, HTTP 429, and Abort
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('NEVER falls back to unauthenticated api.openalex.org on non-localhost hostnames (e.g. *.pages.dev)', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('Not Found', { status: 404 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(
+      searchOpenAlexWorks({
+        search: '"shedder status"',
+        hostname: 'forensic-paper-hub.pages.dev',
+      }),
+    ).rejects.toSatisfy((err: unknown) => err instanceof OpenAlexError && err.status === 404)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(String(fetchMock.mock.calls[0][0])).toContain(OPENALEX_PROXY_ENDPOINT)
+  })
+
   it('defensively caps primary_location.source.issn filter to 40 ISSNs and never includes api_key', () => {
     const manyIssns = Array.from({ length: 65 }, (_, i) => `1000-${String(1000 + i)}`)
     const capped = capIssnFilters([

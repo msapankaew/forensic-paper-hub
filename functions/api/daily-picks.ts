@@ -3,20 +3,33 @@
  *
  * Returns 5 curated English forensic papers + 5 curated Thai forensic papers
  * selected by the strictly non-random Interest Scoring Algorithm, rotating
- * deterministically each day in Asia/Bangkok time and cached at the Cloudflare
- * Edge for 24 hours (Cache-Control: public, max-age=86400).
+ * deterministically each day in Asia/Bangkok time.
  *
- * Security invariants:
- * - GET-only (returns HTTP 405 for non-GET)
- * - Reads OPENALEX_API_KEY and optional OPENALEX_MAILTO server-side only
- * - Edge Cache key contains ONLY Bangkok date + CACHE_VERSION (never secrets)
- * - Upstream errors are sanitized (scrubbing any secret) with Cache-Control: no-store
+ * Rate-limit & reliability invariants:
+ * - Zero heavy boolean queries: EN is filter-only by the 32 core forensic journal issn_l
+ *   values (0 boolean operators); TH journal & TH backfill use `forensic OR DNA OR toxicology`
+ *   (2 OR operators, well under OpenAlex's 5-operator search-cluster cap).
+ * - Strictly sequential upstream fetching (~250ms polite gap, NEVER Promise.all) with
+ *   1 automatic retry (1000ms backoff) on transient HTTP 429 / 503.
+ * - Live HTTP 200 responses are cached at the Cloudflare Edge for 24 hours
+ *   (`Cache-Control: public, max-age=86400`, `source: 'live'`).
+ * - If live OpenAlex still fails on either or both sides, serves deterministic
+ *   `selectDailyCuratedPicks()` over the live-verified fallback pool with `source: 'fallback'`
+ *   and 5-minute TTL (`Cache-Control: public, max-age=300`) so students never hit a dead error card.
+ * - GET-only (returns HTTP 405 for non-GET); reads `OPENALEX_API_KEY` and optional
+ *   `OPENALEX_MAILTO` server-side only; cache keys and responses never contain secrets.
  */
 
 import scimagoRaw from '../../public/data/scimago_forensic.json'
 import tciRaw from '../../public/data/tci_journals.json'
+import {
+  DAILY_PICKS_FALLBACK_EN_WORKS,
+  DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS,
+  DAILY_PICKS_FALLBACK_TH_WORKS,
+} from '../../src/data/dailyPicksFallback'
 import type {
   DailyPicksResponse,
+  DailyPicksSource,
   OpenAlexResponse,
   OpenAlexWork,
   ScimagoDataset,
@@ -40,9 +53,14 @@ import type {
 } from './openalex'
 
 const OPENALEX_UPSTREAM_WORKS_URL = 'https://api.openalex.org/works'
-const EDGE_CACHE_TTL_SECONDS = 86_400 // 24 hours
-export const CACHE_VERSION = 'dp-v1'
+export const LIVE_CACHE_TTL_SECONDS = 86_400 // 24 hours
+export const FALLBACK_CACHE_TTL_SECONDS = 300 // 5 minutes
+export const CACHE_VERSION = 'dp-v2'
+export const SEQUENTIAL_GAP_MS = 250
+export const RETRY_BACKOFF_MS = 1000
+export const DAILY_PICKS_USER_AGENT = 'ForensicPaperHub/1.0 (SUT Forensic Lab)'
 const THAI_BACKFILL_THRESHOLD = 10
+const TRANSIENT_RETRY_STATUSES = new Set([429, 503])
 
 const SCIMAGO_DATASET = scimagoRaw as ScimagoDataset
 const TCI_DATASET = tciRaw as TciDataset
@@ -85,6 +103,15 @@ function getDefaultEdgeCache(): EdgeCacheLike | null {
   return globalCaches?.default ?? null
 }
 
+function defaultSleep(ms: number): Promise<void> {
+  if (ms <= 0) {
+    return Promise.resolve()
+  }
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
+}
+
 class UpstreamOpenAlexError extends Error {
   readonly status: number
   readonly reason?: string
@@ -104,20 +131,18 @@ class UpstreamOpenAlexError extends Error {
   }
 }
 
-async function fetchOpenAlexPool(
-  params: URLSearchParams,
+async function fetchOpenAlexPoolOnce(
+  upstreamUrl: string,
   env: OpenAlexProxyEnv,
   fetchImpl: typeof fetch,
 ): Promise<OpenAlexWork[]> {
-  const upstreamUrl = buildUpstreamUrl(params, env)
-
   let res: Response
   try {
     res = await fetchImpl(upstreamUrl, {
       method: 'GET',
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'ForensicPaperHub-DailyPicks/1.0',
+        'User-Agent': DAILY_PICKS_USER_AGENT,
       },
     })
   } catch {
@@ -157,19 +182,47 @@ async function fetchOpenAlexPool(
   return Array.isArray(payload?.results) ? payload.results : []
 }
 
+async function fetchOpenAlexPoolWithRetry(
+  params: URLSearchParams,
+  env: OpenAlexProxyEnv,
+  fetchImpl: typeof fetch,
+  sleepImpl: (ms: number) => Promise<void>,
+  retryBackoffMs: number,
+): Promise<OpenAlexWork[]> {
+  const upstreamUrl = buildUpstreamUrl(params, env)
+
+  try {
+    return await fetchOpenAlexPoolOnce(upstreamUrl, env, fetchImpl)
+  } catch (err) {
+    if (err instanceof UpstreamOpenAlexError && TRANSIENT_RETRY_STATUSES.has(err.status)) {
+      await sleepImpl(retryBackoffMs)
+      return fetchOpenAlexPoolOnce(upstreamUrl, env, fetchImpl)
+    }
+    throw err
+  }
+}
+
+export interface HandleDailyPicksOptions {
+  fetchImpl?: typeof fetch
+  edgeCache?: EdgeCacheLike | null
+  now?: Date
+  sleepImpl?: (ms: number) => Promise<void>
+  sequentialGapMs?: number
+  retryBackoffMs?: number
+}
+
 /**
  * Testable core handler for GET /api/daily-picks.
  */
 export async function handleDailyPicks(
   context: PagesFunctionContext,
-  options?: {
-    fetchImpl?: typeof fetch
-    edgeCache?: EdgeCacheLike | null
-    now?: Date
-  },
+  options?: HandleDailyPicksOptions,
 ): Promise<Response> {
   const { request, env, waitUntil } = context
   const fetchImpl = options?.fetchImpl ?? fetch
+  const sleepImpl = options?.sleepImpl ?? defaultSleep
+  const sequentialGapMs = options?.sequentialGapMs ?? SEQUENTIAL_GAP_MS
+  const retryBackoffMs = options?.retryBackoffMs ?? RETRY_BACKOFF_MS
   const edgeCache =
     options?.edgeCache !== undefined ? options.edgeCache : getDefaultEdgeCache()
 
@@ -213,105 +266,153 @@ export async function handleDailyPicks(
     }
   }
 
+  const enParams = buildEnDailyPicksQueryParams(currentYear, SCIMAGO_DATASET)
+  const thJournalParams = buildThJournalDailyPicksQueryParams(currentYear)
+
+  // 1. Fetch EN pool sequentially first (filter-only, 0 boolean operators)
+  let enWorks: OpenAlexWork[] = []
+  let enLiveSucceeded = false
   try {
-    const enParams = buildEnDailyPicksQueryParams(currentYear, SCIMAGO_DATASET)
-    const thJournalParams = buildThJournalDailyPicksQueryParams(currentYear)
+    enWorks = await fetchOpenAlexPoolWithRetry(
+      enParams,
+      env,
+      fetchImpl,
+      sleepImpl,
+      retryBackoffMs,
+    )
+    enLiveSucceeded = true
+  } catch {
+    enLiveSucceeded = false
+  }
 
-    const [enWorks, thJournalWorks] = await Promise.all([
-      fetchOpenAlexPool(enParams, env, fetchImpl),
-      fetchOpenAlexPool(thJournalParams, env, fetchImpl),
-    ])
+  // Polite gap before TH journal pool request
+  await sleepImpl(sequentialGapMs)
 
-    const eligibleThJournalCount = thJournalWorks.filter(isEligibleDailyWork).length
-    let thBackfillWorks: OpenAlexWork[] = []
+  // 2. Fetch TH journal pool sequentially (2 OR operators max)
+  let thJournalWorks: OpenAlexWork[] = []
+  let thJournalSucceeded = false
+  try {
+    thJournalWorks = await fetchOpenAlexPoolWithRetry(
+      thJournalParams,
+      env,
+      fetchImpl,
+      sleepImpl,
+      retryBackoffMs,
+    )
+    thJournalSucceeded = true
+  } catch {
+    thJournalSucceeded = false
+  }
 
-    if (eligibleThJournalCount < THAI_BACKFILL_THRESHOLD) {
-      const thBackfillParams = buildThBackfillDailyPicksQueryParams(currentYear)
-      try {
-        thBackfillWorks = await fetchOpenAlexPool(thBackfillParams, env, fetchImpl)
-      } catch (err) {
-        // If we already have some TH journal candidates, degrade gracefully rather than failing the whole feed
-        if (eligibleThJournalCount === 0) {
-          throw err
-        }
-      }
+  // 3. Optional TH backfill sequentially ONLY if TH journal succeeded and eligible count < 10
+  let thBackfillWorks: OpenAlexWork[] = []
+  const eligibleThJournalCount = thJournalWorks.filter(isEligibleDailyWork).length
+  if (thJournalSucceeded && eligibleThJournalCount < THAI_BACKFILL_THRESHOLD) {
+    await sleepImpl(sequentialGapMs)
+    const thBackfillParams = buildThBackfillDailyPicksQueryParams(currentYear)
+    try {
+      thBackfillWorks = await fetchOpenAlexPoolWithRetry(
+        thBackfillParams,
+        env,
+        fetchImpl,
+        sleepImpl,
+        retryBackoffMs,
+      )
+    } catch {
+      // Keep any live TH journal candidates we already received; fallback fills any remaining gap below
+      thBackfillWorks = []
     }
+  }
 
-    const enPapers = selectDailyCuratedPicks(enWorks, {
+  // Score & rotate live EN picks, or fall back cleanly to the live-verified EN fallback pool
+  let enUsedFallback = false
+  let enPapers = enLiveSucceeded
+    ? selectDailyCuratedPicks(enWorks, {
+        dateISO,
+        pool: 'en',
+        count: 5,
+        scimagoIndex: SCIMAGO_INDEX,
+        tciIndex: TCI_INDEX,
+      })
+    : []
+
+  if (enPapers.length === 0) {
+    enUsedFallback = true
+    enPapers = selectDailyCuratedPicks(DAILY_PICKS_FALLBACK_EN_WORKS, {
       dateISO,
       pool: 'en',
       count: 5,
       scimagoIndex: SCIMAGO_INDEX,
       tciIndex: TCI_INDEX,
     })
+  }
 
-    const thPapers = selectDailyCuratedPicks(thJournalWorks, {
+  // Score & rotate live TH picks, or fall back cleanly to the live-verified TH fallback pool
+  let thUsedFallback = false
+  let thPapers = thJournalSucceeded
+    ? selectDailyCuratedPicks(thJournalWorks, {
+        dateISO,
+        pool: 'th',
+        count: 5,
+        scimagoIndex: SCIMAGO_INDEX,
+        tciIndex: TCI_INDEX,
+        backfillWorks: thBackfillWorks,
+      })
+    : []
+
+  if (thPapers.length === 0) {
+    thUsedFallback = true
+    thPapers = selectDailyCuratedPicks(DAILY_PICKS_FALLBACK_TH_WORKS, {
       dateISO,
       pool: 'th',
       count: 5,
       scimagoIndex: SCIMAGO_INDEX,
       tciIndex: TCI_INDEX,
-      backfillWorks: thBackfillWorks,
+      backfillWorks: DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS,
     })
-
-    const body: DailyPicksResponse = {
-      dateISO,
-      dateTH,
-      enPapers,
-      thPapers,
-    }
-
-    const response = new Response(JSON.stringify(body), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': `public, max-age=${EDGE_CACHE_TTL_SECONDS}`,
-        'X-Cache': 'MISS',
-      },
-    })
-
-    if (edgeCache) {
-      waitUntil(edgeCache.put(cacheKeyRequest, response.clone()).catch(() => undefined))
-    }
-
-    return response
-  } catch (err) {
-    if (err instanceof UpstreamOpenAlexError) {
-      const errorPayload: Record<string, unknown> = {
-        error: err.status === 429 ? 'Rate limit exceeded' : 'OpenAlex upstream error',
-        message: scrubSecret(err.message, env.OPENALEX_API_KEY),
-        status: err.status,
-      }
-      if (err.reason) {
-        errorPayload.reason = err.reason
-      }
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-      }
-      if (err.retryAfterHeader) {
-        headers['Retry-After'] = err.retryAfterHeader
-      }
-      return new Response(JSON.stringify(errorPayload), {
-        status: err.status,
-        headers,
-      })
-    }
-
-    return new Response(
-      JSON.stringify({
-        error: 'Bad Gateway',
-        message: 'Unable to load daily curated picks.',
-      }),
+  } else if (thPapers.length < 5) {
+    // Supplement partial live TH picks with verified fallback pool so students always see 5 TH picks
+    thUsedFallback = true
+    thPapers = selectDailyCuratedPicks(
+      [...thJournalWorks, ...DAILY_PICKS_FALLBACK_TH_WORKS],
       {
-        status: 502,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'no-store',
-        },
+        dateISO,
+        pool: 'th',
+        count: 5,
+        scimagoIndex: SCIMAGO_INDEX,
+        tciIndex: TCI_INDEX,
+        backfillWorks: [...thBackfillWorks, ...DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS],
       },
     )
   }
+
+  const usedFallback = enUsedFallback || thUsedFallback
+  const source: DailyPicksSource = usedFallback ? 'fallback' : 'live'
+  const ttlSeconds = usedFallback ? FALLBACK_CACHE_TTL_SECONDS : LIVE_CACHE_TTL_SECONDS
+
+  const body: DailyPicksResponse = {
+    dateISO,
+    dateTH,
+    enPapers,
+    thPapers,
+    source,
+  }
+
+  const response = new Response(JSON.stringify(body), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': `public, max-age=${ttlSeconds}`,
+      'X-Cache': 'MISS',
+      'X-Daily-Picks-Source': source,
+    },
+  })
+
+  if (edgeCache) {
+    waitUntil(edgeCache.put(cacheKeyRequest, response.clone()).catch(() => undefined))
+  }
+
+  return response
 }
 
 export async function onRequest(context: PagesFunctionContext): Promise<Response> {

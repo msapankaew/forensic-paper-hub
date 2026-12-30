@@ -2,9 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   buildDailyPicksCacheKeyUrl,
   CACHE_VERSION,
+  DAILY_PICKS_USER_AGENT,
   handleDailyPicks,
+  RETRY_BACKOFF_MS,
+  SEQUENTIAL_GAP_MS,
 } from '../../functions/api/daily-picks'
 import type { EdgeCacheLike } from '../../functions/api/openalex'
+import {
+  DAILY_PICKS_FALLBACK_EN_WORKS,
+  DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS,
+  DAILY_PICKS_FALLBACK_TH_WORKS,
+} from '../data/dailyPicksFallback'
 import { clearSessionCache } from '../services/cache'
 import { fetchDailyPicks } from '../services/dailyPicks'
 import type {
@@ -15,9 +23,11 @@ import type {
 } from '../types/paper'
 import {
   computeDayIndex,
+  countSearchBooleanOperators,
   formatThaiDateFromISO,
   getBangkokDateISO,
   isEligibleDailyWork,
+  MAX_DAILY_PICKS_BOOLEAN_OPERATORS,
   rankDailyCandidates,
   scorePaperForDailyPick,
   selectDailyCuratedPicks,
@@ -455,6 +465,12 @@ describe('Non-random daily rotation, topic diversity & Thai 5-paper backfill', (
 })
 
 describe('Cloudflare Pages Function /api/daily-picks', () => {
+  const noopSleep = vi.fn(async () => undefined)
+
+  beforeEach(() => {
+    noopSleep.mockClear()
+  })
+
   it('rejects non-GET methods with HTTP 405 Method Not Allowed', async () => {
     const res = await handleDailyPicks(
       {
@@ -464,17 +480,21 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
         env: {},
         waitUntil: () => undefined,
       },
-      { edgeCache: null },
+      { edgeCache: null, sleepImpl: noopSleep },
     )
     expect(res.status).toBe(405)
     expect(res.headers.get('Allow')).toBe('GET')
     expect(res.headers.get('Cache-Control')).toBe('no-store')
   })
 
-  it('caches HTTP 200 with 24h TTL keyed by Bangkok date without leaking OPENALEX_API_KEY and serves HIT on repeat', async () => {
+  it('enforces <= 3 boolean operators on every upstream OpenAlex URL, fetches sequentially without concurrent bursts, uses dp-v2 cache with 24h TTL, and never leaks OPENALEX_API_KEY', async () => {
     const { cache, keys } = createMemoryEdgeCache()
     const pending: Promise<unknown>[] = []
     const secret = 'super-secret-daily-key-777'
+    const sleepDurations: number[] = []
+    const recordSleep = vi.fn(async (ms: number) => {
+      sleepDurations.push(ms)
+    })
 
     const enResults = Array.from({ length: 8 }, (_, idx) =>
       makeWork({
@@ -506,30 +526,43 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
       }),
     )
 
-    const fetchMock = vi.fn().mockImplementation((inputUrl: RequestInfo | URL) => {
+    let inFlight = 0
+    let maxInFlight = 0
+    const callOrder: string[] = []
+
+    const fetchMock = vi.fn().mockImplementation(async (inputUrl: RequestInfo | URL, init?: RequestInit) => {
+      inFlight += 1
+      maxInFlight = Math.max(maxInFlight, inFlight)
+      // Yield a microtask so any accidental Promise.all concurrency is deterministically caught
+      await Promise.resolve()
+
+      const headers = init?.headers as Record<string, string> | undefined
+      expect(headers?.['User-Agent']).toBe(DAILY_PICKS_USER_AGENT)
+
       const urlStr = String(inputUrl)
-      if (urlStr.includes('authorships.institutions.country_code%3ATH')) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ meta: { count: 5 }, results: thBackfillResults }), {
+      try {
+        if (urlStr.includes('authorships.institutions.country_code%3ATH')) {
+          callOrder.push('th-backfill')
+          return new Response(JSON.stringify({ meta: { count: 5 }, results: thBackfillResults }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
-          }),
-        )
-      }
-      if (urlStr.includes('primary_location.source.country_code%3ATH')) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ meta: { count: 2 }, results: thResults }), {
+          })
+        }
+        if (urlStr.includes('primary_location.source.country_code%3ATH')) {
+          callOrder.push('th-journal')
+          return new Response(JSON.stringify({ meta: { count: 2 }, results: thResults }), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
-          }),
-        )
-      }
-      return Promise.resolve(
-        new Response(JSON.stringify({ meta: { count: 8 }, results: enResults }), {
+          })
+        }
+        callOrder.push('en')
+        return new Response(JSON.stringify({ meta: { count: 8 }, results: enResults }), {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
-        }),
-      )
+        })
+      } finally {
+        inFlight -= 1
+      }
     })
 
     const fixedNow = new Date('2026-12-30T08:00:00Z') // 15:00 Asia/Bangkok -> 2026-12-30
@@ -545,6 +578,7 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
         fetchImpl: fetchMock as unknown as typeof fetch,
         edgeCache: cache,
         now: fixedNow,
+        sleepImpl: recordSleep,
       },
     )
     await Promise.all(pending)
@@ -553,19 +587,40 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
     expect(res1.headers.get('Cache-Control')).toBe('public, max-age=86400')
     expect(res1.headers.get('X-Cache')).toBe('MISS')
 
-    // 3 upstream calls: EN pool + TH journal pool + TH backfill (since TH journal eligible = 2 < 10)
+    // Strictly sequential: never more than 1 in-flight upstream call at a time
+    expect(maxInFlight).toBe(1)
+    expect(callOrder).toEqual(['en', 'th-journal', 'th-backfill'])
+    expect(sleepDurations).toEqual([SEQUENTIAL_GAP_MS, SEQUENTIAL_GAP_MS])
+
+    // Every upstream OpenAlex URL strictly obeys <= 3 boolean operators (0 for EN filter-only, <= 2 for TH)
     expect(fetchMock).toHaveBeenCalledTimes(3)
-    for (const call of fetchMock.mock.calls) {
-      expect(String(call[0])).toContain(`api_key=${secret}`)
-      expect(String(call[0])).toContain('select=')
+    const capturedUrls = fetchMock.mock.calls.map((call) => new URL(String(call[0])))
+
+    for (const parsedUrl of capturedUrls) {
+      const searchParam = parsedUrl.searchParams.get('search')
+      expect(countSearchBooleanOperators(searchParam)).toBeLessThanOrEqual(
+        MAX_DAILY_PICKS_BOOLEAN_OPERATORS,
+      )
+      expect(parsedUrl.searchParams.get('api_key')).toBe(secret)
+      expect(parsedUrl.searchParams.get('select')).toBeTruthy()
     }
 
-    // Cache key is strictly keyed by Bangkok date and version, NEVER includes secrets
-    expect(CACHE_VERSION).toBe('dp-v1')
+    // EN pool MUST be filter-only (no search= param, 0 boolean operators) with core forensic ISSNs
+    expect(capturedUrls[0].searchParams.has('search')).toBe(false)
+    expect(countSearchBooleanOperators(capturedUrls[0].searchParams.get('search'))).toBe(0)
+    expect(capturedUrls[0].searchParams.get('filter')).toContain('primary_location.source.issn:')
+
+    // TH journal & TH backfill pools MUST have <= 2 boolean operators
+    expect(countSearchBooleanOperators(capturedUrls[1].searchParams.get('search'))).toBeLessThanOrEqual(2)
+    expect(countSearchBooleanOperators(capturedUrls[2].searchParams.get('search'))).toBeLessThanOrEqual(2)
+    expect(capturedUrls[2].searchParams.get('filter')).toContain('from_publication_date:2021-01-01')
+
+    // Cache key is strictly keyed by Bangkok date and dp-v2 version, NEVER includes secrets
+    expect(CACHE_VERSION).toBe('dp-v2')
     expect(keys).toHaveLength(1)
     expect(keys[0]).toBe(buildDailyPicksCacheKeyUrl('2026-12-30'))
     expect(keys[0]).toContain('date=2026-12-30')
-    expect(keys[0]).toContain('_cv=dp-v1')
+    expect(keys[0]).toContain('_cv=dp-v2')
     expect(keys[0]).not.toContain(secret)
     expect(keys[0]).not.toContain('api_key')
     expect(keys[0]).not.toContain('mailto')
@@ -575,6 +630,7 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
     const parsed = JSON.parse(bodyText) as DailyPicksResponse
     expect(parsed.dateISO).toBe('2026-12-30')
     expect(parsed.dateTH).toBe('30 ธ.ค. 2569')
+    expect(parsed.source).toBe('live')
     expect(parsed.enPapers).toHaveLength(5)
     expect(parsed.thPapers).toHaveLength(5)
 
@@ -589,6 +645,7 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
         fetchImpl: fetchMock as unknown as typeof fetch,
         edgeCache: cache,
         now: fixedNow,
+        sleepImpl: recordSleep,
       },
     )
     expect(res2.status).toBe(200)
@@ -596,8 +653,85 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 
-  it('sanitizes upstream error responses with Cache-Control: no-store and scrubs OPENALEX_API_KEY', async () => {
+  it('automatically retries once with 1000ms backoff on transient HTTP 429 and serves live 24h response when retry succeeds', async () => {
+    const sleepDurations: number[] = []
+    const recordSleep = vi.fn(async (ms: number) => {
+      sleepDurations.push(ms)
+    })
+
+    const enResults = Array.from({ length: 6 }, (_, idx) =>
+      makeWork({ id: `W-RETRY-EN-${idx + 1}`, title: `Touch DNA retry test ${idx + 1}` }),
+    )
+    const thResults = Array.from({ length: 10 }, (_, idx) =>
+      makeWork({
+        id: `W-RETRY-TH-${idx + 1}`,
+        title: `งานวิจัยนิติวิทยาศาสตร์ไทย ${idx + 1}`,
+        primary_location: {
+          landing_page_url: `https://so02.tci-thaijo.org/index.php/forensic/article/view/${idx + 100}`,
+          source: {
+            display_name: 'Journal of Criminology and Forensic Science',
+            issn_l: '2408-2430',
+            issn: ['2408-2430'],
+            country_code: 'TH',
+          },
+        },
+      }),
+    )
+
+    let enAttempt = 0
+    const fetchMock = vi.fn().mockImplementation((inputUrl: RequestInfo | URL) => {
+      const urlStr = String(inputUrl)
+      if (urlStr.includes('primary_location.source.country_code%3ATH')) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ meta: { count: 10 }, results: thResults }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      enAttempt += 1
+      if (enAttempt === 1) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ error: 'Rate limit exceeded' }), {
+            status: 429,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ meta: { count: 6 }, results: enResults }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+    })
+
+    const res = await handleDailyPicks(
+      {
+        request: new Request('https://forensic.pages.dev/api/daily-picks'),
+        env: { OPENALEX_API_KEY: 'retry-secret-key' },
+        waitUntil: () => undefined,
+      },
+      {
+        fetchImpl: fetchMock as unknown as typeof fetch,
+        edgeCache: null,
+        now: new Date('2026-12-30T08:00:00Z'),
+        sleepImpl: recordSleep,
+      },
+    )
+
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=86400')
+    expect(sleepDurations).toEqual([RETRY_BACKOFF_MS, SEQUENTIAL_GAP_MS])
+    const body = (await res.json()) as DailyPicksResponse
+    expect(body.source).toBe('live')
+    expect(body.enPapers).toHaveLength(5)
+    expect(body.thPapers).toHaveLength(5)
+  })
+
+  it('gracefully serves verified fallback pool with source="fallback" and max-age=300 on persistent HTTP 429 without leaking OPENALEX_API_KEY', async () => {
     const { cache, keys } = createMemoryEdgeCache()
+    const pending: Promise<unknown>[] = []
     const secret = 'secret-daily-error-leak-test'
 
     const fetchMock = vi.fn().mockImplementation(() =>
@@ -617,25 +751,97 @@ describe('Cloudflare Pages Function /api/daily-picks', () => {
       {
         request: new Request('https://forensic.pages.dev/api/daily-picks'),
         env: { OPENALEX_API_KEY: secret },
-        waitUntil: () => undefined,
+        waitUntil: (p) => pending.push(p),
       },
       {
         fetchImpl: fetchMock as unknown as typeof fetch,
         edgeCache: cache,
         now: new Date('2026-12-30T08:00:00Z'),
+        sleepImpl: noopSleep,
+      },
+    )
+    await Promise.all(pending)
+
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=300')
+    expect(res.headers.get('X-Daily-Picks-Source')).toBe('fallback')
+    expect(keys).toHaveLength(1)
+    expect(keys[0]).not.toContain(secret)
+
+    const text = await res.text()
+    expect(text).not.toContain(secret)
+    const parsed = JSON.parse(text) as DailyPicksResponse
+    expect(parsed.source).toBe('fallback')
+    expect(parsed.enPapers).toHaveLength(5)
+    expect(parsed.thPapers).toHaveLength(5)
+    // Verify fallback picks are real verified papers with valid DOI/ThaiJO URLs
+    for (const p of [...parsed.enPapers, ...parsed.thPapers]) {
+      expect(p.resolvedUrl).toMatch(/^https:\/\//)
+    }
+  })
+
+  it('serves live EN picks + verified fallback TH picks with source="fallback" and max-age=300 when only TH fails', async () => {
+    const enResults = Array.from({ length: 6 }, (_, idx) =>
+      makeWork({ id: `W-PARTIAL-EN-${idx + 1}`, title: `Touch DNA partial live ${idx + 1}` }),
+    )
+    const fetchMock = vi.fn().mockImplementation((inputUrl: RequestInfo | URL) => {
+      const urlStr = String(inputUrl)
+      if (urlStr.includes('country_code%3ATH')) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ error: 'Service Unavailable' }), {
+            status: 503,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ meta: { count: 6 }, results: enResults }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+    })
+
+    const res = await handleDailyPicks(
+      {
+        request: new Request('https://forensic.pages.dev/api/daily-picks'),
+        env: {},
+        waitUntil: () => undefined,
+      },
+      {
+        fetchImpl: fetchMock as unknown as typeof fetch,
+        edgeCache: null,
+        now: new Date('2026-12-30T08:00:00Z'),
+        sleepImpl: noopSleep,
       },
     )
 
-    expect(res.status).toBe(429)
-    expect(res.headers.get('Cache-Control')).toBe('no-store')
-    expect(keys).toHaveLength(0)
-    const text = await res.text()
-    expect(text).not.toContain(secret)
-    expect(text).toContain('[REDACTED]')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=300')
+    const parsed = (await res.json()) as DailyPicksResponse
+    expect(parsed.source).toBe('fallback')
+    expect(parsed.enPapers).toHaveLength(5)
+    expect(parsed.enPapers[0].id).toMatch(/^W-PARTIAL-EN-/)
+    expect(parsed.thPapers).toHaveLength(5)
+    expect(parsed.thPapers[0].resolvedUrl).toContain('tci-thaijo.org')
+  })
+
+  it('serves verified fallback pool integrity (at least 8 EN + 8 TH eligible real papers)', () => {
+    expect(DAILY_PICKS_FALLBACK_EN_WORKS.length).toBeGreaterThanOrEqual(8)
+    expect(DAILY_PICKS_FALLBACK_TH_WORKS.length).toBeGreaterThanOrEqual(8)
+    for (const work of [
+      ...DAILY_PICKS_FALLBACK_EN_WORKS,
+      ...DAILY_PICKS_FALLBACK_TH_WORKS,
+      ...DAILY_PICKS_FALLBACK_TH_BACKFILL_WORKS,
+    ]) {
+      expect(isEligibleDailyWork(work)).toBe(true)
+    }
   })
 })
 
-describe('Frontend dailyPicks service caching & local fallback', () => {
+describe('Frontend dailyPicks service caching, localhost-only fallback & non-localhost guard', () => {
+  const noopSleep = async () => undefined
+
   beforeEach(() => {
     clearSessionCache()
   })
@@ -645,12 +851,13 @@ describe('Frontend dailyPicks service caching & local fallback', () => {
     vi.restoreAllMocks()
   })
 
-  it('caches /api/daily-picks by APP_BUILD_ID + Bangkok date and falls back to direct OpenAlex on 404/HTML', async () => {
+  it('caches /api/daily-picks by APP_BUILD_ID + Bangkok date and falls back to direct OpenAlex ONLY on localhost', async () => {
     const mockPayload: DailyPicksResponse = {
       dateISO: '2026-12-30',
       dateTH: '30 ธ.ค. 2569',
       enPapers: [],
       thPapers: [],
+      source: 'live',
     }
     const fetchMock = vi.fn().mockImplementation(() =>
       Promise.resolve(
@@ -669,6 +876,8 @@ describe('Frontend dailyPicks service caching & local fallback', () => {
       tciIndex: MOCK_TCI_INDEX,
       now: fixedNow,
       buildId: 'build-1',
+      hostname: 'localhost',
+      sleepImpl: noopSleep,
     })
     expect(first.fromCache).toBe(false)
     expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -679,6 +888,8 @@ describe('Frontend dailyPicks service caching & local fallback', () => {
       tciIndex: MOCK_TCI_INDEX,
       now: fixedNow,
       buildId: 'build-1',
+      hostname: 'localhost',
+      sleepImpl: noopSleep,
     })
     expect(second.fromCache).toBe(true)
     expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -690,11 +901,13 @@ describe('Frontend dailyPicks service caching & local fallback', () => {
       tciIndex: MOCK_TCI_INDEX,
       now: new Date('2026-12-31T08:00:00Z'),
       buildId: 'build-1',
+      hostname: 'localhost',
+      sleepImpl: noopSleep,
     })
     expect(nextDay.fromCache).toBe(false)
     expect(fetchMock).toHaveBeenCalledTimes(2)
 
-    // Fallback when /api/daily-picks returns HTML (vite preview)
+    // Localhost fallback when /api/daily-picks returns HTML (vite preview on localhost)
     clearSessionCache()
     const previewFetch = vi.fn().mockImplementation((url: RequestInfo | URL) => {
       const s = String(url)
@@ -706,6 +919,10 @@ describe('Frontend dailyPicks service caching & local fallback', () => {
           }),
         )
       }
+      const parsed = new URL(s)
+      expect(countSearchBooleanOperators(parsed.searchParams.get('search'))).toBeLessThanOrEqual(
+        MAX_DAILY_PICKS_BOOLEAN_OPERATORS,
+      )
       return Promise.resolve(
         new Response(
           JSON.stringify({
@@ -724,8 +941,60 @@ describe('Frontend dailyPicks service caching & local fallback', () => {
       tciIndex: MOCK_TCI_INDEX,
       now: fixedNow,
       buildId: 'build-2',
+      hostname: '127.0.0.1',
+      sleepImpl: noopSleep,
     })
     expect(fallbackRes.data.enPapers.length).toBeGreaterThan(0)
     expect(fallbackRes.data.dateTH).toBe('30 ธ.ค. 2569')
+  })
+
+  it('NEVER silently falls back to unauthenticated api.openalex.org on non-localhost hostnames (e.g. *.pages.dev)', async () => {
+    const prodFetch = vi.fn().mockResolvedValue(
+      new Response('Not Found', {
+        status: 404,
+        headers: { 'Content-Type': 'text/plain' },
+      }),
+    )
+    vi.stubGlobal('fetch', prodFetch)
+
+    await expect(
+      fetchDailyPicks({
+        scimagoDataset: null,
+        scimagoIndex: MOCK_SCIMAGO_INDEX,
+        tciIndex: MOCK_TCI_INDEX,
+        now: new Date('2026-12-30T08:00:00Z'),
+        buildId: 'build-prod-1',
+        hostname: 'forensic-paper-hub.pages.dev',
+        sleepImpl: noopSleep,
+      }),
+    ).rejects.toThrow()
+
+    expect(prodFetch).toHaveBeenCalledTimes(1)
+    expect(String(prodFetch.mock.calls[0][0])).toBe('/api/daily-picks')
+
+    // Same strict block if /api/daily-picks unexpectedly returns text/html on *.pages.dev
+    clearSessionCache()
+    const htmlFetch = vi.fn().mockResolvedValue(
+      new Response('<!doctype html><html></html>', {
+        status: 200,
+        headers: { 'Content-Type': 'text/html' },
+      }),
+    )
+    vi.stubGlobal('fetch', htmlFetch)
+
+    await expect(
+      fetchDailyPicks({
+        scimagoDataset: null,
+        scimagoIndex: MOCK_SCIMAGO_INDEX,
+        tciIndex: MOCK_TCI_INDEX,
+        now: new Date('2026-12-30T08:00:00Z'),
+        buildId: 'build-prod-2',
+        hostname: 'forensic-paper-hub.pages.dev',
+        sleepImpl: noopSleep,
+      }),
+    ).rejects.toThrow()
+
+    expect(htmlFetch).toHaveBeenCalledTimes(1)
+    expect(String(htmlFetch.mock.calls[0][0])).toBe('/api/daily-picks')
   })
 })

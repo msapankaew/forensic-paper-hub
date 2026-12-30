@@ -52,6 +52,25 @@ export function isThaiJoUrl(rawUrl: string | null | undefined): boolean {
 }
 
 /**
+ * Returns true ONLY for local preview/dev hostnames (`localhost` or `127.0.0.1`).
+ * Prevents production hostnames (e.g. `*.pages.dev`) from silently falling back
+ * to unauthenticated browser-side `https://api.openalex.org/works` calls.
+ */
+export function isLocalhostHostname(hostname?: string | null): boolean {
+  const raw =
+    hostname !== undefined
+      ? hostname
+      : typeof window !== 'undefined'
+        ? window.location?.hostname
+        : null
+  if (!raw || typeof raw !== 'string') {
+    return false
+  }
+  const normalized = raw.trim().toLowerCase()
+  return normalized === 'localhost' || normalized === '127.0.0.1'
+}
+
+/**
  * Resolves a paper's DOI or landing page URL into a safe external URL.
  * Prefers direct tci-thaijo.org article landing pages so ThaiJO papers link straight
  * to ThaiJO even when a DOI is also present; otherwise prefers DOI over generic landing URL.

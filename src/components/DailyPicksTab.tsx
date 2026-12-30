@@ -1,4 +1,4 @@
-import { BookMarked, Calendar, Globe2, Sparkles } from 'lucide-react'
+import { BookMarked, Calendar, Globe2, RefreshCw, Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { fetchDailyPicks } from '../services/dailyPicks'
 import { OpenAlexError } from '../services/openalex'
@@ -99,9 +99,11 @@ export function DailyPicksTab({
   const displayDateTH = data?.dateTH ?? formatThaiDateFromISO(getBangkokDateISO())
   const enPapers = data?.enPapers ?? []
   const thPapers = data?.thPapers ?? []
-  const enCount = data ? enPapers.length : 5
-  const thCount = data ? thPapers.length : 5
+  const enCount = enPapers.length
+  const thCount = thPapers.length
   const totalCount = enCount + thCount
+  const showCounts = !loading && !error && data !== null && totalCount > 0
+  const isFallbackSource = !loading && !error && data?.source === 'fallback'
 
   const showEn = filter === 'all' || filter === 'en'
   const showTh = filter === 'all' || filter === 'th'
@@ -150,7 +152,7 @@ export function DailyPicksTab({
             }`}
           >
             <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>ทั้งหมด ({totalCount})</span>
+            <span>{showCounts ? `ทั้งหมด (${totalCount})` : 'ทั้งหมด'}</span>
           </button>
 
           <button
@@ -165,7 +167,7 @@ export function DailyPicksTab({
             }`}
           >
             <Globe2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>ต่างประเทศ ({enCount})</span>
+            <span>{showCounts ? `ต่างประเทศ (${enCount})` : 'ต่างประเทศ'}</span>
           </button>
 
           <button
@@ -180,9 +182,31 @@ export function DailyPicksTab({
             }`}
           >
             <BookMarked className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>ไทย ({thCount})</span>
+            <span>{showCounts ? `ไทย (${thCount})` : 'ไทย'}</span>
           </button>
         </div>
+
+        {/* Calm 1-line amber notice when serving verified fallback picks */}
+        {isFallbackSource && (
+          <div
+            data-testid="daily-picks-fallback-notice"
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50/90 px-3.5 py-2 text-sm text-amber-950"
+          >
+            <p className="min-w-0 font-medium leading-snug break-words">
+              แสดงรายการคัดสรรสำรองชั่วคราว — แตะรีเฟรชเพื่อดึงข้อมูลสด
+            </p>
+            <button
+              type="button"
+              data-testid="daily-picks-refresh-btn"
+              onClick={() => setRetryCounter((prev) => prev + 1)}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-sm font-semibold text-zinc-900 transition hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
+            >
+              <RefreshCw className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+              <span>รีเฟรช</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Loading / Error / Sections */}

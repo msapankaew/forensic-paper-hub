@@ -14,7 +14,7 @@ import {
   matchTciJournal,
   normalizeIssn,
 } from '../utils/issn'
-import { resolvePaperUrl } from '../utils/url'
+import { isLocalhostHostname, resolvePaperUrl } from '../utils/url'
 import { APP_BUILD_ID } from '../utils/version'
 import { DEFAULT_CACHE_TTL_MS, getCachedValue, setCachedValue } from './cache'
 
@@ -44,6 +44,8 @@ export interface SearchWorksOptions {
   bypassCache?: boolean
   scimagoIndex?: Map<string, ScimagoJournal>
   tciIndex?: Map<string, TciJournal>
+  /** Optional hostname override for deterministic unit testing (defaults to window.location.hostname) */
+  hostname?: string
 }
 
 export interface SearchWorksResult {
@@ -120,8 +122,8 @@ export function buildProxyOpenAlexUrl(options: {
 }
 
 /**
- * Builds the direct OpenAlex /works fallback URL (used only when /api/openalex is unavailable,
- * such as local `vite preview` without Cloudflare Wrangler).
+ * Builds the direct OpenAlex /works fallback URL (used ONLY on localhost / 127.0.0.1
+ * when /api/openalex is unavailable, such as local `vite preview` without Cloudflare Wrangler).
  */
 export function buildOpenAlexUrl(options: {
   search?: string
@@ -218,7 +220,9 @@ async function fetchWithProxyFallback(
   proxyUrl: string,
   directUrl: string,
   signal?: AbortSignal,
+  hostname?: string,
 ): Promise<Response> {
+  const allowLocalFallback = isLocalhostHostname(hostname)
   let proxyResponse: Response | null = null
 
   try {
@@ -231,12 +235,26 @@ async function fetchWithProxyFallback(
     if (isAbortError(err)) {
       throw err
     }
-    // Network/relative-URL failure on proxy (e.g. non-browser environment) -> fall back to direct API
+    if (!allowLocalFallback) {
+      throw new OpenAlexError(
+        'ไม่สามารถเชื่อมต่อฐานข้อมูล OpenAlex ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง',
+        null,
+      )
+    }
     proxyResponse = null
   }
 
   if (proxyResponse && !shouldFallbackFromProxy(proxyResponse)) {
     return proxyResponse
+  }
+
+  // Strictly block silent unauthenticated browser fallback to api.openalex.org on non-localhost hostnames
+  if (!allowLocalFallback) {
+    const status = proxyResponse?.status === 404 ? 404 : 502
+    throw new OpenAlexError(
+      `ไม่สามารถเชื่อมต่อบริการค้นหาได้ในขณะนี้ (รหัสสถานะ ${status}) กรุณาลองใหม่อีกครั้ง`,
+      status,
+    )
   }
 
   try {
@@ -297,7 +315,12 @@ export async function searchOpenAlexWorks(
     }
   }
 
-  const response = await fetchWithProxyFallback(proxyUrl, directUrl, options.signal)
+  const response = await fetchWithProxyFallback(
+    proxyUrl,
+    directUrl,
+    options.signal,
+    options.hostname,
+  )
 
   if (!response.ok) {
     if (response.status === 429) {

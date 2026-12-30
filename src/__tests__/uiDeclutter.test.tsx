@@ -2,6 +2,7 @@ import { act, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
+import { DailyPicksTab } from '../components/DailyPicksTab'
 import { InternationalTab } from '../components/InternationalTab'
 import { KeywordSearchBar } from '../components/KeywordSearchBar'
 import { PaperCard } from '../components/PaperCard'
@@ -455,5 +456,179 @@ describe('KeywordSearchBar Google-style free-text input, IME guard & PaperCard T
     const marks = container.querySelectorAll('mark')
     expect(marks.length).toBeGreaterThan(0)
     expect(marks[0].textContent).toBe('ดีเอ็นเอสัมผัส')
+  })
+
+  it('DailyPicksTab omits static (10)/(5) counts while loading and renders calm amber fallback notice with refresh button when source is fallback', async () => {
+    let resolveFirstFetch: ((res: Response) => void) | null = null
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveFirstFetch = resolve
+          }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            dateISO: '2026-12-30',
+            dateTH: '30 ธ.ค. 2569',
+            source: 'live',
+            enPapers: [
+              {
+                id: 'W-LIVE-1',
+                title: 'Live EN paper',
+                authors: ['Author A'],
+                publicationYear: 2025,
+                publicationDate: '2025-05-01',
+                journalName: 'Forensic Science International: Genetics',
+                issns: ['18724973'],
+                issnL: '18724973',
+                citedByCount: 10,
+                isOpenAccess: true,
+                doi: 'https://doi.org/10.1016/j.fsigen.2025.001',
+                resolvedUrl: 'https://doi.org/10.1016/j.fsigen.2025.001',
+                abstractText: 'Live abstract',
+                scimagoMatch: null,
+                tciMatch: null,
+                type: 'article',
+                interestScore: 100,
+                highlightReason: 'Q1 · งานวิจัยใหม่',
+                matchedKeyword: 'touch DNA',
+                trackId: 'touch-dna',
+                trackLabel: 'Touch DNA',
+              },
+            ],
+            thPapers: [],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    await act(async () => {
+      root.render(
+        <DailyPicksTab
+          scimagoDataset={null}
+          scimagoIndex={new Map()}
+          tciIndex={new Map()}
+          onExploreKeyword={vi.fn()}
+        />,
+      )
+    })
+
+    // While loading: NO static (10) or (5) counts
+    expect(container.querySelector('[data-testid="daily-filter-all"]')?.textContent).toBe('ทั้งหมด')
+    expect(container.querySelector('[data-testid="daily-filter-en"]')?.textContent).toBe('ต่างประเทศ')
+    expect(container.querySelector('[data-testid="daily-filter-th"]')?.textContent).toBe('ไทย')
+    expect(container.querySelector('[data-testid="daily-picks-fallback-notice"]')).toBeNull()
+
+    // Resolve first fetch with fallback response (2 EN + 1 TH = 3 total)
+    await act(async () => {
+      resolveFirstFetch?.(
+        new Response(
+          JSON.stringify({
+            dateISO: '2026-12-30',
+            dateTH: '30 ธ.ค. 2569',
+            source: 'fallback',
+            enPapers: [
+              {
+                id: 'W-FB-EN-1',
+                title: 'Fallback EN 1',
+                authors: ['Author A'],
+                publicationYear: 2024,
+                publicationDate: '2024-03-01',
+                journalName: 'FSI Genetics',
+                issns: ['18724973'],
+                issnL: '18724973',
+                citedByCount: 20,
+                isOpenAccess: true,
+                doi: 'https://doi.org/10.1016/j.fsigen.2023.103002',
+                resolvedUrl: 'https://doi.org/10.1016/j.fsigen.2023.103002',
+                abstractText: 'Shedder status study',
+                scimagoMatch: null,
+                tciMatch: null,
+                type: 'article',
+                interestScore: 100,
+                highlightReason: 'Q1 · งานวิจัยใหม่',
+                matchedKeyword: 'shedder status',
+                trackId: 'shedder-status',
+                trackLabel: 'Shedder Status',
+              },
+              {
+                id: 'W-FB-EN-2',
+                title: 'Fallback EN 2',
+                authors: ['Author B'],
+                publicationYear: 2024,
+                publicationDate: '2024-05-01',
+                journalName: 'FSI Genetics',
+                issns: ['18724973'],
+                issnL: '18724973',
+                citedByCount: 15,
+                isOpenAccess: true,
+                doi: 'https://doi.org/10.1016/j.fsigen.2024.103024',
+                resolvedUrl: 'https://doi.org/10.1016/j.fsigen.2024.103024',
+                abstractText: 'Diamond Dye study',
+                scimagoMatch: null,
+                tciMatch: null,
+                type: 'article',
+                interestScore: 95,
+                highlightReason: 'Q1 · Open Access',
+                matchedKeyword: 'Diamond Dye',
+                trackId: 'latent-visualization',
+                trackLabel: 'Latent DNA Visualization',
+              },
+            ],
+            thPapers: [
+              {
+                id: 'W-FB-TH-1',
+                title: 'Fallback TH 1',
+                authors: ['สุนทรต์ ชูลักษณ์'],
+                publicationYear: 2025,
+                publicationDate: '2025-06-02',
+                journalName: 'Journal of Criminology and Forensic Science',
+                issns: ['24082430'],
+                issnL: '24082430',
+                citedByCount: 4,
+                isOpenAccess: true,
+                doi: null,
+                resolvedUrl: 'https://so02.tci-thaijo.org/index.php/forensic/article/view/271292',
+                abstractText: 'รอยลายนิ้วมือแฝง',
+                scimagoMatch: null,
+                tciMatch: null,
+                type: 'review',
+                interestScore: 90,
+                highlightReason: 'TCI กลุ่ม 1 · บทความ ThaiJO',
+                matchedKeyword: 'รอยลายนิ้วมือแฝง',
+                trackId: 'touch-dna',
+                trackLabel: 'Touch DNA',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+    })
+
+    // Dynamic counts reflect exact loaded array lengths (3, 2, 1)
+    expect(container.querySelector('[data-testid="daily-filter-all"]')?.textContent).toBe('ทั้งหมด (3)')
+    expect(container.querySelector('[data-testid="daily-filter-en"]')?.textContent).toBe('ต่างประเทศ (2)')
+    expect(container.querySelector('[data-testid="daily-filter-th"]')?.textContent).toBe('ไทย (1)')
+
+    // Calm 1-line amber notice + refresh button shown
+    const notice = container.querySelector('[data-testid="daily-picks-fallback-notice"]')
+    expect(notice).not.toBeNull()
+    expect(notice?.textContent).toContain('แสดงรายการคัดสรรสำรองชั่วคราว — แตะรีเฟรชเพื่อดึงข้อมูลสด')
+
+    const refreshBtn = container.querySelector('[data-testid="daily-picks-refresh-btn"]') as HTMLButtonElement
+    expect(refreshBtn).not.toBeNull()
+    await act(async () => {
+      refreshBtn.click()
+    })
+
+    // After refresh loads live data, fallback notice disappears and counts update to (1)/(1)/(0)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(container.querySelector('[data-testid="daily-picks-fallback-notice"]')).toBeNull()
+    expect(container.querySelector('[data-testid="daily-filter-all"]')?.textContent).toBe('ทั้งหมด (1)')
   })
 })

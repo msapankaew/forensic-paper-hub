@@ -868,9 +868,25 @@ export function selectDailyCuratedPicks(
   return [...primarySelected, ...backfillSelected]
 }
 
+export const MAX_DAILY_PICKS_BOOLEAN_OPERATORS = 3
+export const COMPACT_THAI_DAILY_SEARCH = 'forensic OR DNA OR toxicology'
+
+/**
+ * Counts boolean operators (`OR`/`AND`/`NOT`) in an OpenAlex `search=` expression.
+ * OpenAlex rate-limits search-cluster queries with > 5 boolean operators; Daily Picks
+ * enforces <= 3 (0 for EN core-ISSN filter-only, 2 for TH compact queries).
+ */
+export function countSearchBooleanOperators(search: string | null | undefined): number {
+  if (!search || typeof search !== 'string') {
+    return 0
+  }
+  const matches = search.match(/\b(?:OR|AND|NOT)\b/gi)
+  return matches ? matches.length : 0
+}
+
 /**
  * Shared OpenAlex query builders for the Daily Curated Picks candidate pools
- * (used by both the Cloudflare Pages Function and local vite-preview fallback).
+ * (used by both the Cloudflare Pages Function and localhost-only vite-preview fallback).
  */
 export function buildEnDailyPicksQueryParams(
   currentYear: number,
@@ -881,6 +897,7 @@ export function buildEnDailyPicksQueryParams(
   const forensicIssns = collectForensicFilterIssns(
     scimagoDataset,
     new Set<Quartile>(['Q1', 'Q2', 'Q3', 'Q4']),
+    32,
   )
 
   const filters = [
@@ -889,13 +906,13 @@ export function buildEnDailyPicksQueryParams(
     `from_publication_date:${fromYear}-01-01`,
   ]
   if (forensicIssns.length > 0) {
-    filters.push(`primary_location.source.issn:${forensicIssns.join('|')}`)
+    // Filter-only by the 32 core forensic journal issn_l values (0 boolean operators; avoids search cluster)
+    filters.unshift(`primary_location.source.issn:${forensicIssns.join('|')}`)
+  } else {
+    // Single-term fallback only when SCImago dataset is absent (0 boolean operators)
+    params.set('search', 'forensic')
   }
 
-  params.set(
-    'search',
-    '"touch DNA" OR "trace DNA" OR "shedder" OR "latent DNA" OR "direct PCR" OR "DNA transfer" OR "forensic DNA" OR "STR profiling"',
-  )
   params.set('filter', filters.join(','))
   params.set('sort', 'cited_by_count:desc')
   params.set('per-page', '50')
@@ -907,10 +924,8 @@ export function buildThJournalDailyPicksQueryParams(currentYear: number): URLSea
   const params = new URLSearchParams()
   const fromYear = Math.max(1900, currentYear - 7)
 
-  params.set(
-    'search',
-    'forensic OR DNA OR toxicology OR criminology OR นิติวิทยาศาสตร์ OR นิติเวชศาสตร์ OR นิติพันธุศาสตร์ OR ดีเอ็นเอ',
-  )
+  // Compact 3-term query (exactly 2 OR operators, well under OpenAlex's 5-operator cap)
+  params.set('search', COMPACT_THAI_DAILY_SEARCH)
   params.set(
     'filter',
     [
@@ -928,12 +943,10 @@ export function buildThJournalDailyPicksQueryParams(currentYear: number): URLSea
 
 export function buildThBackfillDailyPicksQueryParams(currentYear: number): URLSearchParams {
   const params = new URLSearchParams()
-  const fromYear = Math.max(1900, currentYear - 7)
+  const fromYear = Math.max(1900, currentYear - 5)
 
-  params.set(
-    'search',
-    '"forensic DNA" OR "forensic science" OR "touch DNA" OR "STR profiling" OR "forensic toxicology" OR "forensic genetics"',
-  )
+  // Compact 3-term query (exactly 2 OR operators, well under OpenAlex's 5-operator cap)
+  params.set('search', COMPACT_THAI_DAILY_SEARCH)
   params.set(
     'filter',
     [

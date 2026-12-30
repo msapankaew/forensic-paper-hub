@@ -169,10 +169,13 @@ export interface DailyPick extends PaperItem {
   isThaiAffiliatedBackfill?: boolean
 }
 
+export type DailyPicksSource = 'live' | 'fallback'
+
 export interface DailyPicksResponse {
   dateISO: string
   dateTH: string
   enPapers: DailyPick[]
   thPapers: DailyPick[]
+  source?: DailyPicksSource
 }
 
