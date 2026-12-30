@@ -1,31 +1,212 @@
 {
   "dateISO": "2026-12-30",
   "dateTH": "30 ธ.ค. 2569",
-  "generatedAt": "2026-12-30T14:03:36.076Z",
-  "source": "fallback",
+  "generatedAt": "2026-12-30T14:17:22.494Z",
+  "source": "static",
   "enPapers": [
     {
-      "id": "https://openalex.org/fallback-en-fsigen-2023-102870",
-      "title": "Recent advances in Forensic DNA Phenotyping of appearance, ancestry and age",
+      "id": "https://openalex.org/W4313479306",
+      "title": "Recent advances in forensic biology and forensic DNA typing: INTERPOL review 2019–2022",
       "authors": [
-        "Manfred Kayser",
-        "Wojciech Branicki",
-        "Walther Parson",
-        "Christopher Phillips"
+        "John M. Butler"
       ],
-      "publicationYear": 2023,
-      "publicationDate": "2023-07-01",
+      "publicationYear": 2022,
+      "publicationDate": "2022-12-27",
+      "journalName": "Forensic Science International: Synergy",
+      "issns": [
+        "2589871X"
+      ],
+      "issnL": "2589871X",
+      "citedByCount": 171,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1016/j.fsisyn.2022.100311",
+      "resolvedUrl": "https://doi.org/10.1016/j.fsisyn.2022.100311",
+      "abstractText": "This review paper covers the forensic-relevant literature in biological sciences from 2019 to 2022 as a part of the 20th INTERPOL International Forensic Science Managers Symposium. Topics reviewed include rapid DNA testing, using law enforcement DNA databases plus investigative genetic genealogy DNA databases along with privacy/ethical issues, forensic biology and body fluid identification, DNA extraction and typing methods, mixture interpretation involving probabilistic genotyping software (PGS), DNA transfer and activity-level evaluations, next-generation sequencing (NGS), DNA phenotyping, lineage markers (Y-chromosome, mitochondrial DNA, X-chromosome), new markers and approaches (microhaplotypes, proteomics, and microbial DNA), kinship analysis and human identification with disaster victim identification (DVI), and non-human DNA testing including wildlife forensics. Available books and review articles are summarized as well as 70 guidance documents to assist in quality control that were published in the past three years by various groups within the United States and around the world.",
+      "scimagoMatch": {
+        "title": "Forensic Science International: Synergy",
+        "issns": [
+          "2589871X"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine; Law",
+        "isCoreForensic": true,
+        "issn_l": "2589871X"
+      },
+      "tciMatch": null,
+      "type": "review",
+      "biblio": {
+        "volume": "6",
+        "issue": null,
+        "firstPage": "100311",
+        "lastPage": "100311"
+      },
+      "interestScore": 117,
+      "highlightReason": "Q1 · Review",
+      "matchedKeyword": "forensic",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/W4221011522",
+      "title": "Forensic Imaging: A Powerful Tool in Modern Forensic Investigation",
+      "authors": [
+        "Min Zhang"
+      ],
+      "publicationYear": 2022,
+      "publicationDate": "2022-03-07",
+      "journalName": "Forensic Sciences Research",
+      "issns": [
+        "24711411",
+        "20961790"
+      ],
+      "issnL": "24711411",
+      "citedByCount": 111,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1080/20961790.2021.2008705",
+      "resolvedUrl": "https://doi.org/10.1080/20961790.2021.2008705",
+      "abstractText": "Forensic imaging is a non-invasive examination process during the forensic investigation. It is mainly used in forensic pathology as an adjunct to the traditional autopsy. In the past two decades, forensic imaging has been vigorously developed by forensic experts from computed tomography (CT) to multiple augmented techniques through CT and magnetic resonance imaging (MRI). The application field of forensic imaging has also been broadened as its advantages are recognised by more forensic practitioners. In addition to the forensic pathology, this technique has been used in other forensic disciplines, including forensic anthropology, forensic odontology, forensic ballistics and wildlife forensics, etc. This article reviews the development of forensic imaging as the practice and research development in different forensic disciplines based on the relevant literature analysis.",
+      "scimagoMatch": {
+        "title": "Forensic Sciences Research",
+        "issns": [
+          "20961790",
+          "24711411"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine",
+        "isCoreForensic": true,
+        "issn_l": "24711411"
+      },
+      "tciMatch": null,
+      "type": "review",
+      "biblio": {
+        "volume": "7",
+        "issue": "3",
+        "firstPage": "385",
+        "lastPage": "392"
+      },
+      "interestScore": 117,
+      "highlightReason": "Q1 · Review",
+      "matchedKeyword": "forensic",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/W3214343395",
+      "title": "Applications of drone in disaster management: A scoping review",
+      "authors": [
+        "Sharifah Mastura Syed Mohd Daud",
+        "Mohd Yusmiaidil Putera Mohd Yusof",
+        "Chong Chin Heo",
+        "Lay See Khoo",
+        "Mansharan Kaur Chainchel Singh",
+        "Mohd Shah Mahmood",
+        "Hapizah Mohd Nawawi"
+      ],
+      "publicationYear": 2021,
+      "publicationDate": "2021-11-14",
+      "journalName": "Science & Justice",
+      "issns": [
+        "13550306",
+        "18764452"
+      ],
+      "issnL": "13550306",
+      "citedByCount": 683,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1016/j.scijus.2021.11.002",
+      "resolvedUrl": "https://doi.org/10.1016/j.scijus.2021.11.002",
+      "abstractText": "The use of drones has rapidly evolved over the past decade involving a variety of fields ranging from agriculture, commercial and becoming increasingly used in disaster management or humanitarian aid. Unfortunately, the evidence of its use in mass disasters is still unclear and scarce. This article aims to evaluate the current drone feasibility projects and to discuss a number of challenges related to the deployment of drones in mass disasters in the hopes of empowering and inspiring possible future work. This research follows Arksey and O'Malley framework and updated by Joanna Briggs Institute Framework for Scoping Reviews methodology to summarise the results of 52 research papers over the past ten years, from 2009 to 2020, outlining the research trend of drone application in disaster. A literature search was performed in Medline, CINAHL, Scopus, individual journals, grey literature and google search with assessment based on their content and significance. Potential application of drones in disaster are broad. Based on articles identified, drone application in disasters are classified into four categories; (1) mapping or disaster management which has shown the highest contribution, (2) search and rescue, (3) transportation and (4) training. Although there is a significant increase in the number of publications on use of drone in disaster within the last five years, there is however limited discussion to address post-disaster healthcare situation especially with regards to disaster victim identification. It is evident that drone applications need to be further explored; to focus more on drone assistance to humans especially in victim identification. It is envisaged that with sufficient development, the application of drones appears to be promising and will improve their effectiveness especially in disaster management.",
+      "scimagoMatch": {
+        "title": "Science & Justice",
+        "issns": [
+          "13550306",
+          "18764452"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine; Law",
+        "isCoreForensic": true,
+        "issn_l": "13550306"
+      },
+      "tciMatch": null,
+      "type": "review",
+      "biblio": {
+        "volume": "62",
+        "issue": "1",
+        "firstPage": "30",
+        "lastPage": "42"
+      },
+      "interestScore": 117,
+      "highlightReason": "Q1 · Review",
+      "matchedKeyword": "STR profiling",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/W3190821668",
+      "title": "Contributions of anatomy to forensic sex estimation: focus on head and neck bones",
+      "authors": [
+        "Thamires Mello-Gentil",
+        "Vanessa Souza‐Mello"
+      ],
+      "publicationYear": 2021,
+      "publicationDate": "2021-07-01",
+      "journalName": "Forensic Sciences Research",
+      "issns": [
+        "24711411",
+        "20961790"
+      ],
+      "issnL": "24711411",
+      "citedByCount": 96,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1080/20961790.2021.1889136",
+      "resolvedUrl": "https://doi.org/10.1080/20961790.2021.1889136",
+      "abstractText": "This study sought to provide an up-to-date review of the importance of anatomy to human identification, focusing on the usefulness of anatomical knowledge about the head and neck bones and teeth to sex estimation in routine forensic anthropology methods. A detailed search of osteology applications in forensic sex estimation was conducted through the electronic databases for the 10 years prior to July 2020. Relevant articles and classic literature on the subject were gathered and are outlined in this review. Among the available literature, several metric analyses showed accuracy superior to 80% in sexual diagnosis. Angles measured from the inclination of glabellae and analysis of the external frontal bone surface through three-dimensional computer-aided design emerge as reliable cranial indexes for sex estimation. In the mandible, the condylar and coronoid height, bigonial width, and coronion-gonion distance express significant sexual dimorphism. Measurements of the canine are the best option for sex estimation using teeth, as well as the thickness of the dentine or enamel of incisors. The axis vertebra surpasses other neck bones for sex estimation due to its atypical shape and the presence of the odontoid process. Metric analyses based on anatomy can provide reliable accuracy in sexual diagnosis. Adequate training and anatomical knowledge can reduce bias and interobserver differences, and the use of three-dimensional models and computed tomography images can enhance the accuracy of these methods for sex estimation. However, every method should be validated before being applied to a different population. Key Points• Anatomy-based metric analyses can provide reliable accuracy in forensic sex estimation. • Glabellae inclination, external frontal bone surface, mandible, and canine teeth measurements can reach accuracies superior to 80% in sexual diagnosis.• The use of three-dimensional models and computed tomography images can enhance accuracy in sex estimation.• Every method should be validated before being applied to a different population.",
+      "scimagoMatch": {
+        "title": "Forensic Sciences Research",
+        "issns": [
+          "20961790",
+          "24711411"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine",
+        "isCoreForensic": true,
+        "issn_l": "24711411"
+      },
+      "tciMatch": null,
+      "type": "review",
+      "biblio": {
+        "volume": "7",
+        "issue": "1",
+        "firstPage": "11",
+        "lastPage": "23"
+      },
+      "interestScore": 117,
+      "highlightReason": "Q1 · Review",
+      "matchedKeyword": "forensic",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/W4206933665",
+      "title": "Forensic proteomics",
+      "authors": [
+        "Glendon J. Parker",
+        "Heather E. McKiernan",
+        "Kevin M. Legg",
+        "Zachary C. Goecker"
+      ],
+      "publicationYear": 2021,
+      "publicationDate": "2021-05-27",
       "journalName": "Forensic Science International: Genetics",
       "issns": [
         "18724973",
         "18780326"
       ],
       "issnL": "18724973",
-      "citedByCount": 140,
+      "citedByCount": 111,
       "isOpenAccess": true,
-      "doi": "https://doi.org/10.1016/j.fsigen.2023.102870",
-      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2023.102870",
-      "abstractText": "Forensic DNA phenotyping predicts externally visible appearance traits, biogeographical ancestry, and biological age directly from crime scene biological evidence using massively parallel sequencing and epigenetic markers.",
+      "doi": "https://doi.org/10.1016/j.fsigen.2021.102529",
+      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2021.102529",
+      "abstractText": "Protein is a major component of all biological evidence, often the matrix that embeds other biomolecules such as polynucleotides, lipids, carbohydrates, and small molecules. The proteins in a sample reflect the transcriptional and translational program of the originating cell types. Because of this, proteins can be used to identify body fluids and tissues, as well as convey genetic information in the form of single amino acid polymorphisms, the result of non-synonymous SNPs. This review explores the application and potential of forensic proteomics. The historical role that protein analysis played in the development of forensic science is examined. This review details how innovations in proteomic mass spectrometry have addressed many of the historical limitations of forensic protein science, and how the application of forensic proteomics differs from proteomics in the life sciences. Two more developed applications of forensic proteomics are examined in detail: body fluid and tissue identification, and proteomic genotyping. The review then highlights developing areas of proteomics that have the potential to impact forensic science in the near future: fingermark analysis, species identification, peptide toxicology, proteomic sex estimation, and estimation of post-mortem intervals. Finally, the review highlights some of the newer innovations in proteomics that may drive further development of the field. In addition to potential impact, this review also attempts to evaluate the stage of each application in the development, validation and implementation process. This review is targeted at investigators who are interested in learning about proteomics in a forensic context and expanding the amount of information they can extract from biological evidence.",
       "scimagoMatch": {
         "title": "Forensic Science International: Genetics",
         "issns": [
@@ -40,431 +221,237 @@
       "tciMatch": null,
       "type": "review",
       "biblio": {
-        "volume": "65",
+        "volume": "54",
         "issue": null,
-        "firstPage": "102870",
-        "lastPage": null
+        "firstPage": "102529",
+        "lastPage": "102529"
       },
-      "interestScore": 123,
+      "interestScore": 117,
       "highlightReason": "Q1 · Review",
       "matchedKeyword": "forensic",
       "trackId": "forensic-genetics",
       "trackLabel": "Forensic Genetics"
-    },
-    {
-      "id": "https://openalex.org/fallback-en-fsigen-2024-103002",
-      "title": "Assessing the consistency of shedder status under various experimental conditions",
-      "authors": [
-        "Linda Jansson",
-        "Cecilia Siti",
-        "Ronny Hedell",
-        "Christina Forsberg",
-        "Ricky Ansell"
-      ],
-      "publicationYear": 2024,
-      "publicationDate": "2024-03-01",
-      "journalName": "Forensic Science International: Genetics",
-      "issns": [
-        "18724973",
-        "18780326"
-      ],
-      "issnL": "18724973",
-      "citedByCount": 24,
-      "isOpenAccess": true,
-      "doi": "https://doi.org/10.1016/j.fsigen.2023.103002",
-      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2023.103002",
-      "abstractText": "Shedder status is defined as the propensity of an individual to leave DNA behind on touched items or surfaces and has been suggested as one of the major factors influencing DNA transfer. This study assessed the consistency of shedder status across repeated measurements and varying experimental conditions.",
-      "scimagoMatch": {
-        "title": "Forensic Science International: Genetics",
-        "issns": [
-          "18724973",
-          "18780326"
-        ],
-        "quartile": "Q1",
-        "categories": "Genetics; Pathology and Forensic Medicine",
-        "isCoreForensic": true,
-        "issn_l": "18724973"
-      },
-      "tciMatch": null,
-      "type": "article",
-      "biblio": {
-        "volume": "69",
-        "issue": null,
-        "firstPage": "103002",
-        "lastPage": null
-      },
-      "interestScore": 120,
-      "highlightReason": "Q1 · อ้างอิงไวในงานใหม่",
-      "matchedKeyword": "shedder status",
-      "trackId": "shedder-status",
-      "trackLabel": "Shedder Status"
-    },
-    {
-      "id": "https://openalex.org/fallback-en-fsigen-2020-102253",
-      "title": "The double-swab technique versus single swabs for human DNA recovery from various surfaces",
-      "authors": [
-        "Johannes Hedman",
-        "Linda Jansson",
-        "Y. Akel",
-        "N. Wallmark",
-        "R. Gutierrez Liljestrand"
-      ],
-      "publicationYear": 2020,
-      "publicationDate": "2020-05-01",
-      "journalName": "Forensic Science International: Genetics",
-      "issns": [
-        "18724973",
-        "18780326"
-      ],
-      "issnL": "18724973",
-      "citedByCount": 58,
-      "isOpenAccess": true,
-      "doi": "https://doi.org/10.1016/j.fsigen.2020.102253",
-      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2020.102253",
-      "abstractText": "Most crime scene DNA evidence is collected using cotton swabs. This study evaluates the double-swab technique versus single wet cotton swabs for human DNA recovery across non-porous and porous forensic surfaces.",
-      "scimagoMatch": {
-        "title": "Forensic Science International: Genetics",
-        "issns": [
-          "18724973",
-          "18780326"
-        ],
-        "quartile": "Q1",
-        "categories": "Genetics; Pathology and Forensic Medicine",
-        "isCoreForensic": true,
-        "issn_l": "18724973"
-      },
-      "tciMatch": null,
-      "type": "article",
-      "biblio": {
-        "volume": "46",
-        "issue": null,
-        "firstPage": "102253",
-        "lastPage": null
-      },
-      "interestScore": 102,
-      "highlightReason": "Q1 · อ้างอิงสูง",
-      "matchedKeyword": "DNA recovery",
-      "trackId": "direct-pcr-collection",
-      "trackLabel": "Direct PCR / Collection"
-    },
-    {
-      "id": "https://openalex.org/fallback-en-scijus-2022-08002",
-      "title": "Guiding proposition setting in forensic DNA interpretation",
-      "authors": [
-        "John Buckleton",
-        "Todd Kalafut",
-        "James Curran"
-      ],
-      "publicationYear": 2022,
-      "publicationDate": "2022-09-01",
-      "journalName": "Science & Justice",
-      "issns": [
-        "13550306",
-        "18764452"
-      ],
-      "issnL": "13550306",
-      "citedByCount": 26,
-      "isOpenAccess": true,
-      "doi": "https://doi.org/10.1016/j.scijus.2022.08.002",
-      "resolvedUrl": "https://doi.org/10.1016/j.scijus.2022.08.002",
-      "abstractText": "Conditioning profiles improve the ability of probabilistic genotyping systems to differentiate true from false donors in complex forensic DNA mixtures. This paper outlines practical guidance for proposition setting in casework.",
-      "scimagoMatch": {
-        "title": "Science & Justice",
-        "issns": [
-          "13550306",
-          "18764452"
-        ],
-        "quartile": "Q1",
-        "categories": "Pathology and Forensic Medicine; Law",
-        "isCoreForensic": true,
-        "issn_l": "13550306"
-      },
-      "tciMatch": null,
-      "type": "article",
-      "biblio": {
-        "volume": "62",
-        "issue": "5",
-        "firstPage": "540",
-        "lastPage": "546"
-      },
-      "interestScore": 98,
-      "highlightReason": "Q1 · อ้างอิงสูง",
-      "matchedKeyword": "forensic",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics"
-    },
-    {
-      "id": "https://openalex.org/fallback-en-forsciint-2022-111101",
-      "title": "Touch DNA recovery from unfired and fired cartridges: Comparison of swabbing, tape lifting and soaking",
-      "authors": [
-        "E. Prasad",
-        "C. Hitchcock",
-        "J. Raymond",
-        "A. Cole",
-        "Mark Barash"
-      ],
-      "publicationYear": 2022,
-      "publicationDate": "2022-01-01",
-      "journalName": "Forensic Science International",
-      "issns": [
-        "03790738",
-        "18726283"
-      ],
-      "issnL": "03790738",
-      "citedByCount": 34,
-      "isOpenAccess": false,
-      "doi": "https://doi.org/10.1016/j.forsciint.2021.111101",
-      "resolvedUrl": "https://doi.org/10.1016/j.forsciint.2021.111101",
-      "abstractText": "Brass cartridge cases are challenging metallic exhibits for touch DNA recovery. Swabbing, tape-lift collection, and soaking methods were compared on unfired and fired cartridge cases to evaluate DNA recovery rates and STR profile quality.",
-      "scimagoMatch": {
-        "title": "Forensic Science International",
-        "issns": [
-          "03790738",
-          "18726283"
-        ],
-        "quartile": "Q1",
-        "categories": "Pathology and Forensic Medicine; Law",
-        "isCoreForensic": true,
-        "issn_l": "03790738"
-      },
-      "tciMatch": null,
-      "type": "article",
-      "biblio": {
-        "volume": "330",
-        "issue": null,
-        "firstPage": "111101",
-        "lastPage": null
-      },
-      "interestScore": 96,
-      "highlightReason": "Q1 · อ้างอิงสูง",
-      "matchedKeyword": "double swab",
-      "trackId": "direct-pcr-collection",
-      "trackLabel": "Direct PCR / Collection"
     }
   ],
   "thPapers": [
     {
-      "id": "https://openalex.org/thaijo-jtjs-283625",
-      "title": "ประโยชน์ของการจำลองใบหน้าบุคคลจากกะโหลกศีรษะแบบยิ้มเห็นฟันต่อการช่วยจดจำใบหน้าในงานพิสูจน์ศพนิรนามที่เป็นโครงกระดูก",
+      "id": "https://openalex.org/thaijo-jcfs-279492",
+      "title": "การศึกษาการคงอยู่ของรอยลายนิ้วมือแฝงบนถุงพลาสติกดำด้วยโรดามีน-6จี",
       "authors": [
-        "นันโท ศาสตร์ประสิทธิ์"
+        "เอกชัย ปรักกมะกุล",
+        "ณรงค์ กุลนิเทศ"
       ],
       "publicationYear": 2026,
-      "publicationDate": "2026-08-19",
-      "journalName": "วารสารกระบวนการยุติธรรม (Journal of Thai Justice System)",
+      "publicationDate": "2026-06-20",
+      "journalName": "วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ (Journal of Criminology and Forensic Science)",
       "issns": [
-        "29852595",
-        "29852609"
+        "24082430",
+        "26730588"
       ],
-      "issnL": "29852595",
-      "citedByCount": 2,
+      "issnL": "24082430",
+      "citedByCount": 3,
       "isOpenAccess": true,
       "doi": null,
-      "resolvedUrl": "https://so04.tci-thaijo.org/index.php/JTJS/article/view/283625",
-      "abstractText": "งานที่ท้าทายอย่างมากในการติดตามคนหายและศพนิรนามคือการพิสูจน์ศพนิรนามที่มีการเปลี่ยนแปลง สภาพจนกลายเป็นโครงกระดูกแล้ว แม้ว่าจะสามารถเก็บข้อมูลทางชีวภาพจากตัวศพไปตรวจตามขั้นตอนทางวิทยาศาสตร์ เช่น การตรวจหาสารพันธุกรรมได้แล้วก็ตาม แต่หากยังไม่สามารถเทียบข้อมูลได้ว่าตรงกับบุคคล ใด จำเป็นต้องมีการติดตามหาในขั้นตอนต่อไป ข้อมูลเบื้องต้นที่สามารถนำมาใช้ในการช่วยติดตามได้อย่างมีประสิทธิภาพคือภาพใบหน้า...",
+      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/279492",
+      "abstractText": "งานวิจัยนี้มีวัตถุประสงค์เพื่อศึกษาการคงอยู่ของรอยลายนิ้วมือแฝงบนวัตถุพยานประเภทถุงพลาสติกดำแบบบางหรือถุงขยะแบบบาง ในการศึกษาทดลองได้นำถุงพลาสติกดำแบบบางตัดแบ่งให้มีขนาดประมาณ 2 x 2 นิ้ว เพื่อนำมาเตรียมตัวอย่างรอยลายนิ้วมือบนถุงพลาสติกโดยทำการประทับนิ้วมือลงบนถุงพลาสติกดำที่ตัดไว้และทำการควบคุมแรงกดประทับรอยลายนิ้วมือที่ 500 กรัม ซึ่งแบ่งช่วงเวลาในการศึกษาเป็น 11 ช่วงเวลา ได้แก่ 0, 1, 2, 3, 4, 5, 6, 7, 14, 21 และ 28...",
       "scimagoMatch": null,
       "tciMatch": {
-        "title": "Journal of Thai Justice System (วารสารกระบวนการยุติธรรม)",
+        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
         "issns": [
-          "29852595",
-          "29852609"
+          "24082430",
+          "26730588"
         ],
-        "tier": "TCI กลุ่ม 2",
-        "issn_l": "29852595"
+        "tier": "TCI กลุ่ม 1",
+        "issn_l": "24082430"
       },
       "type": "article",
       "biblio": {
-        "volume": "19",
-        "issue": "2",
-        "firstPage": "113",
-        "lastPage": "128"
+        "volume": "12",
+        "issue": "1",
+        "firstPage": "31",
+        "lastPage": "44"
       },
-      "interestScore": 92,
-      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 2",
-      "matchedKeyword": "นิติเวชศาสตร์",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics",
+      "interestScore": 108,
+      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
+      "matchedKeyword": "รอยลายนิ้วมือแฝง",
+      "trackId": "touch-dna",
+      "trackLabel": "Touch DNA",
       "langBucket": "th-thaijo"
     },
     {
-      "id": "https://openalex.org/thaijo-dmsc-278652",
-      "title": "การพัฒนาห้องปฏิบัติการการตรวจวัตถุพยานในคดีความผิดทางเพศ: กรณีศึกษาศูนย์วิทยาศาสตร์การแพทย์ที่ 10 อุบลราชธานี",
+      "id": "https://openalex.org/thaijo-jcfs-271292",
+      "title": "ภาพรวมการพัฒนาวิธีในการตรวจหาลายนิ้วมือในทางนิติวิทยาศาสตร์",
       "authors": [
-        "จันทร์ฉาย คำแสน"
+        "สุนทรต์ ชูลักษณ์"
       ],
-      "publicationYear": 2026,
-      "publicationDate": "2026-06-30",
-      "journalName": "วารสารกรมวิทยาศาสตร์การแพทย์ (Bulletin of the Department of Medical Sciences)",
+      "publicationYear": 2025,
+      "publicationDate": "2025-06-28",
+      "journalName": "วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ (Journal of Criminology and Forensic Science)",
       "issns": [
-        "30571286",
-        "30571308"
+        "24082430",
+        "26730588"
       ],
-      "issnL": "30571286",
-      "citedByCount": 2,
+      "issnL": "24082430",
+      "citedByCount": 4,
       "isOpenAccess": true,
       "doi": null,
-      "resolvedUrl": "https://he02.tci-thaijo.org/index.php/dmsc/article/view/278652",
-      "abstractText": "การพัฒนาห้องปฏิบัติการการตรวจวัตถุพยานในคดีความผิดทางเพศ: กรณีศึกษาศูนย์วิทยาศาสตร์การแพทย์ที่ 10 อุบลราชธานี (ศวก. ที่ 10 อุบลราชธานี) มีวัตถุประสงค์เพื่อสร้างเครือข่ายห้องปฏิบัติการและพัฒนาสู่การขอการรับรองคุณภาพ ขั้นตอนการพัฒนา ประกอบด้วย 1) สร้างเครือข่ายห้องปฏิบัติการโดยถ่ายทอดเทคโนโลยีการตรวจวัตถุพยานในคดีความผิดทางเพศ 2 รายการ คือ...",
+      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/271292",
+      "abstractText": "การตรวจหาลายนิ้วมือในสถานที่เกิดเหตุยังคงเป็นวิธีหลักเพื่อใช้ระบุตัวบุคคลในการสืบสวนทางนิติวิทยาศาสตร์ โดยลายเส้นที่ปรากฏบนปลายนิ้วมือจัดเป็นเอกลักษณ์ที่แตกต่างกันไปในแต่ละบุคคล ในปัจจุบันการตรวจหาลายนิ้วมือนั้นมักใช้วิธีที่อาศัยสารเคมีที่ทำปฏิกิริยากับกรดอะมิโนโดยใช้สารประกอบเพอร์ฟลูออโรอัลคิลและโพลีฟลูออโรอัลคิลเป็นตัวทำละลาย โดยที่สารเคมีเหล่านี้มักถูกพ่นลงบนวัสดุที่ใช้ตรวจสอบเพื่อให้รอยนิ้วมือปรากฏขึ้น...",
       "scimagoMatch": null,
       "tciMatch": {
-        "title": "Bulletin of the Department of Medical Sciences (วารสารกรมวิทยาศาสตร์การแพทย์)",
+        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
         "issns": [
-          "30571286",
-          "30571308"
+          "24082430",
+          "26730588"
         ],
-        "tier": "TCI กลุ่ม 2",
-        "issn_l": "30571286"
+        "tier": "TCI กลุ่ม 1",
+        "issn_l": "24082430"
       },
-      "type": "article",
+      "type": "review",
       "biblio": {
-        "volume": "68",
-        "issue": "2",
-        "firstPage": "472",
-        "lastPage": "484"
+        "volume": "11",
+        "issue": "1",
+        "firstPage": "85",
+        "lastPage": "103"
       },
-      "interestScore": 92,
-      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 2",
+      "interestScore": 104,
+      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
       "matchedKeyword": "นิติวิทยาศาสตร์",
       "trackId": "forensic-genetics",
       "trackLabel": "Forensic Genetics",
       "langBucket": "th-thaijo"
     },
     {
-      "id": "https://openalex.org/thaijo-jtjs-284401",
-      "title": "บทบาทของพนักงานสืบสวนสอบสวนในการให้ความสำคัญและใช้ประโยชน์พยานหลักฐานทางนิติวิทยาศาสตร์ในคดีอาญาเกี่ยวกับชีวิต ร่างกายและเพศ",
+      "id": "https://openalex.org/W7252783320",
+      "title": "การฟอกเงินของอาชญากรรมออนไลน์ผ่านเส้นทางการเงินของบัญชีม้า",
       "authors": [
-        "ศิริธรรม จิตต์งาม",
-        "ศิริรัตน์ ชูสกุลเกรียง",
-        "ศุภชัย ศุภลักษณ์นารี"
+        "Chanasuk Rojanapithayakorn",
+        "Sumonthip Chitsawang"
       ],
       "publicationYear": 2026,
-      "publicationDate": "2026-04-21",
-      "journalName": "วารสารกระบวนการยุติธรรม (Journal of Thai Justice System)",
+      "publicationDate": "2026-12-16",
+      "journalName": "Journal of Criminology and Forensic Science",
       "issns": [
-        "29852595",
-        "29852609"
+        "24082430",
+        "26730588"
       ],
-      "issnL": "29852595",
-      "citedByCount": 2,
+      "issnL": "24082430",
+      "citedByCount": 0,
       "isOpenAccess": true,
       "doi": null,
-      "resolvedUrl": "https://so04.tci-thaijo.org/index.php/JTJS/article/view/284401",
-      "abstractText": "บทความวิชาการนี้มีวัตถุประสงค์เพื่อศึกษาระดับการให้ความสำคัญและการใช้ประโยชน์พยานหลักฐานทางนิติวิทยาศาสตร์ในคดีอาญาเกี่ยวกับชีวิต ร่างกายและเพศ ของพนักงานสืบสวนสอบสวนในสังกัดตำรวจภูธรภาค 7 โดยมุ่งเน้นการพิจารณาเชิงวิเคราะห์ถึงระดับความเข้าใจ การตัดสินใจและการปฏิบัติงานของพนักงานสืบสวนสอบสวน ที่ส่งผลต่อประสิทธิภาพในการรวบรวม วิเคราะห์ และนำเสนอพยานหลักฐานทางนิติวิทยาศาสตร์ในกระบวนการยุติธรรมทางอาญา...",
+      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/284458",
+      "abstractText": "Thailand has fully entered the era of digital finance. Money transfers and payments can be completed within seconds, bringing substantial convenience to citizens and businesses. Yet this speed and seamlessness have also become a key enabler for online criminal networks to deceive victims and move illicit proceeds systematically. Once a victim transfers funds, the money can be routed through multiple accounts in a short time, rapidly complicating the financial trail and making tracing and freezing assets difficult. This article argues that the central challenge of contemporary online crime is not only the initial fraudulent transfer, but the subsequent laundering process conducted through money mule accounts. In this context, mule accounts are not merely accounts held by particular individuals; they function as an intermediary mechanism to receive, transfer, and redistribute funds in order to conceal their origin and sever links to the true organizers. Structurally, mule accounts connect online crime to the digital financial system and expose gaps in supervision, law enforcement, and inter-agency information sharing. The article therefore proposes that effective responses must be anchored in financial-trail analysis and in the sustained disruption of mule-account networks, both to reduce public harm and to strengthen confidence in the national financial system and the long-term effectiveness of the justice process.",
       "scimagoMatch": null,
       "tciMatch": {
-        "title": "Journal of Thai Justice System (วารสารกระบวนการยุติธรรม)",
+        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
         "issns": [
-          "29852595",
-          "29852609"
+          "24082430",
+          "26730588"
         ],
-        "tier": "TCI กลุ่ม 2",
-        "issn_l": "29852595"
+        "tier": "TCI กลุ่ม 1",
+        "issn_l": "24082430"
       },
       "type": "article",
       "biblio": {
-        "volume": "19",
-        "issue": "1",
-        "firstPage": "123",
-        "lastPage": "138"
+        "volume": "12",
+        "issue": "2",
+        "firstPage": "90",
+        "lastPage": "104"
       },
-      "interestScore": 92,
-      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 2",
-      "matchedKeyword": "พยานหลักฐานทางนิติวิทยาศาสตร์",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics",
+      "interestScore": 90,
+      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
+      "matchedKeyword": "การถ่ายทอดดีเอ็นเอ",
+      "trackId": "transfer-persistence",
+      "trackLabel": "DNA Transfer & Persistence",
       "langBucket": "th-thaijo"
     },
     {
-      "id": "https://openalex.org/fallback-thbf-fsigen-2026-103529",
-      "title": "Genetic analysis and in silico prediction of CACNA1S and RYR1 variants of sudden unexplained nocturnal death syndrome in Thai population",
+      "id": "https://openalex.org/W3014303071",
+      "title": "A field study to evaluate PMI estimation methods for advanced decomposition stages",
       "authors": [
-        "Ashfaque Ahmed Kanhar",
-        "Aummarin Chaloemthanetphong",
-        "Kiattawee Choowongkomon",
-        "Wikanda Worrapitirungsi",
-        "Kornkiat Vongpaisarnsin"
+        "Stefan Pittner",
+        "Valentina Bugelli",
+        "Katharina Weitgasser",
+        "Angela Zissler",
+        "Sangob Sanit",
+        "Lena Lutz",
+        "Fabio Carlo Monticelli",
+        "Carlo Pietro Campobasso",
+        "Peter Steinbacher",
+        "Jens Amendt"
       ],
-      "publicationYear": 2026,
-      "publicationDate": "2026-09-01",
-      "journalName": "Forensic Science International: Genetics",
+      "publicationYear": 2020,
+      "publicationDate": "2020-04-05",
+      "journalName": "International Journal of Legal Medicine",
       "issns": [
-        "18724973",
-        "18780326"
+        "00443433",
+        "09379827",
+        "14371596"
       ],
-      "issnL": "18724973",
-      "citedByCount": 2,
-      "isOpenAccess": false,
-      "doi": "https://doi.org/10.1016/j.fsigen.2026.103529",
-      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2026.103529",
-      "abstractText": "Forensic genetics and molecular autopsy investigation of CACNA1S and RYR1 gene variants associated with sudden unexplained nocturnal death syndrome (SUNDS) in the Thai population.",
+      "issnL": "00443433",
+      "citedByCount": 132,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1007/s00414-020-02278-0",
+      "resolvedUrl": "https://doi.org/10.1007/s00414-020-02278-0",
+      "abstractText": "Estimating the postmortem interval (PMI) is one of the major tasks and a continuous challenge in forensic pathology. It is often an exclusion process of available methods, which ultimately can lead to an unsatisfactory outcome due to poor reliability. This problem is most acute in the late PMI, when decomposition proceeds and some methods (such as rigor, livor, and algor mortis) are no longer applicable. Several methods, such as forensic entomology, skeletal muscle protein degradation, and the study of body decomposition by application of a morphological scoring, are expected to provide further information; however, all have certain limitations and weaknesses. Availability of a tool-box of methods allows a case-specific selection of the most appropriate one(s), or eventually provides improvements in the overall accuracy and precision of the PMI estimation by merging and combining methods. To investigate practical (field) application, eventual interferences, and/or synergetic effects, as well as the robustness of these methods towards specific influencing factors, a field study was conducted, using eight pig cadavers of different body weights and physical coverage, left to decompose under natural conditions for 16 days. Morphological changes during decomposition were assessed using the total body score (TBS), muscle samples were collected to analyze protein degradation, and insect colonization was evaluated. The results reveal strengths and current limitations of all tested methods, as well as promising synergistic effects, and thus, provide a baseline for targeted future research.",
       "scimagoMatch": {
-        "title": "Forensic Science International: Genetics",
+        "title": "International Journal of Legal Medicine",
         "issns": [
-          "18724973",
-          "18780326"
+          "00443433",
+          "09379827",
+          "14371596"
         ],
         "quartile": "Q1",
-        "categories": "Genetics; Pathology and Forensic Medicine",
+        "categories": "Pathology and Forensic Medicine; Law",
         "isCoreForensic": true,
-        "issn_l": "18724973"
+        "issn_l": "00443433"
       },
       "tciMatch": null,
       "type": "article",
       "biblio": {
-        "volume": "85",
-        "issue": null,
-        "firstPage": "103529",
-        "lastPage": null
+        "volume": "134",
+        "issue": "4",
+        "firstPage": "1361",
+        "lastPage": "1373"
       },
-      "interestScore": 99,
-      "highlightReason": "งานวิจัยไทย · Q1 · งานวิจัยใหม่",
+      "interestScore": 103,
+      "highlightReason": "งานวิจัยไทย · Q1 · อ้างอิงสูง",
       "matchedKeyword": "นิติวิทยาศาสตร์",
       "trackId": "forensic-genetics",
       "trackLabel": "Forensic Genetics",
       "langBucket": "th-other"
     },
     {
-      "id": "https://openalex.org/fallback-thbf-forsciint-2021-110631",
-      "title": "A minimal number CpGs of ELOVL2 gene for a chronological age estimation using pyrosequencing",
+      "id": "https://openalex.org/W4392662811",
+      "title": "Evaluation of molecular inhibitors of loop-mediated isothermal amplification (LAMP)",
       "authors": [
-        "Poonyapat Sukawutthiya",
-        "Tikumphorn Sathirapatya",
-        "Kornkiat Vongpaisarnsin"
+        "May Khat Nwe",
+        "Nisachon Jangpromma",
+        "Lapatrada Taemaitree"
       ],
-      "publicationYear": 2021,
-      "publicationDate": "2021-01-01",
-      "journalName": "Forensic Science International",
+      "publicationYear": 2024,
+      "publicationDate": "2024-03-11",
+      "journalName": "Scientific Reports",
       "issns": [
-        "03790738",
-        "18726283"
+        "20452322"
       ],
-      "issnL": "03790738",
-      "citedByCount": 30,
-      "isOpenAccess": false,
-      "doi": "https://doi.org/10.1016/j.forsciint.2020.110631",
-      "resolvedUrl": "https://doi.org/10.1016/j.forsciint.2020.110631",
-      "abstractText": "Chronological age estimation using DNA methylation of the ELOVL2 gene via pyrosequencing provides a forensic genetics biomarker for human identification from fresh and postmortem blood samples in Thailand.",
-      "scimagoMatch": {
-        "title": "Forensic Science International",
-        "issns": [
-          "03790738",
-          "18726283"
-        ],
-        "quartile": "Q1",
-        "categories": "Pathology and Forensic Medicine; Law",
-        "isCoreForensic": true,
-        "issn_l": "03790738"
-      },
+      "issnL": "20452322",
+      "citedByCount": 135,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1038/s41598-024-55241-z",
+      "resolvedUrl": "https://doi.org/10.1038/s41598-024-55241-z",
+      "abstractText": "Loop-mediated isothermal amplification (LAMP) is a cost-effective and easy-to-perform assay that enables the direct detection of DNA. Its use in point-of-care diagnostic tests is growing, while it has the potential to be used in presumptive on-the-field forensic tests. Samples are often collected from complex matrices that contain high levels of contaminants. Herein, we evaluate the effect of seven common DNA amplification inhibitors on LAMP - bile salts, calcium chloride, hematin, humic acid, immunoglobulin G, tannic acid and urea. We study the effect of each inhibitor individually in real-time detection systems coupled with end-point measurements to delineate their inhibitory effects from the matrix in which they may be found. Our studies show LAMP inhibitors generally delay the onset of amplicon formation and quench fluorescence at similar or higher concentrations compared to PCR, but that end-point measurements of LAMP amplicons are unaffected. This is important as LAMP amplicons can be detected in non-fluorometric ways thus contributing to the assertions that LAMP is more robust to inhibitors than PCR.",
+      "scimagoMatch": null,
       "tciMatch": null,
       "type": "article",
       "biblio": {
-        "volume": "318",
-        "issue": null,
-        "firstPage": "110631",
-        "lastPage": null
+        "volume": "14",
+        "issue": "1",
+        "firstPage": "5916",
+        "lastPage": "5916"
       },
-      "interestScore": 89,
-      "highlightReason": "งานวิจัยไทย · Q1 · อ้างอิงสูง",
+      "interestScore": 61,
+      "highlightReason": "งานวิจัยไทย · อ้างอิงสูง",
       "matchedKeyword": "นิติวิทยาศาสตร์",
       "trackId": "forensic-genetics",
       "trackLabel": "Forensic Genetics",
