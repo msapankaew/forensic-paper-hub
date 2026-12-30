@@ -61,6 +61,7 @@ export interface OpenAlexSource {
   display_name?: string | null
   issn_l?: string | null
   issn?: string[] | null
+  country_code?: string | null
 }
 
 export interface OpenAlexPrimaryLocation {
@@ -77,6 +78,7 @@ export interface OpenAlexWork {
   publication_year?: number | null
   publication_date?: string | null
   type?: string | null
+  is_retracted?: boolean | null
   cited_by_count?: number | null
   open_access?: {
     is_oa?: boolean
@@ -148,3 +150,29 @@ export interface ThaiTopicGroup {
   thaiSubtitle: string
   keywords: string[]
 }
+
+export type ForensicTrackId =
+  | 'shedder-status'
+  | 'touch-dna'
+  | 'latent-visualization'
+  | 'direct-pcr-collection'
+  | 'transfer-persistence'
+  | 'forensic-genetics'
+
+export interface DailyPick extends PaperItem {
+  publicationDate: string | null
+  interestScore: number
+  highlightReason: string
+  matchedKeyword: string
+  trackId: ForensicTrackId
+  trackLabel: string
+  isThaiAffiliatedBackfill?: boolean
+}
+
+export interface DailyPicksResponse {
+  dateISO: string
+  dateTH: string
+  enPapers: DailyPick[]
+  thPapers: DailyPick[]
+}
+

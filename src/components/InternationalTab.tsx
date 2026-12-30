@@ -70,19 +70,25 @@ interface InternationalTabProps {
   scimagoDataset: ScimagoDataset | null
   scimagoIndex: Map<string, ScimagoJournal>
   tciIndex: Map<string, TciJournal>
+  initialSearchQuery?: string
 }
 
 export function InternationalTab({
   scimagoDataset,
   scimagoIndex,
   tciIndex,
+  initialSearchQuery,
 }: InternationalTabProps) {
-  // Draft free-text search state (starts EMPTY -> 0 auto-fetch on initial load)
-  const [inputValue, setInputValue] = useState('')
+  const initialNormalized = initialSearchQuery
+    ? normalizeFreeTextQuery(initialSearchQuery)
+    : ''
 
-  // Active committed search state (only set when user explicitly searches or clicks an example/recent)
-  const [submittedQuery, setSubmittedQuery] = useState('')
-  const [hasSearched, setHasSearched] = useState(false)
+  // Draft free-text search state (starts EMPTY when visiting tab directly -> 0 auto-fetch)
+  const [inputValue, setInputValue] = useState(initialNormalized)
+
+  // Active committed search state (only set when user explicitly searches or jumps from Daily Picks)
+  const [submittedQuery, setSubmittedQuery] = useState(initialNormalized)
+  const [hasSearched, setHasSearched] = useState(Boolean(initialNormalized))
 
   // Filters & sort (default: Newest -> Oldest)
   const [selectedQuartiles, setSelectedQuartiles] = useState<Set<Quartile>>(
@@ -98,9 +104,16 @@ export function InternationalTab({
   const [queryPreviewOpen, setQueryPreviewOpen] = useState(false)
   const [queryCopied, setQueryCopied] = useState(false)
 
-  const [recentSearches, setRecentSearches] = useState<RecentSearchEntry[]>(() =>
-    loadRecentSearches('en'),
-  )
+  const [recentSearches, setRecentSearches] = useState<RecentSearchEntry[]>(() => {
+    if (initialNormalized) {
+      try {
+        return saveRecentSearch('en', initialNormalized)
+      } catch {
+        // Never allow storage errors to abort initial search handoff
+      }
+    }
+    return loadRecentSearches('en')
+  })
 
   const [papers, setPapers] = useState<PaperItem[]>([])
   const [totalCount, setTotalCount] = useState(0)

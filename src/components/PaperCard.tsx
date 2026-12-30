@@ -6,6 +6,7 @@ import {
   Copy,
   ExternalLink,
   Quote,
+  Search,
   Unlock,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -23,12 +24,19 @@ const QUARTILE_STYLES: Record<Quartile, string> = {
   Q4: 'border-slate-300 bg-slate-100 text-slate-700',
 }
 
+export interface DailyHighlightMeta {
+  matchedKeyword: string
+  highlightReason: string
+  onKeywordClick?: (keyword: string) => void
+}
+
 interface PaperCardProps {
   paper: PaperItem
   highlightTerms?: string[]
+  dailyHighlight?: DailyHighlightMeta
 }
 
-export function PaperCard({ paper, highlightTerms }: PaperCardProps) {
+export function PaperCard({ paper, highlightTerms, dailyHighlight }: PaperCardProps) {
   const [abstractOpen, setAbstractOpen] = useState(false)
   const [citationOpen, setCitationOpen] = useState(false)
   const [citationFormat, setCitationFormat] = useState<CitationFormat>('apa')
@@ -65,6 +73,40 @@ export function PaperCard({ paper, highlightTerms }: PaperCardProps) {
       data-tci={tciTier ?? 'none'}
       className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 shadow-xs transition hover:border-zinc-300"
     >
+      {/* Optional Daily Curated Highlight Strip */}
+      {dailyHighlight && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-zinc-100 pb-2.5">
+          {dailyHighlight.onKeywordClick ? (
+            <button
+              type="button"
+              data-testid="daily-pick-keyword-chip"
+              onClick={() =>
+                dailyHighlight.onKeywordClick?.(dailyHighlight.matchedKeyword)
+              }
+              title={`ค้นหาเพิ่มเติมด้วยคำว่า "${dailyHighlight.matchedKeyword}"`}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-400 bg-amber-50 px-3 py-1.5 text-sm font-semibold text-zinc-950 transition hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+              <span className="break-words">{dailyHighlight.matchedKeyword}</span>
+            </button>
+          ) : (
+            <span
+              data-testid="daily-pick-keyword-chip"
+              className="inline-flex items-center rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-sm font-semibold text-zinc-900"
+            >
+              {dailyHighlight.matchedKeyword}
+            </span>
+          )}
+
+          <span
+            data-testid="daily-pick-reason"
+            className="inline-flex items-center rounded-lg border border-zinc-200 bg-[#FAFAF8] px-2.5 py-1 text-sm font-medium text-zinc-700 break-words"
+          >
+            {dailyHighlight.highlightReason}
+          </span>
+        </div>
+      )}
+
       {/* Top badges row */}
       <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
         {quartile && (

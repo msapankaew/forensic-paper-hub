@@ -61,15 +61,24 @@ import { PrivacyBanner } from './PrivacyBanner'
 interface ThaiTabProps {
   scimagoIndex: Map<string, ScimagoJournal>
   tciIndex: Map<string, TciJournal>
+  initialSearchQuery?: string
 }
 
-export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
-  // Draft free-text search state (EMPTY by default -> 0 auto-fetch on initial load)
-  const [inputValue, setInputValue] = useState('')
+export function ThaiTab({
+  scimagoIndex,
+  tciIndex,
+  initialSearchQuery,
+}: ThaiTabProps) {
+  const initialNormalized = initialSearchQuery
+    ? normalizeFreeTextQuery(initialSearchQuery)
+    : ''
+
+  // Draft free-text search state (EMPTY by default when visiting tab directly -> 0 auto-fetch)
+  const [inputValue, setInputValue] = useState(initialNormalized)
 
   // Active committed search state
-  const [submittedQuery, setSubmittedQuery] = useState('')
-  const [hasSearched, setHasSearched] = useState(false)
+  const [submittedQuery, setSubmittedQuery] = useState(initialNormalized)
+  const [hasSearched, setHasSearched] = useState(Boolean(initialNormalized))
 
   const [copiedQuery, setCopiedQuery] = useState(false)
   const [directoryOpen, setDirectoryOpen] = useState(false)
@@ -79,9 +88,16 @@ export function ThaiTab({ scimagoIndex, tciIndex }: ThaiTabProps) {
   const [tciFilter, setTciFilter] = useState<TciFilterOption>('all')
   const [sort, setSort] = useState<SortOption>('newest')
 
-  const [recentSearches, setRecentSearches] = useState<RecentSearchEntry[]>(() =>
-    loadRecentSearches('th'),
-  )
+  const [recentSearches, setRecentSearches] = useState<RecentSearchEntry[]>(() => {
+    if (initialNormalized) {
+      try {
+        return saveRecentSearch('th', initialNormalized)
+      } catch {
+        // Never allow storage errors to abort initial search handoff
+      }
+    }
+    return loadRecentSearches('th')
+  })
 
   const [papers, setPapers] = useState<PaperItem[]>([])
   const [totalCount, setTotalCount] = useState(0)
