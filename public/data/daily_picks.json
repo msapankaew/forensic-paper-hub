@@ -1,192 +1,140 @@
 {
-  "dateISO": "2026-12-31",
-  "dateTH": "31 ธ.ค. 2569",
-  "generatedAt": "2026-12-30T22:51:43.815Z",
+  "dateISO": "2027-01-01",
+  "dateTH": "1 ม.ค. 2570",
+  "generatedAt": "2026-12-31T17:41:10.295Z",
   "source": "static",
   "enPapers": [
     {
-      "id": "https://openalex.org/W3131152031",
-      "title": "Forensic transcriptome analysis using massively parallel sequencing",
+      "id": "https://openalex.org/W4293024095",
+      "title": "The relevance of gunshot residues in forensic science",
       "authors": [
-        "Cordula Haas",
-        "Jacqueline Neubauer",
-        "Andrea Patrizia Salzmann",
-        "Erin K. Hanson",
-        "Jack Ballantyne"
+        "Virginie Redouté Minzière",
+        "Anne‐Laure Gassner",
+        "Matteo D. Gallidabino",
+        "Claude Patrick Roux",
+        "Céline Weyermann"
       ],
-      "publicationYear": 2021,
-      "publicationDate": "2021-02-17",
-      "journalName": "Forensic Science International: Genetics",
+      "publicationYear": 2022,
+      "publicationDate": "2022-08-23",
+      "journalName": "Wiley Interdisciplinary Reviews Forensic Science",
       "issns": [
-        "18724973",
-        "18780326"
+        "25739468"
       ],
-      "issnL": "18724973",
-      "citedByCount": 94,
+      "issnL": "25739468",
+      "citedByCount": 70,
       "isOpenAccess": true,
-      "doi": "https://doi.org/10.1016/j.fsigen.2021.102486",
-      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2021.102486",
-      "abstractText": "The application of transcriptome analyses in forensic genetics has experienced tremendous growth and development in the past decade. The earliest studies and main applications were body fluid and tissue identification, using targeted RNA transcripts and a reverse transcription endpoint PCR method. A number of markers have been identified for the forensically most relevant body fluids and tissues and the method has been successfully used in casework. The introduction of Massively Parallel Sequencing (MPS) opened up new perspectives and opportunities to advance the field. Contrary to genomic DNA where two copies of an autosomal DNA segment are present in a cell, abundant RNA species are expressed in high copy numbers. Even whole transcriptome sequencing (RNA-Seq) of forensically relevant body fluids and of postmortem material was shown to be possible. This review gives an overview on forensic transcriptome analyses and applications. The methods cover whole transcriptome as well as targeted MPS approaches. High resolution forensic transcriptome analyses using MPS are being applied to body fluid/ tissue identification, determination of the age of stains and the age of the donor, the estimation of the post-mortem interval and to post mortem death investigations.",
+      "doi": "https://doi.org/10.1002/wfs2.1472",
+      "resolvedUrl": "https://doi.org/10.1002/wfs2.1472",
+      "abstractText": "Gunshot residues (GSR) are routinely exploited by forensic scientists in the investigation of firearm‐related events. While many new techniques are daily reported in the literature for the analysis of GSR, there is still a significant lack of data on the transfer, persistence, and prevalence of GSR. Such fundamental knowledge is essential to fully exploit the information potential of GSR for investigation or in Court. This article provides an overview of the relevant questions related to GSR, more particularly to infer about the trace's origin (i.e., is it from a firearm discharge?) and the activity that caused transfer (e.g., primary, secondary, or subsequent transfer). GSR production and composition will be briefly described, considering both inorganic and organic components. Then, the available knowledge about the primary transfer, the secondary transfer, and the persistence of GSR will be outlined, as well as the prevalence (background level) of the targeted elements and/or compounds in the environment, more particularly on the hands of people unrelated to firearm incidents. Finally, the methods developed for the collection, analysis, and interpretation of GSR will be discussed. A holistic approach combining fundamental forensic science knowledge about GSR transfer, persistence, and prevalence together with other available information is discussed as a path forward to increase the relevance and value of the GSR trace in practice. This article is categorized under: Crime Scene Investigation > From Traces to Intelligence and Evidence Forensic Chemistry and Trace Evidence > Trace Evidence Forensic Chemistry and Trace Evidence > Explosive Analysis",
       "scimagoMatch": {
-        "title": "Forensic Science International: Genetics",
+        "title": "WIREs Forensic Science",
         "issns": [
-          "18724973",
-          "18780326"
+          "25739468"
         ],
         "quartile": "Q1",
-        "categories": "Genetics; Pathology and Forensic Medicine",
-        "isCoreForensic": true,
-        "issn_l": "18724973"
-      },
-      "tciMatch": null,
-      "type": "review",
-      "biblio": {
-        "volume": "52",
-        "issue": null,
-        "firstPage": "102486",
-        "lastPage": "102486"
-      },
-      "interestScore": 117,
-      "highlightReason": "Q1 · Review",
-      "matchedKeyword": "forensic",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics"
-    },
-    {
-      "id": "https://openalex.org/W3128712871",
-      "title": "Investigative genetic genealogy: Current methods, knowledge and practice",
-      "authors": [
-        "Daniel Kling",
-        "Christopher Phillips",
-        "Debbie Kennett",
-        "Andreas O. Tillmar"
-      ],
-      "publicationYear": 2021,
-      "publicationDate": "2021-01-30",
-      "journalName": "Forensic Science International: Genetics",
-      "issns": [
-        "18724973",
-        "18780326"
-      ],
-      "issnL": "18724973",
-      "citedByCount": 246,
-      "isOpenAccess": true,
-      "doi": "https://doi.org/10.1016/j.fsigen.2021.102474",
-      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2021.102474",
-      "abstractText": "Investigative genetic genealogy (IGG) has emerged as a new, rapidly growing field of forensic science. We describe the process whereby dense SNP data, commonly comprising more than half a million markers, are employed to infer distant relationships. By distant we refer to degrees of relatedness exceeding that of first cousins. We review how methods of relationship matching and SNP analysis on an enlarged scale are used in a forensic setting to identify a suspect in a criminal investigation or a missing person. There is currently a strong need in forensic genetics not only to understand the underlying models to infer relatedness but also to fully explore the DNA technologies and data used in IGG. This review brings together many of the topics and examines their effectiveness and operational limits, while suggesting future directions for their forensic validation. We further investigated the methods used by the major direct-to-consumer (DTC) genetic ancestry testing companies as well as submitting a questionnaire where providers of forensic genetic genealogy summarized their operation/services. Although most of the DTC market, and genetic genealogy in general, has undisclosed, proprietary algorithms we review the current knowledge where information has been discussed and published more openly.",
-      "scimagoMatch": {
-        "title": "Forensic Science International: Genetics",
-        "issns": [
-          "18724973",
-          "18780326"
-        ],
-        "quartile": "Q1",
-        "categories": "Genetics; Pathology and Forensic Medicine",
-        "isCoreForensic": true,
-        "issn_l": "18724973"
-      },
-      "tciMatch": null,
-      "type": "review",
-      "biblio": {
-        "volume": "52",
-        "issue": null,
-        "firstPage": "102474",
-        "lastPage": "102474"
-      },
-      "interestScore": 117,
-      "highlightReason": "Q1 · Review",
-      "matchedKeyword": "forensic",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics"
-    },
-    {
-      "id": "https://openalex.org/W4378469052",
-      "title": "Psychological complications of the children exposed to domestic violence: a systematic review",
-      "authors": [
-        "Alireza Doroudchi",
-        "Mohammad Zarenezhad",
-        "Homayoun Hosseininezhad",
-        "Abdorrasoul Malekpour",
-        "Zahra Ehsaei",
-        "Reza Kaboodkhani",
-        "Maryam Valiei"
-      ],
-      "publicationYear": 2023,
-      "publicationDate": "2023-05-26",
-      "journalName": "Egyptian Journal of Forensic Sciences",
-      "issns": [
-        "2090536X",
-        "20905939"
-      ],
-      "issnL": "2090536X",
-      "citedByCount": 131,
-      "isOpenAccess": true,
-      "doi": "https://doi.org/10.1186/s41935-023-00343-4",
-      "resolvedUrl": "https://doi.org/10.1186/s41935-023-00343-4",
-      "abstractText": "Background: Domestic violence (DV) is one of the major concerning health problems worldwide, and individuals who experienced domestic violence, may suffer physical or psychological consequences. Main body: Children as a major part of the family and society are usually involved in familial challenging events such as domestic violence, and suffer several major complications. This review aimed to explore the psychological consequences of child exposure to domestic violence. A systematic search in four databases yielded 18 peer-reviewed original studies that met the inclusion criteria. Selected studies highlighted the psychological consequences of domestic violence in witnessing and exposed children. The findings of the present study revealed that children exposed to DV suffer various psychological, mental, and behavioral complications which may be short and long-lasting, and moderate or severe. Children exposed to domestic violence may show declined educational performance and social abilities. Internalization problems, depression, post-traumatic stress disorders symptoms, and externalization symptoms such as aggressive behaviors and even lower levels of IQ are of most important reported complications of domestic violence in children. Educational programs for parents as well as trained school caregivers and health policy-makers can diminish and prevent the complications of domestic violence in children. Conclusion: Considering the importance of children mental hygiene, health policymakers should consider facilities to screen and detect children with signs of maltreatment and exposed to domestic violence. In this regard, trained teachers or school counselors will be helpful, as social supports and therapies may be more effective by early detection affairs.",
-      "scimagoMatch": {
-        "title": "Egyptian Journal of Forensic Sciences",
-        "issns": [
-          "2090536X",
-          "20905939"
-        ],
-        "quartile": "Q2",
         "categories": "Pathology and Forensic Medicine",
         "isCoreForensic": true,
-        "issn_l": "2090536X"
+        "issn_l": "25739468"
       },
       "tciMatch": null,
-      "type": "review",
+      "type": "article",
       "biblio": {
-        "volume": "13",
+        "volume": "5",
         "issue": "1",
-        "firstPage": "26",
-        "lastPage": "26"
+        "firstPage": "e1472",
+        "lastPage": null
       },
-      "interestScore": 113,
-      "highlightReason": "Q2 · Review",
+      "interestScore": 111,
+      "highlightReason": "Q1 · อ้างอิงสูง",
       "matchedKeyword": "forensic",
       "trackId": "forensic-genetics",
       "trackLabel": "Forensic Genetics"
     },
     {
-      "id": "https://openalex.org/W4318677385",
-      "title": "Interpol review of digital evidence for 2019–2022",
+      "id": "https://openalex.org/W4225381830",
+      "title": "Student mentoring to enhance graduates’ employability potential",
       "authors": [
-        "Paul Reedy"
+        "Rachel S. Bolton-King"
       ],
-      "publicationYear": 2023,
-      "publicationDate": "2023-01-01",
-      "journalName": "Forensic Science International: Synergy",
+      "publicationYear": 2022,
+      "publicationDate": "2022-05-04",
+      "journalName": "Science & Justice",
       "issns": [
-        "2589871X"
+        "13550306",
+        "18764452"
       ],
-      "issnL": "2589871X",
-      "citedByCount": 108,
+      "issnL": "13550306",
+      "citedByCount": 68,
       "isOpenAccess": true,
-      "doi": "https://doi.org/10.1016/j.fsisyn.2022.100313",
-      "resolvedUrl": "https://doi.org/10.1016/j.fsisyn.2022.100313",
-      "abstractText": null,
+      "doi": "https://doi.org/10.1016/j.scijus.2022.04.010",
+      "resolvedUrl": "https://doi.org/10.1016/j.scijus.2022.04.010",
+      "abstractText": "This paper considers whether the adoption of a subject-specific, classroom-based, voluntary extra-curricular student mentoring scheme could provide an effective mechanism and andragogic approach to enhance higher education students' employability potential pre-graduation. Over the three-year pilot, 26 more advanced (second to fourth year) undergraduate students actively mentored nearly 400 first year undergraduate students during workshops delivered annually within forensic and policing focused courses. In total, 17 mentors anonymously completed online, post-scheme surveys. Survey data was quantitatively analysed to evaluate the scheme, establish which skills and attributes mentors had developed and investigate whether mentors could appropriately identify example skills within professional terminology used during employer recruitment. In addition, this paper reflects on the implementation of remote student mentoring during the COVID-19 pandemic and its adoption within a blended learning framework. The results from this research strongly support mentoring as an effective mechanism to develop undergraduate employability skills, significantly developing mentors' self-confidence and self-efficacy in their interpersonal and communication skills. Although mentors were aware of university graduate attributes and thought they could evidence these with appropriate examples, in practice this was not necessarily the case. As a result, a framework is proposed to enable mentors to identify their skills and how they may align with competencies sought by relevant forensic and policing employers. However, other andragogic practices may need to be implemented to maximise the potential for successful graduate employment.",
       "scimagoMatch": {
-        "title": "Forensic Science International: Synergy",
+        "title": "Science & Justice",
         "issns": [
-          "2589871X"
+          "13550306",
+          "18764452"
         ],
         "quartile": "Q1",
         "categories": "Pathology and Forensic Medicine; Law",
         "isCoreForensic": true,
-        "issn_l": "2589871X"
+        "issn_l": "13550306"
       },
       "tciMatch": null,
-      "type": "review",
+      "type": "article",
       "biblio": {
-        "volume": "6",
-        "issue": null,
-        "firstPage": "100313",
-        "lastPage": "100313"
+        "volume": "62",
+        "issue": "6",
+        "firstPage": "785",
+        "lastPage": "794"
       },
       "interestScore": 111,
-      "highlightReason": "Q1 · Review",
+      "highlightReason": "Q1 · อ้างอิงสูง",
+      "matchedKeyword": "forensic",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/W4225143915",
+      "title": "Portable testing techniques for the analysis of drug materials",
+      "authors": [
+        "Morgan Alonzo",
+        "Rhiannon Alder",
+        "Laura Clancy",
+        "Shanlin Fu"
+      ],
+      "publicationYear": 2022,
+      "publicationDate": "2022-04-29",
+      "journalName": "Wiley Interdisciplinary Reviews Forensic Science",
+      "issns": [
+        "25739468"
+      ],
+      "issnL": "25739468",
+      "citedByCount": 67,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1002/wfs2.1461",
+      "resolvedUrl": "https://doi.org/10.1002/wfs2.1461",
+      "abstractText": "The analysis of drug material in the field is an important function of law enforcement agencies, forensic drug laboratories, and drug checking services. Portable testing techniques employed by these different groups range from inexpensive screening tools with low discriminating power, such as presumptive chemical color tests, to more sophisticated portable analytical techniques that behave as miniaturized versions of their laboratory counterparts, such as gas chromatography–mass spectrometry (GC–MS). Rapid non‐destructive analysis in the field and non‐laboratory environments is afforded by portable and handheld Fourier transform infrared (FTIR) spectrometers with little to no sample preparation, while handheld Raman analyzers have the added potential for drug material identification through sealed packaging using spatially offset Raman spectroscopy (SORS). Utilization of the most suitable testing technique for the given environment is demonstrated at international borders and airports wherein ion mobility spectroscopy (IMS) is frequently employed for the detection of drug (and explosive) residues owing to its ease of operation and rapid analysis. Advances in technology and materials have provided analysts with new portable testing techniques, including paper spray ionization–MS (PSI‐MS), an ambient MS technique that provides sensitive, rapid, and reliable analysis without the need for sample preparation steps. A growing area of research and interest in the development of sensitive and selective optical and electrochemical portable (bio)sensors for in‐field analysis of drug material indicates that new commercial sensors for drug detection will be available in the foreseeable future. This article is categorized under: Forensic Chemistry and Trace Evidence > Controlled and Emerging Drug Compounds Forensic Chemistry and Trace Evidence > Emerging Technologies and Methods Toxicology > Drug Analysis",
+      "scimagoMatch": {
+        "title": "WIREs Forensic Science",
+        "issns": [
+          "25739468"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine",
+        "isCoreForensic": true,
+        "issn_l": "25739468"
+      },
+      "tciMatch": null,
+      "type": "article",
+      "biblio": {
+        "volume": "4",
+        "issue": "6",
+        "firstPage": "e1461",
+        "lastPage": null
+      },
+      "interestScore": 111,
+      "highlightReason": "Q1 · อ้างอิงสูง",
       "matchedKeyword": "forensic",
       "trackId": "forensic-genetics",
       "trackLabel": "Forensic Genetics"
@@ -242,98 +190,68 @@
       "matchedKeyword": "forensic",
       "trackId": "forensic-genetics",
       "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/W4220990776",
+      "title": "The rights of migrants to the identification of their dead: an attempt at an identification strategy from Italy",
+      "authors": [
+        "Cristina Cattaneo",
+        "Danilo DE ANGELIS",
+        "Debora Mazzarelli",
+        "Davide Porta",
+        "Pasquale Poppa",
+        "Giulia Caccia",
+        "Maria Elisa D’Amico",
+        "Cecilia Siccardi",
+        "Carlo Previderè",
+        "Barbara Bertoglio",
+        "Morris V. Tidball‐Binz",
+        "Douglas H.VE Ubelaker",
+        "Vittorio Piscitelli",
+        "Silvana Riccio"
+      ],
+      "publicationYear": 2022,
+      "publicationDate": "2022-03-12",
+      "journalName": "International Journal of Legal Medicine",
+      "issns": [
+        "00443433",
+        "09379827",
+        "14371596"
+      ],
+      "issnL": "00443433",
+      "citedByCount": 73,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1007/s00414-022-02778-1",
+      "resolvedUrl": "https://doi.org/10.1007/s00414-022-02778-1",
+      "abstractText": "Europe is turning a blind eye on a humanitarian disaster unfolding at its doorsteps, with thousands of migrants dying unidentified in Mediterranean waters. Since 2014, Italy has been struggling in an almost indifferent international scenario to identify its dead migrants. Despite the lack of sufficient resources, of the difficulties in collecting post mortem data from the disseminated bodies, and of the problems of contacting and collecting ante mortem information from relatives, it has been proven, with a series of pilot studies, that not only can these bodies be identified but that relatives are also looking for their loved ones and need death certificates. This article focuses on the administrative limbo and lack of regulations obliging single states to engage in appropriate procedures to maximise identification.",
+      "scimagoMatch": {
+        "title": "International Journal of Legal Medicine",
+        "issns": [
+          "00443433",
+          "09379827",
+          "14371596"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine; Law",
+        "isCoreForensic": true,
+        "issn_l": "00443433"
+      },
+      "tciMatch": null,
+      "type": "article",
+      "biblio": {
+        "volume": "137",
+        "issue": "1",
+        "firstPage": "145",
+        "lastPage": "156"
+      },
+      "interestScore": 111,
+      "highlightReason": "Q1 · อ้างอิงสูง",
+      "matchedKeyword": "STR profiling",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
     }
   ],
   "thPapers": [
-    {
-      "id": "https://openalex.org/thaijo-jcfs-280988",
-      "title": "แนวทางการเก็บพยานหลักฐานอิเล็กทรอนิกส์ประเภทคลาวด์ดิจิทัล",
-      "authors": [
-        "ภานุภัท กิตติพันธ์",
-        "ศิริรัตน์ ชูสกุลเกรียง"
-      ],
-      "publicationYear": 2026,
-      "publicationDate": "2026-12-16",
-      "journalName": "วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ (Journal of Criminology and Forensic Science)",
-      "issns": [
-        "24082430",
-        "26730588"
-      ],
-      "issnL": "24082430",
-      "citedByCount": 2,
-      "isOpenAccess": true,
-      "doi": null,
-      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/280988",
-      "abstractText": "การวิจัยนี้เป็นส่วนหนึ่งของงานวิจัยเรื่อง แนวทางการเก็บพยานหลักฐานอิเล็กทรอนิกส์ประเภทคลาวด์ดิจิตัล โดยมีวัตถุประสงค์เพื่อศึกษาแนวทางที่มีประสิทธิภาพในการเก็บพยานหลักฐานอิเล็กทรอนิกส์ที่สอดคล้องกับมาตรฐานทางกฎหมายของประเทศไทย การวิจัยครั้งนี้ เป็นการวิจัยเชิงคุณภาพ โดยศึกษาข้อมูลจากเอกสาร ได้แก่ หนังสือ ตำรา งานวิจัยและบทความทางวิชาการที่เกี่ยวข้องกับแนวทางในการเก็บพยานหลักฐานอิเล็กทรอนิกส์ จากการศึกษา พบว่า...",
-      "scimagoMatch": null,
-      "tciMatch": {
-        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
-        "issns": [
-          "24082430",
-          "26730588"
-        ],
-        "tier": "TCI กลุ่ม 1",
-        "issn_l": "24082430"
-      },
-      "type": "article",
-      "biblio": {
-        "volume": "12",
-        "issue": "2",
-        "firstPage": "34",
-        "lastPage": "51"
-      },
-      "interestScore": 102,
-      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
-      "matchedKeyword": "พยานหลักฐานอิเล็กทรอนิกส์",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics",
-      "langBucket": "th-thaijo"
-    },
-    {
-      "id": "https://openalex.org/thaijo-jcfs-283069",
-      "title": "การตรวจสอบความถูกต้องของวิธีวิเคราะห์ปริมาณ 11-นอร์-เดลตา-9-เตตราไฮโดรแคนนาบินอล-9-คาร์บอกซิลิก แอซิด ในปัสสาวะ สำหรับงานตรวจพิสูจน์ด้านนิติวิทยาศาสตร์ โดยเทคนิคลิควิดโครมาโทกราฟี-แมสสเปกโตรเมตรี",
-      "authors": [
-        "ชุลีพร จันทรเสนา",
-        "วรัญญู นาเชียงใต้",
-        "อัจจิมา ทองบ่อ"
-      ],
-      "publicationYear": 2026,
-      "publicationDate": "2026-12-16",
-      "journalName": "วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ (Journal of Criminology and Forensic Science)",
-      "issns": [
-        "24082430",
-        "26730588"
-      ],
-      "issnL": "24082430",
-      "citedByCount": 2,
-      "isOpenAccess": true,
-      "doi": null,
-      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/283069",
-      "abstractText": "เตตราไฮโดรแคนนาบินอล (THC) เป็นสารออกฤทธิ์สำคัญของกัญชา เมื่อเข้าสู่ร่างกายจะถูกทำลายที่ตับเปลี่ยนเป็นสาร 11-นอร์-เดลตา-9-เตตราไฮโดรแคนนาบินอล-9-คาร์บอกซิลิก แอซิด (11-nor-∆9-THC-COOH) ซึ่งเป็นตัวบ่งชี้ทางชีวภาพของการใช้กัญชา การตรวจพิสูจน์หาปริมาณ 11-นอร์-เดลตา-9-ทีเอชซี-ซีโอโอเอช ในปัสสาวะโดยการสกัดด้วยตัวดูดซับของแข็งแบบออนไลน์ ผ่านคาร์ทริดจ์ (SPE cartridge) ชนิดรีเทนพีอีพี (2.1x20...",
-      "scimagoMatch": null,
-      "tciMatch": {
-        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
-        "issns": [
-          "24082430",
-          "26730588"
-        ],
-        "tier": "TCI กลุ่ม 1",
-        "issn_l": "24082430"
-      },
-      "type": "article",
-      "biblio": {
-        "volume": "12",
-        "issue": "2",
-        "firstPage": "1",
-        "lastPage": "17"
-      },
-      "interestScore": 102,
-      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
-      "matchedKeyword": "นิติวิทยาศาสตร์",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics",
-      "langBucket": "th-thaijo"
-    },
     {
       "id": "https://openalex.org/thaijo-jcfs-285266",
       "title": "การจำแนกรุ่นอาวุธปืนพกกึ่งอัตโนมัติขนาด 9x19 มิลลิเมตร จากลักษณะจำแนกกลุ่มบนจานท้ายปลอกกระสุนปืนโดยการวิเคราะห์ภาพและแบบจำลองต้นไม้ตัดสินใจเชิงกฎ",
@@ -372,7 +290,7 @@
         "firstPage": "18",
         "lastPage": "33"
       },
-      "interestScore": 102,
+      "interestScore": 94,
       "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
       "matchedKeyword": "อาวุธปืน",
       "trackId": "forensic-genetics",
@@ -380,40 +298,223 @@
       "langBucket": "th-thaijo"
     },
     {
-      "id": "https://openalex.org/W4408306782",
-      "title": "The Transformative Role of Artificial Intelligence in Dentistry: A Comprehensive Overview. Part 1: Fundamentals of AI, and its Contemporary Applications in Dentistry",
+      "id": "https://openalex.org/thaijo-jcfs-276376",
+      "title": "การวิเคราะห์ร่องรอยทางเข้าของปืนกึ่งออโตเมติกขนาด 9 มม. รุ่นกล็อก 19 เมื่อทะลุผ่านโลหะที่มุมแตกต่างกัน",
       "authors": [
-        "Lakshman Perera Samaranayake",
-        "Nozimjon Tuygunov",
-        "Falk Schwendicke",
-        "Thanaphum Osathanon",
-        "Zohaib Khurshid",
-        "Shukhrat Abdujalilovich Boymuradov",
-        "Arief Cahyanto"
+        "จิรภาส พลครุธ",
+        "ธิติ มหาเจริญ"
+      ],
+      "publicationYear": 2026,
+      "publicationDate": "2026-06-20",
+      "journalName": "วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ (Journal of Criminology and Forensic Science)",
+      "issns": [
+        "24082430",
+        "26730588"
+      ],
+      "issnL": "24082430",
+      "citedByCount": 2,
+      "isOpenAccess": true,
+      "doi": null,
+      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/276376",
+      "abstractText": "การวิเคราะห์ร่องรอยกระสุนในสถานที่เกิดเหตุมีบทบาทสำคัญในการสืบสวนคดีอาชญากรรมโดยเฉพาะการระบุทิศทางและตำแหน่งของผู้ยิงซึ่งมีผลต่อการจำลองเหตุการณ์อย่างแม่นยำ งานวิจัยนี้มีวัตถุประสงค์เพื่อศึกษาความแตกต่างของขนาดรูกระสุนจากการยิงปืนกึ่งออโตเมติกขนาด 9 มิลลิเมตร รุ่นกล็อก 19 เมื่อกระสุนทะลุผ่านแผ่นโลหะภายใต้มุมการยิงที่แตกต่างกัน โดยทำการทดลองยิงที่ระยะ 5 เมตร ด้วยมุม 30°, 45°, 60° และ 90° ผลการวิจัยพบว่ามุมยิง 30°...",
+      "scimagoMatch": null,
+      "tciMatch": {
+        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
+        "issns": [
+          "24082430",
+          "26730588"
+        ],
+        "tier": "TCI กลุ่ม 1",
+        "issn_l": "24082430"
+      },
+      "type": "article",
+      "biblio": {
+        "volume": "12",
+        "issue": "1",
+        "firstPage": "1",
+        "lastPage": "14"
+      },
+      "interestScore": 94,
+      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
+      "matchedKeyword": "นิติวิทยาศาสตร์",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics",
+      "langBucket": "th-thaijo"
+    },
+    {
+      "id": "https://openalex.org/thaijo-jcfs-281219",
+      "title": "การค้นคืนภาพระบุศพนิรนามที่รายงานจากภาพถ่ายบัตรประชาชนโดยใช้การจดจำใบหน้า",
+      "authors": [
+        "รัฐการ ปานมารศรี",
+        "ศิริรัตน์ ชูสกุลเกรียง",
+        "วรธัช วิชชุวาณิชย์"
+      ],
+      "publicationYear": 2026,
+      "publicationDate": "2026-06-20",
+      "journalName": "วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ (Journal of Criminology and Forensic Science)",
+      "issns": [
+        "24082430",
+        "26730588"
+      ],
+      "issnL": "24082430",
+      "citedByCount": 2,
+      "isOpenAccess": true,
+      "doi": null,
+      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/281219",
+      "abstractText": "ปัญหาการค้นหาบุคคลสูญหายและการระบุศพนิรนามยังคงเป็นอุปสรรคสำคัญในกระบวนการยุติธรรมไทยเนื่องจากข้อมูลกระจัดกระจายและต้องใช้เวลาในการตรวจสอบเป็นเวลานาน งานวิจัยนี้มุ่งพัฒนาระบบค้นคืนภาพจากบัตรประชาชนโดยใช้เทคโนโลยีการจดจำใบหน้าเพื่อเพิ่มประสิทธิภาพในการระบุตัวบุคคล โดยประเมินสมรรถนะภายใต้สองแนวทางหลัก ได้แก่ (1) การค้นคืนข้อมูลแบบ 1:N และ (2) การตรวจสอบยืนยันตัวบุคคลแบบ 1:1 ผลการทดลองในกระบวนการค้นคืนข้อมูลแบบ 1:N...",
+      "scimagoMatch": null,
+      "tciMatch": {
+        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
+        "issns": [
+          "24082430",
+          "26730588"
+        ],
+        "tier": "TCI กลุ่ม 1",
+        "issn_l": "24082430"
+      },
+      "type": "article",
+      "biblio": {
+        "volume": "12",
+        "issue": "1",
+        "firstPage": "15",
+        "lastPage": "30"
+      },
+      "interestScore": 94,
+      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
+      "matchedKeyword": "นิติเวชศาสตร์",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics",
+      "langBucket": "th-thaijo"
+    },
+    {
+      "id": "https://openalex.org/W4415092555",
+      "title": "Global burden of 292 causes of death in 204 countries and territories and 660 subnational locations, 1990–2023: a systematic analysis for the Global Burden of Disease Study 2023",
+      "authors": [
+        "Mohsen Naghavi",
+        "Hmwe Hmwe Kyu",
+        "Bhoomadevi A",
+        "Mohammad Amin Aalipour",
+        "Hasan Aalruz",
+        "Hazim Ababneh",
+        "Bedru J Abafita",
+        "Ukachukwu Okoroafor Abaraogu",
+        "Cristiana Abbafati",
+        "Madineh Akram Abbasi",
+        "Faezeh Abbaspour",
+        "Hedayat Abbastabar",
+        "Abdel Magied",
+        "Samar Abd ElHafeez",
+        "Ashraf Nabiel Abdalla",
+        "Mohammed Altigani Abdalla",
+        "Emad Mohamed Abdallah",
+        "Barkhad Aden Abdeeq",
+        "Nadin M.I. Abdel Razeq",
+        "Ahmed Abdelrahman Abdelgalil",
+        "Reda Abdel-Hameed",
+        "Michael Abdelmasseh",
+        "Mahmoud Hassan Abdelnabi",
+        "Wael M. Abdel‐Rahman",
+        "Arman Abdous",
+        "Mostafa M. Abdrabou",
+        "Jeza Muhamad Abdul Aziz",
+        "Deldar Morad Abdulah",
+        "Auwal Abdullahi",
+        "Toufik Abdul‐Rahman",
+        "Habtamu Abebe",
+        "Aidin Abedi",
+        "Armita Abedi",
+        "Parisa Abedi",
+        "Asrat Agalu Abejew",
+        "Roberto Ariel Abeldaño Zúñiga",
+        "Shehab Uddin Al Abid",
+        "Syed Hani Abidi",
+        "Alemwork Abie",
+        "Olugbenga Olusola Abiodun",
+        "Richard Gyan Aboagye",
+        "Shady Abohashem",
+        "Hassan Abolhassani",
+        "Ulric Sena Abonie",
+        "Nagah M. Abourashed",
+        "Mohamed Abouzid",
+        "Dmitry Abramov",
+        "Lucas Guimarães Abreu",
+        "Dariush Abtahi",
+        "Rana Kamal Abu Farha",
+        "Fuad Hamdi A. Abuadas",
+        "Aminu Kende Abubakar",
+        "Nermeen M. Abu‐Elala",
+        "Eman Abu-Gharbieh",
+        "Sawsan Abuhammad",
+        "Ahmad Y. Abuhelwa",
+        "Hana J Abukhadijah",
+        "Niveen ME Abu-Rmeileh",
+        "Salahdein Aburuz",
+        "Dina Abushanab",
+        "Manfred Mario Kokou Accrombessi",
+        "Anirudh Balakrishna Acharya",
+        "Apurba Acharya",
+        "Ousman Adal",
+        "Lisa Christine Adams",
+        "Abdu Abdullahi Adamu",
+        "Isaac Yeboah Addo",
+        "Oluwafemi Adeagbo",
+        "Tajudeen Adesanmi Adebisi",
+        "Isaac Akinkunmi Adedeji",
+        "Kamoru Ademola Adedokun",
+        "Oluwatobi Emmanuel Adegbile",
+        "Nurudeen Adedayo Adegoke",
+        "Olumide Thomas Adeleke",
+        "Bulcha Guye Adema",
+        "Bashir Aden",
+        "Isaac Ayodeji Adesina",
+        "Miracle Ayomikun Adesina",
+        "Juliana Bunmi Adetunji",
+        "Habeeb Omoponle Adewuyi",
+        "Temitayo Esther Adeyeoluwa",
+        "Mache Tsadik",
+        "Ripon Kumar Adhikary",
+        "Usha Sachidananda Adiga",
+        "Tanin Adl Parvar",
+        "Mohammad Adnan",
+        "Qorinah Estiningtyas Sakilah Adnani",
+        "Prince Owusu Adoma",
+        "Leticia Akua Adzigbli",
+        "David Adzrago",
+        "Giuseppina Affinito",
+        "Ahmed M Afifi",
+        "Clifford Afoakwah",
+        "Aanuoluwapo Adeyimika Afolabi",
+        "Rotimi Felix Afolabi",
+        "Vlad-Adrian Afrăsânie",
+        "Saira Afzal",
+        "Gizachew Beykaso Agafari",
+        "Suneth Buddhika Agampodi",
+        "Thilini Chanchala Agampodi"
       ],
       "publicationYear": 2025,
-      "publicationDate": "2025-03-11",
-      "journalName": "International Dental Journal",
+      "publicationDate": "2025-10-01",
+      "journalName": "The Lancet",
       "issns": [
-        "00206539",
-        "1875595X"
+        "00995355",
+        "01406736",
+        "1474547X"
       ],
-      "issnL": "00206539",
-      "citedByCount": 318,
+      "issnL": "00995355",
+      "citedByCount": 1147,
       "isOpenAccess": true,
-      "doi": "https://doi.org/10.1016/j.identj.2025.02.005",
-      "resolvedUrl": "https://doi.org/10.1016/j.identj.2025.02.005",
-      "abstractText": "Artificial intelligence (AI) holds immense promise in revolutionising dentistry, spanning, diagnostics, treatment planning and educational realms. This narrative review, in two parts, explores the fundamentals and the multifaceted potential of AI in dentistry. The current article explores the profound impact of AI in dentistry, encompassing diagnostic tools, treatment planning, and patient care. The Part 2 of the article delves into the potential of AI in patient education, ethics and the FDI communique on AI in dentistry. The review begins by elucidating the historical context of AI, outlining its recent widespread use in various sectors, including medicine and dentistry. The narrative delves into the fundamental concepts of AI, which entails developing machines capable of executing tasks that typically necessitate human intellect. In the biomedical realm, AI has evolved from exploring computational models to constructing systems for clinical data processing and interpretation, aiming to enhance medical/dental decision-making. The discussion delves into the pivotal role of AI models in dentistry, such as Large Language Models (LLM), Large Vision Models (LVM), and Multimodality Models (MM), revolutionizing processes from clinical documentation to treatment planning. The narrative extends to the applications of AI in dental specialties such as periodontics, endodontics, oral medicine and pathology, restorative dentistry, prosthodontics, paediatric dentistry, forensic odontology, oral and maxillofacial surgery, orthodontics, and orofacial pain management. AI's role in improving treatment outcomes, diagnostic accuracy, and decision-making processes is evident across these specialties, showcasing its potential in transforming dental care. The review concludes by highlighting the need for continued validation, interdisciplinary collaboration, and regulatory frameworks to ensure the seamless integration of AI into dentistry, paving the way for enhanced patient outcomes and evidence-based practice in the field.",
+      "doi": "https://doi.org/10.1016/s0140-6736(25)01917-8",
+      "resolvedUrl": "https://doi.org/10.1016/s0140-6736(25)01917-8",
+      "abstractText": "BACKGROUND: Timely and comprehensive analyses of causes of death stratified by age, sex, and location are essential for shaping effective health policies aimed at reducing global mortality. The Global Burden of Diseases, Injuries, and Risk Factors Study (GBD) 2023 provides cause-specific mortality estimates measured in counts, rates, and years of life lost (YLLs). GBD 2023 aimed to enhance our understanding of the relationship between age and cause of death by quantifying the probability of dying before age 70 years (70q0) and the mean age at death by cause and sex. This study enables comparisons of the impact of causes of death over time, offering a deeper understanding of how these causes affect global populations. METHODS: GBD 2023 produced estimates for 292 causes of death disaggregated by age-sex-location-year in 204 countries and territories and 660 subnational locations for each year from 1990 until 2023. We used a modelling tool developed for GBD, the Cause of Death Ensemble model (CODEm), to estimate cause-specific death rates for most causes. We computed YLLs as the product of the number of deaths for each cause-age-sex-location-year and the standard life expectancy at each age. Probability of death was calculated as the chance of dying from a given cause in a specific age period, for a specific population. Mean age at death was calculated by first assigning the midpoint age of each age group for every death, followed by computing the mean of all midpoint ages across all deaths attributed to a given cause. We used GBD death estimates to calculate the observed mean age at death and to model the expected mean age across causes, sexes, years, and locations. The expected mean age reflects the expected mean age at death for individuals within a population, based on global mortality rates and the population's age structure. Comparatively, the observed mean age represents the actual mean age at death, influenced by all factors unique to a location-specific population, including its age structure. As part of the modelling process, uncertainty intervals (UIs) were generated using the 2·5th and 97·5th percentiles from a 250-draw distribution for each metric. Findings are reported as counts and age-standardised rates. Methodological improvements for cause-of-death estimates in GBD 2023 include a correction for the misclassification of deaths due to COVID-19, updates to the method used to estimate COVID-19, and updates to the CODEm modelling framework. This analysis used 55 761 data sources, including vital registration and verbal autopsy data as well as data from surveys, censuses, surveillance systems, and cancer registries, among others. For GBD 2023, there were 312 new country-years of vital registration cause-of-death data, 3 country-years of surveillance data, 51 country-years of verbal autopsy data, and 144 country-years of other data types that were added to those used in previous GBD rounds. FINDINGS: The initial years of the COVID-19 pandemic caused shifts in long-standing rankings of the leading causes of global deaths: it ranked as the number one age-standardised cause of death at Level 3 of the GBD cause classification hierarchy in 2021. By 2023, COVID-19 dropped to the 20th place among the leading global causes, returning the rankings of the leading two causes to those typical across the time series (ie, ischaemic heart disease and stroke). While ischaemic heart disease and stroke persist as leading causes of death, there has been progress in reducing their age-standardised mortality rates globally. Four other leading causes have also shown large declines in global age-standardised mortality rates across the study period: diarrhoeal diseases, tuberculosis, stomach cancer, and measles. Other causes of death showed disparate patterns between sexes, notably for deaths from conflict and terrorism in some locations. A large reduction in age-standardised rates of YLLs occurred for neonatal disorders. Despite this, neonatal disorders remained the leading cause of global YLLs over the period studied, except in 2021, when COVID-19 was temporarily the leading cause. Compared to 1990, there has been a considerable reduction in total YLLs in many vaccine-preventable diseases, most notably diphtheria, pertussis, tetanus, and measles. In addition, this study quantified the mean age at death for all-cause mortality and cause-specific mortality and found noticeable variation by sex and location. The global all-cause mean age at death increased from 46·8 years (95% UI 46·6-47·0) in 1990 to 63·4 years (63·1-63·7) in 2023. For males, mean age increased from 45·4 years (45·1-45·7) to 61·2 years (60·7-61·6), and for females it increased from 48·5 years (48·1-48·8) to 65·9 years (65·5-66·3), from 1990 to 2023. The highest all-cause mean age at death in 2023 was found in the high-income super-region, where the mean age for females reached 80·9 years (80·9-81·0) and for males 74·8 years (74·8-74·9). By comparison, the lowest all-cause mean age at death occurred in sub-Saharan Africa, where it was 38·0 years (37·5-38·4) for females and 35·6 years (35·2-35·9) for males in 2023. Lastly, our study found that all-cause 70q0 decreased across each GBD super-region and region from 2000 to 2023, although with large variability between them. For females, we found that 70q0 notably increased from drug use disorders and conflict and terrorism. Leading causes that increased 70q0 for males also included drug use disorders, as well as diabetes. In sub-Saharan Africa, there was an increase in 70q0 for many non-communicable diseases (NCDs). Additionally, the mean age at death from NCDs was lower than the expected mean age at death for this super-region. By comparison, there was an increase in 70q0 for drug use disorders in the high-income super-region, which also had an observed mean age at death lower than the expected value. INTERPRETATION: We examined global mortality patterns over the past three decades, highlighting-with enhanced estimation methods-the impacts of major events such as the COVID-19 pandemic, in addition to broader trends such as increasing NCDs in low-income regions that reflect ongoing shifts in the global epidemiological transition. This study also delves into premature mortality patterns, exploring the interplay between age and causes of death and deepening our understanding of where targeted resources could be applied to further reduce preventable sources of mortality. We provide essential insights into global and regional health disparities, identifying locations in need of targeted interventions to address both communicable and non-communicable diseases. There is an ever-present need for strengthened health-care systems that are resilient to future pandemics and the shifting burden of disease, particularly among ageing populations in regions with high mortality rates. Robust estimates of causes of death are increasingly essential to inform health priorities and guide efforts toward achieving global health equity. The need for global collaboration to reduce preventable mortality is more important than ever, as shifting burdens of disease are affecting all nations, albeit at different paces and scales. FUNDING: Gates Foundation.",
       "scimagoMatch": null,
       "tciMatch": null,
-      "type": "review",
+      "type": "article",
       "biblio": {
-        "volume": "75",
-        "issue": "2",
-        "firstPage": "383",
-        "lastPage": "396"
+        "volume": "406",
+        "issue": "10513",
+        "firstPage": "1811",
+        "lastPage": "1872"
       },
-      "interestScore": 71,
+      "interestScore": 61,
       "highlightReason": "งานวิจัยไทย · อ้างอิงสูง",
       "matchedKeyword": "นิติวิทยาศาสตร์",
       "trackId": "forensic-genetics",
@@ -421,38 +522,39 @@
       "langBucket": "th-other"
     },
     {
-      "id": "https://openalex.org/W3213642316",
-      "title": "Deep Learning Approaches for Continuous Authentication Based on Activity Patterns Using Mobile Sensing",
+      "id": "https://openalex.org/W4392662811",
+      "title": "Evaluation of molecular inhibitors of loop-mediated isothermal amplification (LAMP)",
       "authors": [
-        "Sakorn Mekruksavanich",
-        "Anuchit Jitpattanakul"
+        "May Khat Nwe",
+        "Nisachon Jangpromma",
+        "Lapatrada Taemaitree"
       ],
-      "publicationYear": 2021,
-      "publicationDate": "2021-11-12",
-      "journalName": "Sensors",
+      "publicationYear": 2024,
+      "publicationDate": "2024-03-11",
+      "journalName": "Scientific Reports",
       "issns": [
-        "14248220"
+        "20452322"
       ],
-      "issnL": "14248220",
-      "citedByCount": 124,
+      "issnL": "20452322",
+      "citedByCount": 136,
       "isOpenAccess": true,
-      "doi": "https://doi.org/10.3390/s21227519",
-      "resolvedUrl": "https://doi.org/10.3390/s21227519",
-      "abstractText": "Smartphones as ubiquitous gadgets are rapidly becoming more intelligent and context-aware as sensing, networking, and processing capabilities advance. These devices provide users with a comprehensive platform to undertake activities such as socializing, communicating, sending and receiving e-mails, and storing and accessing personal data at any time and from any location. Nowadays, smartphones are used to store a multitude of private and sensitive data including bank account information, personal identifiers, account passwords and credit card information. Many users remain permanently signed in and, as a result, their mobile devices are vulnerable to security and privacy risks through assaults by criminals. Passcodes, PINs, pattern locks, facial verification, and fingerprint scans are all susceptible to various assaults including smudge attacks, side-channel attacks, and shoulder-surfing attacks. To solve these issues, this research introduces a new continuous authentication framework called DeepAuthen, which identifies smartphone users based on their physical activity patterns as measured by the accelerometer, gyroscope, and magnetometer sensors on their smartphone. We conducted a series of tests on user authentication using several deep learning classifiers, including our proposed deep learning network termed DeepConvLSTM on the three benchmark datasets UCI-HAR, WISDM-HARB and HMOG. Results demonstrated that combining various motion sensor data obtained the highest accuracy and energy efficiency ratio (EER) values for binary classification. We also conducted a thorough examination of the continuous authentication outcomes, and the results supported the efficacy of our framework.",
+      "doi": "https://doi.org/10.1038/s41598-024-55241-z",
+      "resolvedUrl": "https://doi.org/10.1038/s41598-024-55241-z",
+      "abstractText": "Loop-mediated isothermal amplification (LAMP) is a cost-effective and easy-to-perform assay that enables the direct detection of DNA. Its use in point-of-care diagnostic tests is growing, while it has the potential to be used in presumptive on-the-field forensic tests. Samples are often collected from complex matrices that contain high levels of contaminants. Herein, we evaluate the effect of seven common DNA amplification inhibitors on LAMP - bile salts, calcium chloride, hematin, humic acid, immunoglobulin G, tannic acid and urea. We study the effect of each inhibitor individually in real-time detection systems coupled with end-point measurements to delineate their inhibitory effects from the matrix in which they may be found. Our studies show LAMP inhibitors generally delay the onset of amplicon formation and quench fluorescence at similar or higher concentrations compared to PCR, but that end-point measurements of LAMP amplicons are unaffected. This is important as LAMP amplicons can be detected in non-fluorometric ways thus contributing to the assertions that LAMP is more robust to inhibitors than PCR.",
       "scimagoMatch": null,
       "tciMatch": null,
       "type": "article",
       "biblio": {
-        "volume": "21",
-        "issue": "22",
-        "firstPage": "7519",
-        "lastPage": null
+        "volume": "14",
+        "issue": "1",
+        "firstPage": "5916",
+        "lastPage": "5916"
       },
-      "interestScore": 51,
+      "interestScore": 57,
       "highlightReason": "งานวิจัยไทย · อ้างอิงสูง",
-      "matchedKeyword": "รอยลายนิ้วมือแฝง",
-      "trackId": "touch-dna",
-      "trackLabel": "Touch DNA",
+      "matchedKeyword": "นิติวิทยาศาสตร์",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics",
       "langBucket": "th-other"
     }
   ]
