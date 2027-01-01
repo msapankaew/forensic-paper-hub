@@ -1,31 +1,227 @@
 {
-  "dateISO": "2027-01-01",
-  "dateTH": "1 ม.ค. 2570",
-  "generatedAt": "2026-12-31T17:41:10.295Z",
+  "dateISO": "2027-01-02",
+  "dateTH": "2 ม.ค. 2570",
+  "generatedAt": "2027-01-01T17:33:41.108Z",
   "source": "static",
   "enPapers": [
     {
-      "id": "https://openalex.org/W4293024095",
-      "title": "The relevance of gunshot residues in forensic science",
+      "id": "https://openalex.org/W4400647957",
+      "title": "The invisible evidence: Digital forensics as key to solving crimes in the digital age",
       "authors": [
-        "Virginie Redouté Minzière",
-        "Anne‐Laure Gassner",
-        "Matteo D. Gallidabino",
-        "Claude Patrick Roux",
-        "Céline Weyermann"
+        "Lena M. Klasen",
+        "Niclas Fock",
+        "Robert Forchheimer"
+      ],
+      "publicationYear": 2024,
+      "publicationDate": "2024-07-15",
+      "journalName": "Forensic Science International",
+      "issns": [
+        "03790738",
+        "18726283"
+      ],
+      "issnL": "03790738",
+      "citedByCount": 120,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1016/j.forsciint.2024.112133",
+      "resolvedUrl": "https://doi.org/10.1016/j.forsciint.2024.112133",
+      "abstractText": "Digital transformation rapidly changes how we live our lives in the post pandemic world. Unfortunately, digital technology is not limited to law abiding organisations and citizens. Criminal organisations and individuals are quick to identify new opportunities with new technologies, and digital transformation is dramatically changing the character of crimes, terror, and other threats. The fast emergence of new crimes is facilitated by possibilities brought by disruptive technologies such as AI, Internet of Things, drones, and cryptocurrencies that can be disastrous tools in the hands of criminals. Consequently, our society needs far better capacity to prevent and investigate criminal acts to protect organisations and citizens. This brings an urgent need to proactively reform digital forensics to significantly increase our capability to meet the strain on society brought by crimes evolving in the digital transformation era. The future of forensic science is already here, characterized by a mix of opportunities and challenges. It is essential to make it harder to effectively use digital technologies for criminal activities, while leveraging the possibilities of digital technologies by those affected, law enforcement agencies, business and organisations. As digital technologies continue to evolve, we need to stay up to date with the latest developments to effectively investigate and prosecute crimes in the digital age. There is an increased reliance on digital evidence, and the amount of heterogeneous digital evidence in criminal cases keep increasing. The forensic science techniques thus become more sophisticated and play an increasingly important role. However, the scientific area is extremely broad, and beyond the capability of most forensic science labs to keep up with the technology forefront development speed. Besides an urgent need to bring up the subject to the political arena, examples of how we can meet the challenges are discussed such as by extending our cooperation, encourage and facilitate cooperation for training and education to handle the extremely broad and rapid development, working out methods for explaining and visualising evidence for the treatment and legal values of digital evidence in prosecution, and cooperation between product developers and crime investigators for swift innovation of digital forensics tools and methodologies for quickly emerging threats. This paper will highlight specific examples where modern digital techniques are used to solve crimes in the physical world as well as crimes committed in the digital domain and discuss how \"good AI\" can be used to fight \"evil AI\" and finally touch on the sensitive balance between the increased power of the new digital forensic tools and private integrity.",
+      "scimagoMatch": {
+        "title": "Forensic Science International",
+        "issns": [
+          "03790738",
+          "18726283"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine; Law",
+        "isCoreForensic": true,
+        "issn_l": "03790738"
+      },
+      "tciMatch": null,
+      "type": "article",
+      "biblio": {
+        "volume": "362",
+        "issue": null,
+        "firstPage": "112133",
+        "lastPage": "112133"
+      },
+      "interestScore": 117,
+      "highlightReason": "Q1 · อ้างอิงไวในงานใหม่",
+      "matchedKeyword": "forensic",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/W4392815471",
+      "title": "Comparative study on informed consent regulation in health care among Italy, France, United Kingdom, Nordic Countries, Germany, and Spain",
+      "authors": [
+        "Vittorio Bolcato",
+        "Chiara Franzetti",
+        "Giovanni Fassina",
+        "Giuseppe Basile",
+        "Rosa Maria Martinez",
+        "Livio Pietro Tronconi"
+      ],
+      "publicationYear": 2024,
+      "publicationDate": "2024-03-13",
+      "journalName": "Journal of Forensic and Legal Medicine",
+      "issns": [
+        "1752928X",
+        "18787487"
+      ],
+      "issnL": "1752928X",
+      "citedByCount": 73,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1016/j.jflm.2024.102674",
+      "resolvedUrl": "https://doi.org/10.1016/j.jflm.2024.102674",
+      "abstractText": "The information and subsequent expression of will, so-called informed consent, have become the essential element of health right, understood as the right to autonomous choice in health, based on the fiduciary relationship between physician and patient. This gradually leads European Countries to adopt special legislations and to issue frequent judgments on the subject. However, new challenges in daily clinical practice call for further study of legal solutions. The authors analyse and compare the regulations on informed consent in health care of Italy, France, the United Kingdom, the Nordic Countries, Germany, and Spain. The health and legal contexts, existence of special regulations on informed consent and their characteristics are discussed. Informed consent resulted a mandatory requirement. Clear communication about treatment, therapeutic alternatives, and major risks, discussed in conversation, but preferably documented in writing, are agreed upon. The possibility of dissent and withdrawal of consent are also included. There is a growing interest in involving and regulating the entire health team in information and consent. Lowering the age of consent for minors or analysing the maturity of minors are attempts to increase their participation in health decisions. On another side, the protection of adult incapables persons requires greater involvement of family and fiduciaries to better adapt to changing health needs. Health policy must take responsibility for training health professionals and citizens about the value of health information and communication as a shared choice in care planning, to strengthen the bond of trust with the healthcare system and users.",
+      "scimagoMatch": {
+        "title": "Journal of Forensic and Legal Medicine",
+        "issns": [
+          "1752928X",
+          "18787487"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine; Law",
+        "isCoreForensic": true,
+        "issn_l": "1752928X"
+      },
+      "tciMatch": null,
+      "type": "article",
+      "biblio": {
+        "volume": "103",
+        "issue": null,
+        "firstPage": "102674",
+        "lastPage": "102674"
+      },
+      "interestScore": 117,
+      "highlightReason": "Q1 · อ้างอิงไวในงานใหม่",
+      "matchedKeyword": "forensic",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/W4389638984",
+      "title": "Artificial intelligence in the practice of forensic medicine: a scoping review",
+      "authors": [
+        "Laurent Tournois",
+        "Victor Trousset",
+        "Didier Hatsch",
+        "Tania Delabarde",
+        "Bertrand Ludes",
+        "Thomas Lefèvre"
+      ],
+      "publicationYear": 2023,
+      "publicationDate": "2023-12-13",
+      "journalName": "International Journal of Legal Medicine",
+      "issns": [
+        "00443433",
+        "09379827",
+        "14371596"
+      ],
+      "issnL": "00443433",
+      "citedByCount": 67,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1007/s00414-023-03140-9",
+      "resolvedUrl": "https://doi.org/10.1007/s00414-023-03140-9",
+      "abstractText": "Forensic medicine is a thriving application field for artificial intelligence (AI). Indeed, AI applications intended to forensic pathologists or forensic physicians have emerged since the last decade. For example, AI models were developed to help estimate the biological age of migrants or human remains. However, the uses of AI applications by forensic pathologists or physicians and their levels of integration in medicolegal practices are not well described yet. Therefore, a scoping review was conducted on PubMed, ScienceDirect, and Scopus databases. This review included articles that mention any AI application used by forensic pathologists or physicians in practice or any AI model applied in one expertise field of the forensic pathologist or physician. Articles in other languages than English or French or dealing mainly with complementary analyses handled by experts who are not forensic pathologists or physicians or with AI to analyze data for research purposes in forensic medicine were excluded from this review. All the relevant information was retrieved in each article from a grid analysis derived and adapted from the TRIPOD checklist. This review included 35 articles and revealed that AI applications are developed in thanatology and in clinical forensic medicine. However, those applications seem to mainly remain in research and development stages. Indeed, the use of AI applications by forensic pathologists or physicians is not actual due to issues discussed in this article. Finally, the integration of AI in daily medicolegal practice involves not only forensic pathologists or physicians but also legal professionals.",
+      "scimagoMatch": {
+        "title": "International Journal of Legal Medicine",
+        "issns": [
+          "00443433",
+          "09379827",
+          "14371596"
+        ],
+        "quartile": "Q1",
+        "categories": "Pathology and Forensic Medicine; Law",
+        "isCoreForensic": true,
+        "issn_l": "00443433"
+      },
+      "tciMatch": null,
+      "type": "review",
+      "biblio": {
+        "volume": "138",
+        "issue": "3",
+        "firstPage": "1023",
+        "lastPage": "1037"
+      },
+      "interestScore": 117,
+      "highlightReason": "Q1 · Review",
+      "matchedKeyword": "forensic",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/W4389209493",
+      "title": "Machine learning applications in forensic DNA profiling: A critical review",
+      "authors": [
+        "Mark Barash",
+        "Dennis B. McNevin",
+        "Vladimir A. Fedorenko",
+        "Pavel Giverts"
+      ],
+      "publicationYear": 2023,
+      "publicationDate": "2023-11-30",
+      "journalName": "Forensic Science International: Genetics",
+      "issns": [
+        "18724973",
+        "18780326"
+      ],
+      "issnL": "18724973",
+      "citedByCount": 111,
+      "isOpenAccess": true,
+      "doi": "https://doi.org/10.1016/j.fsigen.2023.102994",
+      "resolvedUrl": "https://doi.org/10.1016/j.fsigen.2023.102994",
+      "abstractText": "Machine learning (ML) is a range of powerful computational algorithms capable of generating predictive models via intelligent autonomous analysis of relatively large and often unstructured data. ML has become an integral part of our daily lives with a plethora of applications, including web, business, automotive industry, clinical diagnostics, scientific research, and more recently, forensic science. In the field of forensic DNA, the manual analysis of complex data can be challenging, time-consuming, and error-prone. The integration of novel ML-based methods may aid in streamlining this process while maintaining the high accuracy and reproducibility required for forensic tools. Due to the relative novelty of such applications, the forensic community is largely unaware of ML capabilities and limitations. Furthermore, computer science and ML professionals are often unfamiliar with the forensic science field and its specific requirements. This manuscript offers a brief introduction to the capabilities of machine learning methods and their applications in the context of forensic DNA analysis and offers a critical review of the current literature in this rapidly developing field.",
+      "scimagoMatch": {
+        "title": "Forensic Science International: Genetics",
+        "issns": [
+          "18724973",
+          "18780326"
+        ],
+        "quartile": "Q1",
+        "categories": "Genetics; Pathology and Forensic Medicine",
+        "isCoreForensic": true,
+        "issn_l": "18724973"
+      },
+      "tciMatch": null,
+      "type": "review",
+      "biblio": {
+        "volume": "69",
+        "issue": null,
+        "firstPage": "102994",
+        "lastPage": "102994"
+      },
+      "interestScore": 117,
+      "highlightReason": "Q1 · Review",
+      "matchedKeyword": "forensic",
+      "trackId": "forensic-genetics",
+      "trackLabel": "Forensic Genetics"
+    },
+    {
+      "id": "https://openalex.org/W4310266384",
+      "title": "From nanomaterials to macromolecules: Innovative technologies for latent fingerprint development",
+      "authors": [
+        "Alexandro Mangueira Lima de Assis",
+        "Cristiane Vieira Costa",
+        "Meclycia S. Alves",
+        "Jeane Caroline da Silva Melo",
+        "Vitória Rocha de Oliveira",
+        "Josealdo Tonholo",
+        "Arthur Robert Hillman",
+        "Adriana S. Ribeiro"
       ],
       "publicationYear": 2022,
-      "publicationDate": "2022-08-23",
+      "publicationDate": "2022-11-27",
       "journalName": "Wiley Interdisciplinary Reviews Forensic Science",
       "issns": [
         "25739468"
       ],
       "issnL": "25739468",
-      "citedByCount": 70,
+      "citedByCount": 78,
       "isOpenAccess": true,
-      "doi": "https://doi.org/10.1002/wfs2.1472",
-      "resolvedUrl": "https://doi.org/10.1002/wfs2.1472",
-      "abstractText": "Gunshot residues (GSR) are routinely exploited by forensic scientists in the investigation of firearm‐related events. While many new techniques are daily reported in the literature for the analysis of GSR, there is still a significant lack of data on the transfer, persistence, and prevalence of GSR. Such fundamental knowledge is essential to fully exploit the information potential of GSR for investigation or in Court. This article provides an overview of the relevant questions related to GSR, more particularly to infer about the trace's origin (i.e., is it from a firearm discharge?) and the activity that caused transfer (e.g., primary, secondary, or subsequent transfer). GSR production and composition will be briefly described, considering both inorganic and organic components. Then, the available knowledge about the primary transfer, the secondary transfer, and the persistence of GSR will be outlined, as well as the prevalence (background level) of the targeted elements and/or compounds in the environment, more particularly on the hands of people unrelated to firearm incidents. Finally, the methods developed for the collection, analysis, and interpretation of GSR will be discussed. A holistic approach combining fundamental forensic science knowledge about GSR transfer, persistence, and prevalence together with other available information is discussed as a path forward to increase the relevance and value of the GSR trace in practice. This article is categorized under: Crime Scene Investigation > From Traces to Intelligence and Evidence Forensic Chemistry and Trace Evidence > Trace Evidence Forensic Chemistry and Trace Evidence > Explosive Analysis",
+      "doi": "https://doi.org/10.1002/wfs2.1475",
+      "resolvedUrl": "https://doi.org/10.1002/wfs2.1475",
+      "abstractText": "The majority of conventional techniques for latent fingerprint enhancement are based on chemical reactions or interactions between the developer and fingermark residue components, providing contrast between the surface and the fingerprint ridges. However, these methods might be limited by factors associated with particle size, toxicity of the reagent, selectivity, or sensitivity, that may be circumvented by the synthetic design of innovative materials based on nanoparticles or macromolecular materials, such as conducting polymers, applied as latent fingerprint developers on different surfaces and conditions. Since the structural, optical and electronic properties of the material can be tailored by its molecular scale, the size control of the developer plays an important role to improve the interaction with the latent fingermark residue and/or the surface, enhancing the color contrast and the quality of the developed image (or dactylogram). Hence, creating new reagents and strategies to apply nano‐ and macromolecular scale materials as latent fingermark developers constitutes an exciting rapidly expanding area, generating a wealth of new materials that lead to forensic methodologies with enhanced performance. Recent progress in the application of such materials for development of latent fingermarks present on different surfaces and subject to complex circumstances will be discussed. This will focus on the main barriers to making nanoparticles and conducting polymers viable—and occasionally preferred—materials routinely used by forensic experts, and the potential advantages over conventional methodologies in the acquisition and analysis of crime scene evidence. This article is categorized under: Forensic Chemistry and Trace Evidence > Trace Evidence Forensic Chemistry and Trace Evidence > Fingermarks and Other Marks Forensic Chemistry and Trace Evidence > Emerging Technologies and Methods",
       "scimagoMatch": {
         "title": "WIREs Forensic Science",
         "issns": [
@@ -40,178 +236,170 @@
       "type": "article",
       "biblio": {
         "volume": "5",
-        "issue": "1",
-        "firstPage": "e1472",
+        "issue": "2",
+        "firstPage": "e1475",
         "lastPage": null
       },
       "interestScore": 111,
       "highlightReason": "Q1 · อ้างอิงสูง",
-      "matchedKeyword": "forensic",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics"
-    },
+      "matchedKeyword": "fingerprint",
+      "trackId": "touch-dna",
+      "trackLabel": "Touch DNA"
+    }
+  ],
+  "thPapers": [
     {
-      "id": "https://openalex.org/W4225381830",
-      "title": "Student mentoring to enhance graduates’ employability potential",
+      "id": "https://openalex.org/W7252782292",
+      "title": "ระบบนิเวศแห่งความปลอดภัยทางถนนสำหรับประเทศไทย: การสังเคราะห์กรอบแนวคิดและทฤษฎีพหุระดับ",
       "authors": [
-        "Rachel S. Bolton-King"
+        "Metchanon Prajuablap",
+        "Jasadakorn Angkulpattanasuk",
+        "Phimphoj Nhomchopphitak",
+        "Phukit Thanachitjesada"
       ],
-      "publicationYear": 2022,
-      "publicationDate": "2022-05-04",
-      "journalName": "Science & Justice",
+      "publicationYear": 2026,
+      "publicationDate": "2026-12-21",
+      "journalName": "Journal of Criminology and Forensic Science",
       "issns": [
-        "13550306",
-        "18764452"
+        "24082430",
+        "26730588"
       ],
-      "issnL": "13550306",
-      "citedByCount": 68,
+      "issnL": "24082430",
+      "citedByCount": 0,
       "isOpenAccess": true,
-      "doi": "https://doi.org/10.1016/j.scijus.2022.04.010",
-      "resolvedUrl": "https://doi.org/10.1016/j.scijus.2022.04.010",
-      "abstractText": "This paper considers whether the adoption of a subject-specific, classroom-based, voluntary extra-curricular student mentoring scheme could provide an effective mechanism and andragogic approach to enhance higher education students' employability potential pre-graduation. Over the three-year pilot, 26 more advanced (second to fourth year) undergraduate students actively mentored nearly 400 first year undergraduate students during workshops delivered annually within forensic and policing focused courses. In total, 17 mentors anonymously completed online, post-scheme surveys. Survey data was quantitatively analysed to evaluate the scheme, establish which skills and attributes mentors had developed and investigate whether mentors could appropriately identify example skills within professional terminology used during employer recruitment. In addition, this paper reflects on the implementation of remote student mentoring during the COVID-19 pandemic and its adoption within a blended learning framework. The results from this research strongly support mentoring as an effective mechanism to develop undergraduate employability skills, significantly developing mentors' self-confidence and self-efficacy in their interpersonal and communication skills. Although mentors were aware of university graduate attributes and thought they could evidence these with appropriate examples, in practice this was not necessarily the case. As a result, a framework is proposed to enable mentors to identify their skills and how they may align with competencies sought by relevant forensic and policing employers. However, other andragogic practices may need to be implemented to maximise the potential for successful graduate employment.",
-      "scimagoMatch": {
-        "title": "Science & Justice",
+      "doi": null,
+      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/284520",
+      "abstractText": "Road traffic injuries, fatalities, and accidents among youth constitute a critical problem that significantly affects social structure. Relevant agencies and road safety network partners have therefore sought to adopt international best practices and implement the Thailand Road Safety Master Plan 2022–2027. However, the concepts and the master plan currently in use do not fully correspond to the complexity of road safety issues. They primarily rely on bureaucratic structures and are characterized by fragmented implementation. This study develops a theoretical conceptual framework entitled the “Road Safety Ecosystem for Thailand” or “6E & 3M road safety framework” by integrating Structural-Functionalism Theory and Bronfenbrenner’s Ecological Systems Theory, while adapting the 5E Road Safety Framework to the Thai social context. The proposed ecosystem consists of three structural levels: (1) the upstream level (Microsystem), including families, schools, and communities; (2) the midstream level (Mezzo system), comprising local authorities, mass media, and the police; and (3) the downstream level (Macrosystem), encompassing government policies, the economic system, values, culture, and social norms. (the core of the ecosystem, represented by children and youth) In addition, the ecosystem is driven by six operational tools (6E): (1) Engagement (participation in a safety culture), (2) Education (education and learning), (3) Enforcement (law enforcement), (4) Engineering (safety engineering and technical measures), (5) Emergency (emergency response and medical services), and (6) Evaluation (monitoring and evaluation). The key emphasis of this ecosystem lies in the inclusion of Engagement as a core component and the integration of collaborative actions across all elements, rather than assigning responsibility to any single entity. This theoretical framework demonstrates the multiple levels at which road safety initiatives can be implemented and identifies existing gaps or areas requiring further action. Ultimately, it aims to create a comprehensive road safety environment surrounding youth, fostering sustainable road safety in Thailand.",
+      "scimagoMatch": null,
+      "tciMatch": {
+        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
         "issns": [
-          "13550306",
-          "18764452"
+          "24082430",
+          "26730588"
         ],
-        "quartile": "Q1",
-        "categories": "Pathology and Forensic Medicine; Law",
-        "isCoreForensic": true,
-        "issn_l": "13550306"
+        "tier": "TCI กลุ่ม 1",
+        "issn_l": "24082430"
       },
-      "tciMatch": null,
       "type": "article",
       "biblio": {
-        "volume": "62",
-        "issue": "6",
-        "firstPage": "785",
-        "lastPage": "794"
+        "volume": "12",
+        "issue": "2",
+        "firstPage": "105",
+        "lastPage": "120"
       },
-      "interestScore": 111,
-      "highlightReason": "Q1 · อ้างอิงสูง",
-      "matchedKeyword": "forensic",
+      "interestScore": 90,
+      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
+      "matchedKeyword": "นิติวิทยาศาสตร์",
       "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics"
+      "trackLabel": "Forensic Genetics",
+      "langBucket": "th-thaijo"
     },
     {
-      "id": "https://openalex.org/W4225143915",
-      "title": "Portable testing techniques for the analysis of drug materials",
+      "id": "https://openalex.org/W7252963666",
+      "title": "แนวทางการพัฒนาแผนประทุษกรรมในประเทศไทย กรณีศึกษา: การกระทำความผิดหลอกลวงซื้อขายสินค้าและบริการออนไลน์",
       "authors": [
-        "Morgan Alonzo",
-        "Rhiannon Alder",
-        "Laura Clancy",
-        "Shanlin Fu"
+        "Kantapat Termkid",
+        "Krisanapong Poothakool",
+        "Aranee Vivatthanaporn"
       ],
-      "publicationYear": 2022,
-      "publicationDate": "2022-04-29",
-      "journalName": "Wiley Interdisciplinary Reviews Forensic Science",
+      "publicationYear": 2026,
+      "publicationDate": "2026-12-17",
+      "journalName": "Journal of Criminology and Forensic Science",
       "issns": [
-        "25739468"
+        "24082430",
+        "26730588"
       ],
-      "issnL": "25739468",
-      "citedByCount": 67,
+      "issnL": "24082430",
+      "citedByCount": 0,
       "isOpenAccess": true,
-      "doi": "https://doi.org/10.1002/wfs2.1461",
-      "resolvedUrl": "https://doi.org/10.1002/wfs2.1461",
-      "abstractText": "The analysis of drug material in the field is an important function of law enforcement agencies, forensic drug laboratories, and drug checking services. Portable testing techniques employed by these different groups range from inexpensive screening tools with low discriminating power, such as presumptive chemical color tests, to more sophisticated portable analytical techniques that behave as miniaturized versions of their laboratory counterparts, such as gas chromatography–mass spectrometry (GC–MS). Rapid non‐destructive analysis in the field and non‐laboratory environments is afforded by portable and handheld Fourier transform infrared (FTIR) spectrometers with little to no sample preparation, while handheld Raman analyzers have the added potential for drug material identification through sealed packaging using spatially offset Raman spectroscopy (SORS). Utilization of the most suitable testing technique for the given environment is demonstrated at international borders and airports wherein ion mobility spectroscopy (IMS) is frequently employed for the detection of drug (and explosive) residues owing to its ease of operation and rapid analysis. Advances in technology and materials have provided analysts with new portable testing techniques, including paper spray ionization–MS (PSI‐MS), an ambient MS technique that provides sensitive, rapid, and reliable analysis without the need for sample preparation steps. A growing area of research and interest in the development of sensitive and selective optical and electrochemical portable (bio)sensors for in‐field analysis of drug material indicates that new commercial sensors for drug detection will be available in the foreseeable future. This article is categorized under: Forensic Chemistry and Trace Evidence > Controlled and Emerging Drug Compounds Forensic Chemistry and Trace Evidence > Emerging Technologies and Methods Toxicology > Drug Analysis",
-      "scimagoMatch": {
-        "title": "WIREs Forensic Science",
+      "doi": null,
+      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/282042",
+      "abstractText": "The purpose of this study was to: examine the patterns and methods, the current situation of online shopping fraud involving goods and services and study of guidelines for the development of a Modus Operandi conducted In-depth interviews 15 investigators, 15 detectives, 5 forensic experts, and 5 crime scene experts. The results showed that: 1) The offending method involves selling popular products that were easy to make a profit, through applications. Scams where the customer takes the money, scams where the customer pays in installments, scams where the customer loses control over the lottery or sacred items, etc. By creating fake stores/profiles, attracting advertisements, contacting to build trust, tricking people into transferring money or information, then closing/running away and creating new profiles. 2) The problem and obstacle in preparing the attack A modus operandi were difficult to identify the perpetrators because they used fake accounts/names /email addresses and used VPN/Proxy to conceal their identities. The law didn’t cover all channels and was enforced across countries. It was difficult to collect financial evidence from third-party accounts, e-wallets, and counterfeit QR codes, making it difficult to track the money. 3) The Gguidelines for the development of a Modus Operandi of online shopping fraud involving goods and services emphasized establishing a database containing basic information about the perpetrators, identify the steps of the offense and the plan of the offense, analyzing the fraud pattern, examining weaknesses and loopholes that facilitate these crimes and defining preventive measures to reduce the recurrence.",
+      "scimagoMatch": null,
+      "tciMatch": {
+        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
         "issns": [
-          "25739468"
+          "24082430",
+          "26730588"
         ],
-        "quartile": "Q1",
-        "categories": "Pathology and Forensic Medicine",
-        "isCoreForensic": true,
-        "issn_l": "25739468"
+        "tier": "TCI กลุ่ม 1",
+        "issn_l": "24082430"
       },
-      "tciMatch": null,
       "type": "article",
       "biblio": {
-        "volume": "4",
-        "issue": "6",
-        "firstPage": "e1461",
-        "lastPage": null
+        "volume": "12",
+        "issue": "2",
+        "firstPage": "52",
+        "lastPage": "69"
       },
-      "interestScore": 111,
-      "highlightReason": "Q1 · อ้างอิงสูง",
-      "matchedKeyword": "forensic",
+      "interestScore": 90,
+      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
+      "matchedKeyword": "นิติวิทยาศาสตร์",
       "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics"
+      "trackLabel": "Forensic Genetics",
+      "langBucket": "th-thaijo"
     },
     {
-      "id": "https://openalex.org/W4224040341",
-      "title": "Extended reality (XR) virtual practical and educational eGaming to provide effective immersive environments for learning and teaching in forensic science",
+      "id": "https://openalex.org/W7252784416",
+      "title": "การกระทำความผิดเกี่ยวกับการหลอกลวงซื้อขายสินค้าออนไลน์โดยใช้บัญชีม้า",
       "authors": [
-        "Jamie K. Pringle",
-        "Ian G. Stimpson",
-        "Adam J. Jeffery",
-        "Kristopher D. Wisniewski",
-        "Timothy Grossey",
-        "Luke Hobson",
-        "Vivienne Heaton",
-        "Vladimir Zholobenko",
-        "Steven Rogers"
+        "Veraya Aungsuthonthavarin",
+        "Woratouch Witchuvanit"
       ],
-      "publicationYear": 2022,
-      "publicationDate": "2022-04-04",
-      "journalName": "Science & Justice",
+      "publicationYear": 2026,
+      "publicationDate": "2026-12-16",
+      "journalName": "Journal of Criminology and Forensic Science",
       "issns": [
-        "13550306",
-        "18764452"
+        "24082430",
+        "26730588"
       ],
-      "issnL": "13550306",
-      "citedByCount": 92,
+      "issnL": "24082430",
+      "citedByCount": 0,
       "isOpenAccess": true,
-      "doi": "https://doi.org/10.1016/j.scijus.2022.04.004",
-      "resolvedUrl": "https://doi.org/10.1016/j.scijus.2022.04.004",
-      "abstractText": "Online virtual learning resources have been available for learning and teaching in forensic science for some years now, but the recent global COVID-19 related periods of irregular lockdown have necessitated the rapid development of these for teaching, learning and CPD activities. However, these resources do need to be carefully constructed and grounded in pedagogic theory to be effective. This article details eXtended Reality (XR) learning and teaching environments to facilitate effective online teaching and learning for forensic geoscientists. The first two case studies discussed in this article make use of Thinglink software to produce virtual learning and teaching XR resources through an internet system, which was delivered to undergraduate students in 2021. Case one details a range of XR virtual laboratory-based equipment resources, providing a consistent, reliable and asynchronous learning and teaching experience, whilst the second case study presents an XR virtual learning applied geophysics resource developed for a 12-week CPD training programme. This programme involves recorded equipment video resources, accompanying datasets and worksheets for users to work through. Both case studies were positively received by learners, but there were issues encountered by learners with poor internet connections or computer skills, or who do not engage well with online learning. A third case study showcases an XR educational forensic geoscience eGame that was developed to take the user through a cold case search investigation, from desktop study through to field reconnaissance and multi-staged site investigations. Pedagogic research was undertaken with user questionnaires and interviews, providing evidence that the eGame was an effective learning and teaching tool. eGame users highly rated the eGame and reported that they raised awareness and understanding of the use of geophysics equipment and best practice of forensic geoscience search phased investigations. These types of XR virtual learning digital resources, whilst costly to produce in terms of development time and staff resource, provide a complementary virtual learning experience to in-situ practical sessions, and allow learners to asynchronously familiarise themselves with equipment, environments and techniques resulting in more efficient use of in situ time. The XR resources also allow learners to reinforce learning post in-situ sessions. Finally, XR resources can provide a more inclusive and authentic experience for learners who cannot attend or complete work synchronously.",
-      "scimagoMatch": {
-        "title": "Science & Justice",
+      "doi": null,
+      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/281488",
+      "abstractText": "As global society rapidly advances into the digital era, technology has become deeply embedded in everyday life, fundamentally transforming patterns of living—particularly consumer behavior in the purchase of goods and services. Online platforms have become a central mechanism of the digital economy, reflecting a technological paradigm shift that has reshaped social interaction, enhanced marketing strategies, and created added value for goods and services. At the same time, they enable consumers to access information and conduct transactions at any time. However, this accessibility has also created opportunities for criminals to exploit technological vulnerabilities for illicit gain, resulting in the rise of online fraud. In particular, online shopping scams account for the highest levels of financial loss and remain a serious cybercrime crisis that is likely to escalate further. Moreover, such offenses increasingly involve the use of “Mule accounts,” which are bank accounts established for the purpose of facilitating financial crimes. Therefore, understanding the trends and developments of this situation is essential for formulating more effective measures to prevent and combat technology-related crime in Thailand in the future.",
+      "scimagoMatch": null,
+      "tciMatch": {
+        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
         "issns": [
-          "13550306",
-          "18764452"
+          "24082430",
+          "26730588"
         ],
-        "quartile": "Q1",
-        "categories": "Pathology and Forensic Medicine; Law",
-        "isCoreForensic": true,
-        "issn_l": "13550306"
+        "tier": "TCI กลุ่ม 1",
+        "issn_l": "24082430"
       },
-      "tciMatch": null,
       "type": "article",
       "biblio": {
-        "volume": "62",
-        "issue": "6",
-        "firstPage": "696",
-        "lastPage": "707"
+        "volume": "12",
+        "issue": "2",
+        "firstPage": "70",
+        "lastPage": "89"
       },
-      "interestScore": 111,
-      "highlightReason": "Q1 · อ้างอิงสูง",
-      "matchedKeyword": "forensic",
+      "interestScore": 90,
+      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
+      "matchedKeyword": "นิติวิทยาศาสตร์",
       "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics"
+      "trackLabel": "Forensic Genetics",
+      "langBucket": "th-thaijo"
     },
     {
-      "id": "https://openalex.org/W4220990776",
-      "title": "The rights of migrants to the identification of their dead: an attempt at an identification strategy from Italy",
+      "id": "https://openalex.org/W3014303071",
+      "title": "A field study to evaluate PMI estimation methods for advanced decomposition stages",
       "authors": [
-        "Cristina Cattaneo",
-        "Danilo DE ANGELIS",
-        "Debora Mazzarelli",
-        "Davide Porta",
-        "Pasquale Poppa",
-        "Giulia Caccia",
-        "Maria Elisa D’Amico",
-        "Cecilia Siccardi",
-        "Carlo Previderè",
-        "Barbara Bertoglio",
-        "Morris V. Tidball‐Binz",
-        "Douglas H.VE Ubelaker",
-        "Vittorio Piscitelli",
-        "Silvana Riccio"
+        "Stefan Pittner",
+        "Valentina Bugelli",
+        "Katharina Weitgasser",
+        "Angela Zissler",
+        "Sangob Sanit",
+        "Lena Lutz",
+        "Fabio Carlo Monticelli",
+        "Carlo Pietro Campobasso",
+        "Peter Steinbacher",
+        "Jens Amendt"
       ],
-      "publicationYear": 2022,
-      "publicationDate": "2022-03-12",
+      "publicationYear": 2020,
+      "publicationDate": "2020-04-05",
       "journalName": "International Journal of Legal Medicine",
       "issns": [
         "00443433",
@@ -219,11 +407,11 @@
         "14371596"
       ],
       "issnL": "00443433",
-      "citedByCount": 73,
+      "citedByCount": 132,
       "isOpenAccess": true,
-      "doi": "https://doi.org/10.1007/s00414-022-02778-1",
-      "resolvedUrl": "https://doi.org/10.1007/s00414-022-02778-1",
-      "abstractText": "Europe is turning a blind eye on a humanitarian disaster unfolding at its doorsteps, with thousands of migrants dying unidentified in Mediterranean waters. Since 2014, Italy has been struggling in an almost indifferent international scenario to identify its dead migrants. Despite the lack of sufficient resources, of the difficulties in collecting post mortem data from the disseminated bodies, and of the problems of contacting and collecting ante mortem information from relatives, it has been proven, with a series of pilot studies, that not only can these bodies be identified but that relatives are also looking for their loved ones and need death certificates. This article focuses on the administrative limbo and lack of regulations obliging single states to engage in appropriate procedures to maximise identification.",
+      "doi": "https://doi.org/10.1007/s00414-020-02278-0",
+      "resolvedUrl": "https://doi.org/10.1007/s00414-020-02278-0",
+      "abstractText": "Estimating the postmortem interval (PMI) is one of the major tasks and a continuous challenge in forensic pathology. It is often an exclusion process of available methods, which ultimately can lead to an unsatisfactory outcome due to poor reliability. This problem is most acute in the late PMI, when decomposition proceeds and some methods (such as rigor, livor, and algor mortis) are no longer applicable. Several methods, such as forensic entomology, skeletal muscle protein degradation, and the study of body decomposition by application of a morphological scoring, are expected to provide further information; however, all have certain limitations and weaknesses. Availability of a tool-box of methods allows a case-specific selection of the most appropriate one(s), or eventually provides improvements in the overall accuracy and precision of the PMI estimation by merging and combining methods. To investigate practical (field) application, eventual interferences, and/or synergetic effects, as well as the robustness of these methods towards specific influencing factors, a field study was conducted, using eight pig cadavers of different body weights and physical coverage, left to decompose under natural conditions for 16 days. Morphological changes during decomposition were assessed using the total body score (TBS), muscle samples were collected to analyze protein degradation, and insect colonization was evaluated. The results reveal strengths and current limitations of all tested methods, as well as promising synergistic effects, and thus, provide a baseline for targeted future research.",
       "scimagoMatch": {
         "title": "International Journal of Legal Medicine",
         "issns": [
@@ -239,322 +427,51 @@
       "tciMatch": null,
       "type": "article",
       "biblio": {
-        "volume": "137",
-        "issue": "1",
-        "firstPage": "145",
-        "lastPage": "156"
+        "volume": "134",
+        "issue": "4",
+        "firstPage": "1361",
+        "lastPage": "1373"
       },
-      "interestScore": 111,
-      "highlightReason": "Q1 · อ้างอิงสูง",
-      "matchedKeyword": "STR profiling",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics"
-    }
-  ],
-  "thPapers": [
-    {
-      "id": "https://openalex.org/thaijo-jcfs-285266",
-      "title": "การจำแนกรุ่นอาวุธปืนพกกึ่งอัตโนมัติขนาด 9x19 มิลลิเมตร จากลักษณะจำแนกกลุ่มบนจานท้ายปลอกกระสุนปืนโดยการวิเคราะห์ภาพและแบบจำลองต้นไม้ตัดสินใจเชิงกฎ",
-      "authors": [
-        "วุฒิศักดิ์ ศรีบุญราษฎร์",
-        "ศิริรัตน์ ชูสกุลเกรียง",
-        "อรทัย เขียวพุ่ม"
-      ],
-      "publicationYear": 2026,
-      "publicationDate": "2026-12-16",
-      "journalName": "วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ (Journal of Criminology and Forensic Science)",
-      "issns": [
-        "24082430",
-        "26730588"
-      ],
-      "issnL": "24082430",
-      "citedByCount": 2,
-      "isOpenAccess": true,
-      "doi": null,
-      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/285266",
-      "abstractText": "การวิจัยนี้มีวัตถุประสงค์เพื่อศึกษาศักยภาพของลักษณะจำแนกกลุ่มบนจานท้ายปลอกกระสุนปืน ขนาด 9x19 มิลลิเมตร ในการจำแนกรุ่นอาวุธปืนพกกึ่งอัตโนมัติ และพัฒนาแบบจำลองต้นไม้ตัดสินใจเชิงกฎเพื่อใช้เป็นเครื่องมือคัดกรองเบื้องต้น กลุ่มตัวอย่างประกอบด้วยอาวุธปืน จำนวน 15 รุ่น ยิงทดสอบรุ่นละ 20 นัด และคัดเลือกปลอกกระสุนปืนที่มีลักษณะเชิงกลุ่มชัดเจนรุ่นละ 10 ปลอก รวม 150 ปลอก ภาพจานท้ายปลอกกระสุนปืนถูกจัดแนวด้วยระบบซ้อนทับอ้างอิง...",
-      "scimagoMatch": null,
-      "tciMatch": {
-        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
-        "issns": [
-          "24082430",
-          "26730588"
-        ],
-        "tier": "TCI กลุ่ม 1",
-        "issn_l": "24082430"
-      },
-      "type": "article",
-      "biblio": {
-        "volume": "12",
-        "issue": "2",
-        "firstPage": "18",
-        "lastPage": "33"
-      },
-      "interestScore": 94,
-      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
-      "matchedKeyword": "อาวุธปืน",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics",
-      "langBucket": "th-thaijo"
-    },
-    {
-      "id": "https://openalex.org/thaijo-jcfs-276376",
-      "title": "การวิเคราะห์ร่องรอยทางเข้าของปืนกึ่งออโตเมติกขนาด 9 มม. รุ่นกล็อก 19 เมื่อทะลุผ่านโลหะที่มุมแตกต่างกัน",
-      "authors": [
-        "จิรภาส พลครุธ",
-        "ธิติ มหาเจริญ"
-      ],
-      "publicationYear": 2026,
-      "publicationDate": "2026-06-20",
-      "journalName": "วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ (Journal of Criminology and Forensic Science)",
-      "issns": [
-        "24082430",
-        "26730588"
-      ],
-      "issnL": "24082430",
-      "citedByCount": 2,
-      "isOpenAccess": true,
-      "doi": null,
-      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/276376",
-      "abstractText": "การวิเคราะห์ร่องรอยกระสุนในสถานที่เกิดเหตุมีบทบาทสำคัญในการสืบสวนคดีอาชญากรรมโดยเฉพาะการระบุทิศทางและตำแหน่งของผู้ยิงซึ่งมีผลต่อการจำลองเหตุการณ์อย่างแม่นยำ งานวิจัยนี้มีวัตถุประสงค์เพื่อศึกษาความแตกต่างของขนาดรูกระสุนจากการยิงปืนกึ่งออโตเมติกขนาด 9 มิลลิเมตร รุ่นกล็อก 19 เมื่อกระสุนทะลุผ่านแผ่นโลหะภายใต้มุมการยิงที่แตกต่างกัน โดยทำการทดลองยิงที่ระยะ 5 เมตร ด้วยมุม 30°, 45°, 60° และ 90° ผลการวิจัยพบว่ามุมยิง 30°...",
-      "scimagoMatch": null,
-      "tciMatch": {
-        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
-        "issns": [
-          "24082430",
-          "26730588"
-        ],
-        "tier": "TCI กลุ่ม 1",
-        "issn_l": "24082430"
-      },
-      "type": "article",
-      "biblio": {
-        "volume": "12",
-        "issue": "1",
-        "firstPage": "1",
-        "lastPage": "14"
-      },
-      "interestScore": 94,
-      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
-      "matchedKeyword": "นิติวิทยาศาสตร์",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics",
-      "langBucket": "th-thaijo"
-    },
-    {
-      "id": "https://openalex.org/thaijo-jcfs-281219",
-      "title": "การค้นคืนภาพระบุศพนิรนามที่รายงานจากภาพถ่ายบัตรประชาชนโดยใช้การจดจำใบหน้า",
-      "authors": [
-        "รัฐการ ปานมารศรี",
-        "ศิริรัตน์ ชูสกุลเกรียง",
-        "วรธัช วิชชุวาณิชย์"
-      ],
-      "publicationYear": 2026,
-      "publicationDate": "2026-06-20",
-      "journalName": "วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์ (Journal of Criminology and Forensic Science)",
-      "issns": [
-        "24082430",
-        "26730588"
-      ],
-      "issnL": "24082430",
-      "citedByCount": 2,
-      "isOpenAccess": true,
-      "doi": null,
-      "resolvedUrl": "https://so02.tci-thaijo.org/index.php/forensic/article/view/281219",
-      "abstractText": "ปัญหาการค้นหาบุคคลสูญหายและการระบุศพนิรนามยังคงเป็นอุปสรรคสำคัญในกระบวนการยุติธรรมไทยเนื่องจากข้อมูลกระจัดกระจายและต้องใช้เวลาในการตรวจสอบเป็นเวลานาน งานวิจัยนี้มุ่งพัฒนาระบบค้นคืนภาพจากบัตรประชาชนโดยใช้เทคโนโลยีการจดจำใบหน้าเพื่อเพิ่มประสิทธิภาพในการระบุตัวบุคคล โดยประเมินสมรรถนะภายใต้สองแนวทางหลัก ได้แก่ (1) การค้นคืนข้อมูลแบบ 1:N และ (2) การตรวจสอบยืนยันตัวบุคคลแบบ 1:1 ผลการทดลองในกระบวนการค้นคืนข้อมูลแบบ 1:N...",
-      "scimagoMatch": null,
-      "tciMatch": {
-        "title": "Journal of Criminology and Forensic Science (วารสารวิชาการอาชญาวิทยาและนิติวิทยาศาสตร์)",
-        "issns": [
-          "24082430",
-          "26730588"
-        ],
-        "tier": "TCI กลุ่ม 1",
-        "issn_l": "24082430"
-      },
-      "type": "article",
-      "biblio": {
-        "volume": "12",
-        "issue": "1",
-        "firstPage": "15",
-        "lastPage": "30"
-      },
-      "interestScore": 94,
-      "highlightReason": "ภาษาไทย · ThaiJO · TCI กลุ่ม 1",
-      "matchedKeyword": "นิติเวชศาสตร์",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics",
-      "langBucket": "th-thaijo"
-    },
-    {
-      "id": "https://openalex.org/W4415092555",
-      "title": "Global burden of 292 causes of death in 204 countries and territories and 660 subnational locations, 1990–2023: a systematic analysis for the Global Burden of Disease Study 2023",
-      "authors": [
-        "Mohsen Naghavi",
-        "Hmwe Hmwe Kyu",
-        "Bhoomadevi A",
-        "Mohammad Amin Aalipour",
-        "Hasan Aalruz",
-        "Hazim Ababneh",
-        "Bedru J Abafita",
-        "Ukachukwu Okoroafor Abaraogu",
-        "Cristiana Abbafati",
-        "Madineh Akram Abbasi",
-        "Faezeh Abbaspour",
-        "Hedayat Abbastabar",
-        "Abdel Magied",
-        "Samar Abd ElHafeez",
-        "Ashraf Nabiel Abdalla",
-        "Mohammed Altigani Abdalla",
-        "Emad Mohamed Abdallah",
-        "Barkhad Aden Abdeeq",
-        "Nadin M.I. Abdel Razeq",
-        "Ahmed Abdelrahman Abdelgalil",
-        "Reda Abdel-Hameed",
-        "Michael Abdelmasseh",
-        "Mahmoud Hassan Abdelnabi",
-        "Wael M. Abdel‐Rahman",
-        "Arman Abdous",
-        "Mostafa M. Abdrabou",
-        "Jeza Muhamad Abdul Aziz",
-        "Deldar Morad Abdulah",
-        "Auwal Abdullahi",
-        "Toufik Abdul‐Rahman",
-        "Habtamu Abebe",
-        "Aidin Abedi",
-        "Armita Abedi",
-        "Parisa Abedi",
-        "Asrat Agalu Abejew",
-        "Roberto Ariel Abeldaño Zúñiga",
-        "Shehab Uddin Al Abid",
-        "Syed Hani Abidi",
-        "Alemwork Abie",
-        "Olugbenga Olusola Abiodun",
-        "Richard Gyan Aboagye",
-        "Shady Abohashem",
-        "Hassan Abolhassani",
-        "Ulric Sena Abonie",
-        "Nagah M. Abourashed",
-        "Mohamed Abouzid",
-        "Dmitry Abramov",
-        "Lucas Guimarães Abreu",
-        "Dariush Abtahi",
-        "Rana Kamal Abu Farha",
-        "Fuad Hamdi A. Abuadas",
-        "Aminu Kende Abubakar",
-        "Nermeen M. Abu‐Elala",
-        "Eman Abu-Gharbieh",
-        "Sawsan Abuhammad",
-        "Ahmad Y. Abuhelwa",
-        "Hana J Abukhadijah",
-        "Niveen ME Abu-Rmeileh",
-        "Salahdein Aburuz",
-        "Dina Abushanab",
-        "Manfred Mario Kokou Accrombessi",
-        "Anirudh Balakrishna Acharya",
-        "Apurba Acharya",
-        "Ousman Adal",
-        "Lisa Christine Adams",
-        "Abdu Abdullahi Adamu",
-        "Isaac Yeboah Addo",
-        "Oluwafemi Adeagbo",
-        "Tajudeen Adesanmi Adebisi",
-        "Isaac Akinkunmi Adedeji",
-        "Kamoru Ademola Adedokun",
-        "Oluwatobi Emmanuel Adegbile",
-        "Nurudeen Adedayo Adegoke",
-        "Olumide Thomas Adeleke",
-        "Bulcha Guye Adema",
-        "Bashir Aden",
-        "Isaac Ayodeji Adesina",
-        "Miracle Ayomikun Adesina",
-        "Juliana Bunmi Adetunji",
-        "Habeeb Omoponle Adewuyi",
-        "Temitayo Esther Adeyeoluwa",
-        "Mache Tsadik",
-        "Ripon Kumar Adhikary",
-        "Usha Sachidananda Adiga",
-        "Tanin Adl Parvar",
-        "Mohammad Adnan",
-        "Qorinah Estiningtyas Sakilah Adnani",
-        "Prince Owusu Adoma",
-        "Leticia Akua Adzigbli",
-        "David Adzrago",
-        "Giuseppina Affinito",
-        "Ahmed M Afifi",
-        "Clifford Afoakwah",
-        "Aanuoluwapo Adeyimika Afolabi",
-        "Rotimi Felix Afolabi",
-        "Vlad-Adrian Afrăsânie",
-        "Saira Afzal",
-        "Gizachew Beykaso Agafari",
-        "Suneth Buddhika Agampodi",
-        "Thilini Chanchala Agampodi"
-      ],
-      "publicationYear": 2025,
-      "publicationDate": "2025-10-01",
-      "journalName": "The Lancet",
-      "issns": [
-        "00995355",
-        "01406736",
-        "1474547X"
-      ],
-      "issnL": "00995355",
-      "citedByCount": 1147,
-      "isOpenAccess": true,
-      "doi": "https://doi.org/10.1016/s0140-6736(25)01917-8",
-      "resolvedUrl": "https://doi.org/10.1016/s0140-6736(25)01917-8",
-      "abstractText": "BACKGROUND: Timely and comprehensive analyses of causes of death stratified by age, sex, and location are essential for shaping effective health policies aimed at reducing global mortality. The Global Burden of Diseases, Injuries, and Risk Factors Study (GBD) 2023 provides cause-specific mortality estimates measured in counts, rates, and years of life lost (YLLs). GBD 2023 aimed to enhance our understanding of the relationship between age and cause of death by quantifying the probability of dying before age 70 years (70q0) and the mean age at death by cause and sex. This study enables comparisons of the impact of causes of death over time, offering a deeper understanding of how these causes affect global populations. METHODS: GBD 2023 produced estimates for 292 causes of death disaggregated by age-sex-location-year in 204 countries and territories and 660 subnational locations for each year from 1990 until 2023. We used a modelling tool developed for GBD, the Cause of Death Ensemble model (CODEm), to estimate cause-specific death rates for most causes. We computed YLLs as the product of the number of deaths for each cause-age-sex-location-year and the standard life expectancy at each age. Probability of death was calculated as the chance of dying from a given cause in a specific age period, for a specific population. Mean age at death was calculated by first assigning the midpoint age of each age group for every death, followed by computing the mean of all midpoint ages across all deaths attributed to a given cause. We used GBD death estimates to calculate the observed mean age at death and to model the expected mean age across causes, sexes, years, and locations. The expected mean age reflects the expected mean age at death for individuals within a population, based on global mortality rates and the population's age structure. Comparatively, the observed mean age represents the actual mean age at death, influenced by all factors unique to a location-specific population, including its age structure. As part of the modelling process, uncertainty intervals (UIs) were generated using the 2·5th and 97·5th percentiles from a 250-draw distribution for each metric. Findings are reported as counts and age-standardised rates. Methodological improvements for cause-of-death estimates in GBD 2023 include a correction for the misclassification of deaths due to COVID-19, updates to the method used to estimate COVID-19, and updates to the CODEm modelling framework. This analysis used 55 761 data sources, including vital registration and verbal autopsy data as well as data from surveys, censuses, surveillance systems, and cancer registries, among others. For GBD 2023, there were 312 new country-years of vital registration cause-of-death data, 3 country-years of surveillance data, 51 country-years of verbal autopsy data, and 144 country-years of other data types that were added to those used in previous GBD rounds. FINDINGS: The initial years of the COVID-19 pandemic caused shifts in long-standing rankings of the leading causes of global deaths: it ranked as the number one age-standardised cause of death at Level 3 of the GBD cause classification hierarchy in 2021. By 2023, COVID-19 dropped to the 20th place among the leading global causes, returning the rankings of the leading two causes to those typical across the time series (ie, ischaemic heart disease and stroke). While ischaemic heart disease and stroke persist as leading causes of death, there has been progress in reducing their age-standardised mortality rates globally. Four other leading causes have also shown large declines in global age-standardised mortality rates across the study period: diarrhoeal diseases, tuberculosis, stomach cancer, and measles. Other causes of death showed disparate patterns between sexes, notably for deaths from conflict and terrorism in some locations. A large reduction in age-standardised rates of YLLs occurred for neonatal disorders. Despite this, neonatal disorders remained the leading cause of global YLLs over the period studied, except in 2021, when COVID-19 was temporarily the leading cause. Compared to 1990, there has been a considerable reduction in total YLLs in many vaccine-preventable diseases, most notably diphtheria, pertussis, tetanus, and measles. In addition, this study quantified the mean age at death for all-cause mortality and cause-specific mortality and found noticeable variation by sex and location. The global all-cause mean age at death increased from 46·8 years (95% UI 46·6-47·0) in 1990 to 63·4 years (63·1-63·7) in 2023. For males, mean age increased from 45·4 years (45·1-45·7) to 61·2 years (60·7-61·6), and for females it increased from 48·5 years (48·1-48·8) to 65·9 years (65·5-66·3), from 1990 to 2023. The highest all-cause mean age at death in 2023 was found in the high-income super-region, where the mean age for females reached 80·9 years (80·9-81·0) and for males 74·8 years (74·8-74·9). By comparison, the lowest all-cause mean age at death occurred in sub-Saharan Africa, where it was 38·0 years (37·5-38·4) for females and 35·6 years (35·2-35·9) for males in 2023. Lastly, our study found that all-cause 70q0 decreased across each GBD super-region and region from 2000 to 2023, although with large variability between them. For females, we found that 70q0 notably increased from drug use disorders and conflict and terrorism. Leading causes that increased 70q0 for males also included drug use disorders, as well as diabetes. In sub-Saharan Africa, there was an increase in 70q0 for many non-communicable diseases (NCDs). Additionally, the mean age at death from NCDs was lower than the expected mean age at death for this super-region. By comparison, there was an increase in 70q0 for drug use disorders in the high-income super-region, which also had an observed mean age at death lower than the expected value. INTERPRETATION: We examined global mortality patterns over the past three decades, highlighting-with enhanced estimation methods-the impacts of major events such as the COVID-19 pandemic, in addition to broader trends such as increasing NCDs in low-income regions that reflect ongoing shifts in the global epidemiological transition. This study also delves into premature mortality patterns, exploring the interplay between age and causes of death and deepening our understanding of where targeted resources could be applied to further reduce preventable sources of mortality. We provide essential insights into global and regional health disparities, identifying locations in need of targeted interventions to address both communicable and non-communicable diseases. There is an ever-present need for strengthened health-care systems that are resilient to future pandemics and the shifting burden of disease, particularly among ageing populations in regions with high mortality rates. Robust estimates of causes of death are increasingly essential to inform health priorities and guide efforts toward achieving global health equity. The need for global collaboration to reduce preventable mortality is more important than ever, as shifting burdens of disease are affecting all nations, albeit at different paces and scales. FUNDING: Gates Foundation.",
-      "scimagoMatch": null,
-      "tciMatch": null,
-      "type": "article",
-      "biblio": {
-        "volume": "406",
-        "issue": "10513",
-        "firstPage": "1811",
-        "lastPage": "1872"
-      },
-      "interestScore": 61,
-      "highlightReason": "งานวิจัยไทย · อ้างอิงสูง",
+      "interestScore": 103,
+      "highlightReason": "งานวิจัยไทย · Q1 · อ้างอิงสูง",
       "matchedKeyword": "นิติวิทยาศาสตร์",
       "trackId": "forensic-genetics",
       "trackLabel": "Forensic Genetics",
       "langBucket": "th-other"
     },
     {
-      "id": "https://openalex.org/W4392662811",
-      "title": "Evaluation of molecular inhibitors of loop-mediated isothermal amplification (LAMP)",
+      "id": "https://openalex.org/W3213642316",
+      "title": "Deep Learning Approaches for Continuous Authentication Based on Activity Patterns Using Mobile Sensing",
       "authors": [
-        "May Khat Nwe",
-        "Nisachon Jangpromma",
-        "Lapatrada Taemaitree"
+        "Sakorn Mekruksavanich",
+        "Anuchit Jitpattanakul"
       ],
-      "publicationYear": 2024,
-      "publicationDate": "2024-03-11",
-      "journalName": "Scientific Reports",
+      "publicationYear": 2021,
+      "publicationDate": "2021-11-12",
+      "journalName": "Sensors",
       "issns": [
-        "20452322"
+        "14248220"
       ],
-      "issnL": "20452322",
-      "citedByCount": 136,
+      "issnL": "14248220",
+      "citedByCount": 125,
       "isOpenAccess": true,
-      "doi": "https://doi.org/10.1038/s41598-024-55241-z",
-      "resolvedUrl": "https://doi.org/10.1038/s41598-024-55241-z",
-      "abstractText": "Loop-mediated isothermal amplification (LAMP) is a cost-effective and easy-to-perform assay that enables the direct detection of DNA. Its use in point-of-care diagnostic tests is growing, while it has the potential to be used in presumptive on-the-field forensic tests. Samples are often collected from complex matrices that contain high levels of contaminants. Herein, we evaluate the effect of seven common DNA amplification inhibitors on LAMP - bile salts, calcium chloride, hematin, humic acid, immunoglobulin G, tannic acid and urea. We study the effect of each inhibitor individually in real-time detection systems coupled with end-point measurements to delineate their inhibitory effects from the matrix in which they may be found. Our studies show LAMP inhibitors generally delay the onset of amplicon formation and quench fluorescence at similar or higher concentrations compared to PCR, but that end-point measurements of LAMP amplicons are unaffected. This is important as LAMP amplicons can be detected in non-fluorometric ways thus contributing to the assertions that LAMP is more robust to inhibitors than PCR.",
+      "doi": "https://doi.org/10.3390/s21227519",
+      "resolvedUrl": "https://doi.org/10.3390/s21227519",
+      "abstractText": "Smartphones as ubiquitous gadgets are rapidly becoming more intelligent and context-aware as sensing, networking, and processing capabilities advance. These devices provide users with a comprehensive platform to undertake activities such as socializing, communicating, sending and receiving e-mails, and storing and accessing personal data at any time and from any location. Nowadays, smartphones are used to store a multitude of private and sensitive data including bank account information, personal identifiers, account passwords and credit card information. Many users remain permanently signed in and, as a result, their mobile devices are vulnerable to security and privacy risks through assaults by criminals. Passcodes, PINs, pattern locks, facial verification, and fingerprint scans are all susceptible to various assaults including smudge attacks, side-channel attacks, and shoulder-surfing attacks. To solve these issues, this research introduces a new continuous authentication framework called DeepAuthen, which identifies smartphone users based on their physical activity patterns as measured by the accelerometer, gyroscope, and magnetometer sensors on their smartphone. We conducted a series of tests on user authentication using several deep learning classifiers, including our proposed deep learning network termed DeepConvLSTM on the three benchmark datasets UCI-HAR, WISDM-HARB and HMOG. Results demonstrated that combining various motion sensor data obtained the highest accuracy and energy efficiency ratio (EER) values for binary classification. We also conducted a thorough examination of the continuous authentication outcomes, and the results supported the efficacy of our framework.",
       "scimagoMatch": null,
       "tciMatch": null,
       "type": "article",
       "biblio": {
-        "volume": "14",
-        "issue": "1",
-        "firstPage": "5916",
-        "lastPage": "5916"
+        "volume": "21",
+        "issue": "22",
+        "firstPage": "7519",
+        "lastPage": null
       },
-      "interestScore": 57,
+      "interestScore": 48,
       "highlightReason": "งานวิจัยไทย · อ้างอิงสูง",
-      "matchedKeyword": "นิติวิทยาศาสตร์",
-      "trackId": "forensic-genetics",
-      "trackLabel": "Forensic Genetics",
+      "matchedKeyword": "รอยลายนิ้วมือแฝง",
+      "trackId": "touch-dna",
+      "trackLabel": "Touch DNA",
       "langBucket": "th-other"
     }
   ]
